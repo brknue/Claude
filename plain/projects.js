@@ -16,6 +16,32 @@
  */
 window.PLAIN_PROJECTS = [
   {
+    id: 'anatomy-3d', name: 'Anatomy 3D', entry: 'anatomy-3d/index.html', open: 'anatomy-3d/',
+    tags: ['science', 'learning'], lang: '', notes: [],
+    desc: {
+      en: 'Layered 3D human body: peel skin, fat, muscles, vessels, nerves, organs and bones, use X-ray and cross-sections, tap any part for its name and facts (5 languages).',
+      de: 'Geschichteter 3D-Körper: Haut, Fett, Muskeln, Gefäße, Nerven, Organe und Knochen abschälen, Röntgen- und Schnittansicht, jedes Teil antippen für Name und Infos (5 Sprachen).',
+      tr: 'Katmanlı 3B insan vücudu: deri, yağ, kas, damar, sinir, organ ve kemikleri soy, röntgen ve kesit görünümü, adı ve bilgisi için herhangi bir parçaya dokun (5 dil).',
+      es: 'Cuerpo humano 3D por capas: retira piel, grasa, músculos, vasos, nervios, órganos y huesos, usa rayos X y cortes, toca cualquier parte para ver su nombre y datos (5 idiomas).',
+      fr: 'Corps humain 3D en couches : retirez peau, graisse, muscles, vaisseaux, nerfs, organes et os, rayons X et coupes, touchez une partie pour son nom et des infos (5 langues).',
+      it: 'Corpo umano 3D a strati: rimuovi pelle, grasso, muscoli, vasi, nervi, organi e ossa, raggi X e sezioni, tocca una parte per nome e informazioni (5 lingue).',
+      pt: 'Corpo humano 3D em camadas: remova pele, gordura, músculos, vasos, nervos, órgãos e ossos, raio X e cortes, toque numa parte para ver nome e factos (5 idiomas).',
+      nl: 'Gelaagd 3D-menselijk lichaam: pel huid, vet, spieren, vaten, zenuwen, organen en botten af, röntgen en doorsneden, tik op een deel voor naam en feiten (5 talen).',
+      pl: 'Warstwowe ciało człowieka 3D: zdejmuj skórę, tłuszcz, mięśnie, naczynia, nerwy, narządy i kości, RTG i przekroje, dotknij części, by zobaczyć nazwę i fakty (5 języków).',
+      ru: 'Послойное 3D-тело человека: снимайте кожу, жир, мышцы, сосуды, нервы, органы и кости, рентген и срезы, коснитесь любой части, чтобы узнать название и факты (5 языков).',
+      uk: 'Пошарове 3D-тіло людини: знімайте шкіру, жир, м’язи, судини, нерви, органи й кістки, рентген і зрізи, торкніться будь-якої частини для назви й фактів (5 мов).',
+      ar: 'جسم بشري ثلاثي الأبعاد بطبقات: أزل الجلد والدهون والعضلات والأوعية والأعصاب والأعضاء والعظام، مع الأشعة السينية والمقاطع، والمس أي جزء لترى اسمه ومعلومات عنه (5 لغات).',
+      fa: 'بدن انسان سه‌بعدی لایه‌لایه: پوست، چربی، ماهیچه، رگ، عصب، اندام و استخوان را کنار بزنید، اشعه ایکس و برش، با لمس هر بخش نام و اطلاعات آن را ببینید (۵ زبان).',
+      hi: 'परतों वाला 3D मानव शरीर: त्वचा, वसा, मांसपेशियाँ, रक्तवाहिकाएँ, नसें, अंग और हड्डियाँ हटाएँ, एक्स-रे और क्रॉस-सेक्शन, किसी भी हिस्से को छूकर नाम और जानकारी देखें (5 भाषाएँ)।',
+      zh: '分层 3D 人体：逐层剥离皮肤、脂肪、肌肉、血管、神经、器官和骨骼，支持 X 光和剖面，点击任意部位查看名称和介绍（5 种语言）。',
+      ja: 'レイヤー式の3D人体：皮膚・脂肪・筋肉・血管・神経・臓器・骨をはがし、X線と断面表示、どの部位もタップで名前と解説（5言語）。',
+      ko: '층으로 된 3D 인체: 피부, 지방, 근육, 혈관, 신경, 장기, 뼈를 벗겨 보고 X선과 단면 보기, 아무 부위나 눌러 이름과 설명 확인(5개 언어).',
+      id: 'Tubuh manusia 3D berlapis: kupas kulit, lemak, otot, pembuluh, saraf, organ dan tulang, sinar-X dan potongan, ketuk bagian mana pun untuk nama dan faktanya (5 bahasa).',
+      vi: 'Cơ thể người 3D theo lớp: bóc da, mỡ, cơ, mạch máu, dây thần kinh, nội tạng và xương, chế độ X-quang và mặt cắt, chạm vào bất kỳ phần nào để xem tên và thông tin (5 ngôn ngữ).',
+      sv: 'Lagerindelad 3D-människokropp: skala av hud, fett, muskler, kärl, nerver, organ och ben, röntgen och snitt, tryck på en del för namn och fakta (5 språk).'
+    }
+  },
+  {
     id: 'simple-mol-lab', name: 'Simple Mol Lab', entry: 'simple-mol-lab/index.html', open: 'simple-mol-lab/',
     tags: ['science'], lang: 'en', notes: [],
     desc: {

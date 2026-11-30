@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Human Anatomy 3D</title>
+<meta name="description" content="Anatomy 3D — a layered 3D human body for learning biology: skin, fat, muscles, tendons, vessels, nerves, organs, joints and bones.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../plain/icon.svg" type="image/svg+xml">
+<script>
+(function () { var t = null; try { t = localStorage.getItem('plain.theme'); } catch (e) {}
+  if (t !== 'dark' && t !== 'light') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t); })();
+</script>
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#666;--line:#e5e5e5;--hover:#f6f6f6;--stage:#f3f3f3;--hl:#1a73e8}
+[data-theme=dark]{--bg:#000;--fg:#eee;--mut:#9a9a9a;--line:#2a2a2a;--hover:#111;--stage:#0b0b0b;--hl:#4da3ff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{display:flex;flex-direction:column;height:100dvh}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+header{flex:none;display:flex;align-items:center;gap:8px;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--bg);flex-wrap:wrap;position:relative;z-index:5}
+.logo{font-weight:800;font-size:20px;letter-spacing:.06em;text-decoration:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ptitle{font-weight:650;white-space:nowrap;color:var(--mut)}
+.search{position:relative;flex:1 1 200px;max-width:380px}
+#q{width:100%;height:40px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--bg);font-size:16px;-webkit-appearance:none;appearance:none}
+#res{position:absolute;top:44px;left:0;right:0;display:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow:hidden auto;max-height:50vh;z-index:9}
+#res button{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;text-align:start;background:none;min-height:44px;padding:0 12px;cursor:pointer}
+#res button:first-child{border-top:0}
+#res button:hover,#res button.k{background:var(--hover)}
+#res small{color:var(--mut);font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tools{display:flex;gap:8px;margin-inline-start:auto;flex-wrap:wrap;align-items:center}
+button{height:40px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 12px;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--hover)}
+button.on,button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+select{height:40px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 10px;cursor:pointer}
+.ib{width:40px;padding:0;display:inline-grid;place-items:center}
+.ib svg{width:18px;height:18px}
+#stage{position:relative;flex:1 1 auto;background:var(--stage)}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;outline:none}
+.panel{position:absolute;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+#layers{left:12px;top:12px;width:280px;padding:14px;max-height:calc(100% - 24px);overflow-y:auto;z-index:3}
+h3{margin:0 0 6px;font-size:13px;color:var(--mut);font-weight:600}
+.lr{display:grid;grid-template-columns:28px 1fr 90px;align-items:center;gap:8px;min-height:40px}
+.lr .eye{width:28px;height:28px;padding:0;border-radius:6px;display:grid;place-items:center}
+.lr .eye i{width:12px;height:12px;border-radius:50%;display:block}
+.lr.off span{opacity:.4}
+.lr.off .eye i{background:transparent!important;border:2px solid var(--mut)}
+input[type=range]{width:100%;accent-color:var(--fg);height:28px}
+.sep{height:1px;background:var(--line);margin:12px 0}
+.kv{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-top:4px}
+.kv output{color:var(--fg);font-weight:600;text-align:end}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:6px 0}
+.seg button{border:0;border-radius:0;font-size:12px;padding:0 2px;height:36px;color:var(--mut)}
+.seg button.on{color:var(--bg)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btns button{flex:1 1 auto}
+#info{right:12px;top:12px;width:320px;padding:16px;z-index:3}
+#info.hidden{display:none}
+.ihead{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+#iName{margin:0;font-size:22px;line-height:1.2}
+#iLatin{color:var(--mut);font-style:italic;margin-top:2px}
+#iClose{width:40px;padding:0;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);display:flex;align-items:center;gap:6px;color:var(--mut)}
+.chip i{width:8px;height:8px;border-radius:50%}
+#iDesc{margin:0}
+.grab{display:none}
+#tip{position:fixed;pointer-events:none;padding:4px 9px;border-radius:6px;background:var(--fg);color:var(--bg);font-size:13px;display:none;white-space:nowrap;transform:translate(14px,14px);z-index:8}
+#toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%) translateY(140px);transition:transform .2s;display:flex;gap:10px;align-items:center;padding:6px 6px 6px 14px;border-radius:8px;background:var(--fg);color:var(--bg);max-width:calc(100% - 20px);z-index:8}
+#toast.show{transform:translateX(-50%)}
+#toast button{background:var(--bg);color:var(--fg);border-color:var(--bg);height:34px}
+#toastMsg{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);color:var(--mut);font-size:13px;text-align:center;pointer-events:none;transition:opacity .5s;width:max-content;max-width:90%}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;padding:12px;z-index:20}
+.modal.hidden{display:none}
+#help .box{position:relative;max-width:540px;width:100%;padding:20px;max-height:90dvh;overflow:auto}
+#help ul{margin:0 0 12px;padding:0;list-style:none}
+#help li{display:grid;grid-template-columns:170px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+#help li b{font-weight:600}
+#load{position:absolute;inset:0;display:grid;place-items:center;z-index:6;background:var(--bg);transition:opacity .4s}
+#load .lbox{width:min(320px,80vw);text-align:center}
+#load .lt{font-weight:650;margin-bottom:12px}
+.bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--fg);transition:width .2s}
+#lstep{color:var(--mut);font-size:13px;margin-top:10px;min-height:1.4em}
+#bLayers{display:none}
+.mob{display:none}
+@media (max-width:760px){
+ .ptitle{display:none}
+ .search{order:3;flex:1 1 100%;max-width:none}
+ .tools{margin-inline-start:auto}
+ header{flex-wrap:wrap;row-gap:8px}
+ .tools{gap:6px;flex-wrap:nowrap}
+ .tools button{padding:0 9px;font-size:14px}
+ .tools select{width:84px;font-size:14px;padding:0 6px}
+ #bRot,#bHelp{display:none}
+ .mob{display:flex}
+ #hint{font-size:12px}
+ #bLayers{display:inline-grid}
+ #layers{left:0;right:0;top:auto;bottom:0;width:auto;border-radius:12px 12px 0 0;border-bottom:0;max-height:62%;padding-bottom:max(14px,env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s}
+ #layers.open{transform:none}
+ #info{left:0;right:0;top:auto;bottom:0;width:auto;border-radius:12px 12px 0 0;border-bottom:0;padding-bottom:max(14px,env(safe-area-inset-bottom));max-height:55%;overflow-y:auto}
+ .grab{display:block;width:40px;height:4px;border-radius:4px;background:var(--line);margin:-4px auto 10px}
+ #layers.open~#hint,#info:not(.hidden)~#hint{opacity:0}
+ #help li{grid-template-columns:1fr;gap:2px}
+}
+@media (max-width:420px){.logo{font-size:18px}.tools button{padding:0 7px}.tools select{width:76px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<header>
+ <a class="logo" href="../" aria-label="CRB — plain">CRB</a>
+ <span class="ptitle" data-t="title">Anatomy 3D</span>
+ <div class="search"><input id="q" type="search" autocomplete="off" spellcheck="false"><div id="res"></div></div>
+ <div class="tools">
+  <button id="bLayers" class="ib" type="button" aria-label="Layers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 8l10 5 10-5-10-5zM2 16l10 5 10-5M2 12l10 5 10-5"/></svg></button>
+  <button id="bX" type="button" data-t="xray">X-ray</button>
+  <button id="bRot" type="button" data-t="rotate">Spin</button>
+  <button id="bReset" type="button" data-t="reset">Reset</button>
+  <select id="lang" aria-label="Language">
+   <option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="zh">中文</option>
+  </select>
+  <button id="bTheme" class="ib" type="button" aria-label="Dark mode"></button>
+  <button id="bHelp" class="ib" type="button" aria-label="Help">?</button>
+ </div>
+</header>
+<div id="stage">
+<canvas id="c" tabindex="0"></canvas>
+
+<aside id="layers" class="panel">
+ <div class="grab"></div>
+ <h3 data-t="layers">Layers</h3>
+ <div id="lrows"></div>
+ <div class="sep"></div>
+ <div class="kv"><span data-t="peel">Peel</span><output id="peelOut"></output></div>
+ <input type="range" id="peel" min="0" max="5" step="1" value="0">
+ <div class="sep"></div>
+ <div class="kv"><span data-t="section">Cross-section</span></div>
+ <div class="seg" id="secSeg">
+  <button data-s="off" data-t="off" class="on">Off</button><button data-s="x" data-t="sagittal">Sagittal</button><button data-s="z" data-t="coronal">Coronal</button><button data-s="y" data-t="transverse">Transverse</button>
+ </div>
+ <input type="range" id="sec" min="0" max="1" step="0.001" value="0.5" disabled>
+ <div class="btns"><button id="bAll" type="button" data-t="showAll">Show all</button><button id="bUndo" type="button" data-t="undo">Undo</button></div>
+ <div class="btns mob"><button id="bRot2" type="button" data-t="rotate">Spin</button> <button id="bHelp2" type="button" data-t="helpTitle">Gestures</button></div>
+</aside>
+
+
+
+<section id="info" class="panel hidden" aria-live="polite">
+ <div class="grab"></div>
+ <div class="ihead"><div><h2 id="iName"></h2><div id="iLatin"></div></div><button id="iClose" aria-label="Close">×</button></div>
+ <div class="chips" id="iChips"></div>
+ <p id="iDesc"></p>
+ <div class="btns"><button id="iFocus" data-t="focus">Focus</button><button id="iHide" data-t="hide">Hide</button><button id="iIso" data-t="isolate">Isolate</button></div>
+</section>
+<div id="hint"></div>
+<div id="load"><div class="lbox"><div class="lt" data-t="title">Anatomy 3D</div><div class="bar"><i id="lbar"></i></div><div id="lstep">Loading…</div></div></div>
+</div>
+<div id="tip"></div>
+<div id="toast"><span id="toastMsg"></span><button id="toastUndo" type="button" data-t="undo">Undo</button></div>
+<div id="help" class="modal hidden"><div class="box panel"><h3 data-t="helpTitle">Gestures</h3><ul id="helpList"></ul><button id="helpClose" type="button" data-t="close">Close</button></div></div>
+<noscript><p style="padding:16px">Anatomy 3D needs JavaScript and WebGL.</p></noscript>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/RoomEnvironment.js';
+import {mergeGeometries} from 'three/addons/BufferGeometryUtils.js';
+{
+const {sqrt,abs,min,max,sin,cos,PI,pow,atan}=Math, DEG=PI/180;
+const $=id=>document.getElementById(id);
+
+/* ======================= i18n ======================= */
+const LANGS=['en','es','fr','de','zh'];
+const UI={
+en:{title:'Anatomy 3D',search:'Search structures…',layers:'Layers',skin:'Skin',fat:'Fat',muscles:'Muscles',tendons:'Tendons & ligaments',vessels:'Blood vessels',nerves:'Nervous system',organs:'Organs',joints:'Joints & cartilage',bones:'Bones',xray:'X-ray',rotate:'Spin',reset:'Reset',peel:'Peel to',section:'Cross-section',off:'Off',sagittal:'Sagittal',coronal:'Coronal',transverse:'Transverse',showAll:'Show all',undo:'Undo',focus:'Focus',hide:'Hide',isolate:'Isolate',unisolate:'Show rest',close:'Close',left:'left',right:'right',hidden:'Hidden',none:'No matches',helpTitle:'Gestures & shortcuts',hint:'Tap any structure · pinch to zoom · drag to turn · long-press to hide',loading:'Building the body',
+help:[['1 finger / left mouse','Turn the body'],['Pinch / wheel','Zoom toward that point'],['2 fingers / right mouse','Move (pan)'],['Tap / click','Highlight, show name & facts'],['Double-tap / double-click','Fly to the part'],['Long-press / Shift+click','Hide the part'],['2-finger tap','Undo last hide'],['Double-tap empty space','Reset view'],['Keys','X x-ray · D dark mode · H hide · I isolate · F focus · A show all · R reset · 1–9 layers · Ctrl+Z undo · Esc deselect · arrows turn']]},
+es:{title:'Anatomía humana 3D',search:'Buscar estructuras…',layers:'Capas',skin:'Piel',fat:'Grasa',muscles:'Músculos',tendons:'Tendones y ligamentos',vessels:'Vasos sanguíneos',nerves:'Sistema nervioso',organs:'Órganos',joints:'Articulaciones y cartílago',bones:'Huesos',xray:'Rayos X',rotate:'Girar',reset:'Reiniciar',peel:'Pelar hasta',section:'Corte',off:'No',sagittal:'Sagital',coronal:'Coronal',transverse:'Transversal',showAll:'Mostrar todo',undo:'Deshacer',focus:'Enfocar',hide:'Ocultar',isolate:'Aislar',unisolate:'Ver resto',close:'Cerrar',left:'izquierdo',right:'derecho',hidden:'Oculto',none:'Sin resultados',helpTitle:'Gestos y atajos',hint:'Toca una estructura · pellizca para zoom · arrastra para girar · mantén pulsado para ocultar',loading:'Construyendo el cuerpo',
+help:[['1 dedo / ratón izq.','Girar el cuerpo'],['Pellizcar / rueda','Zoom hacia ese punto'],['2 dedos / ratón der.','Mover'],['Tocar / clic','Resaltar, ver nombre y datos'],['Doble toque / doble clic','Acercarse a la parte'],['Mantener / Mayús+clic','Ocultar la parte'],['Toque con 2 dedos','Deshacer ocultar'],['Doble toque en vacío','Reiniciar vista'],['Teclas','X rayos X · H ocultar · I aislar · F enfocar · A todo · R reiniciar · 1–9 capas · Ctrl+Z deshacer · Esc soltar · flechas girar']]},
+fr:{title:'Anatomie humaine 3D',search:'Rechercher…',layers:'Couches',skin:'Peau',fat:'Graisse',muscles:'Muscles',tendons:'Tendons et ligaments',vessels:'Vaisseaux sanguins',nerves:'Système nerveux',organs:'Organes',joints:'Articulations et cartilage',bones:'Os',xray:'Rayons X',rotate:'Tourner',reset:'Réinitialiser',peel:'Peler jusqu’à',section:'Coupe',off:'Non',sagittal:'Sagittale',coronal:'Frontale',transverse:'Transversale',showAll:'Tout afficher',undo:'Annuler',focus:'Centrer',hide:'Masquer',isolate:'Isoler',unisolate:'Voir le reste',close:'Fermer',left:'gauche',right:'droit',hidden:'Masqué',none:'Aucun résultat',helpTitle:'Gestes et raccourcis',hint:'Touchez une structure · pincez pour zoomer · glissez pour tourner · appui long pour masquer',loading:'Construction du corps',
+help:[['1 doigt / clic gauche','Tourner le corps'],['Pincer / molette','Zoomer vers ce point'],['2 doigts / clic droit','Déplacer'],['Toucher / clic','Surligner, nom et infos'],['Double toucher / double clic','Aller à la partie'],['Appui long / Maj+clic','Masquer la partie'],['Toucher à 2 doigts','Annuler le masquage'],['Double toucher dans le vide','Réinitialiser la vue'],['Touches','X rayons X · H masquer · I isoler · F centrer · A tout · R réinit. · 1–9 couches · Ctrl+Z annuler · Échap · flèches tourner']]},
+de:{title:'Anatomie des Menschen 3D',search:'Strukturen suchen…',layers:'Schichten',skin:'Haut',fat:'Fett',muscles:'Muskeln',tendons:'Sehnen & Bänder',vessels:'Blutgefäße',nerves:'Nervensystem',organs:'Organe',joints:'Gelenke & Knorpel',bones:'Knochen',xray:'Röntgen',rotate:'Drehen',reset:'Zurücksetzen',peel:'Abschälen bis',section:'Schnitt',off:'Aus',sagittal:'Sagittal',coronal:'Frontal',transverse:'Transversal',showAll:'Alles zeigen',undo:'Rückgängig',focus:'Fokus',hide:'Ausblenden',isolate:'Isolieren',unisolate:'Rest zeigen',close:'Schließen',left:'links',right:'rechts',hidden:'Ausgeblendet',none:'Keine Treffer',helpTitle:'Gesten & Tastenkürzel',hint:'Struktur antippen · zum Zoomen kneifen · zum Drehen ziehen · lange drücken zum Ausblenden',loading:'Körper wird aufgebaut',
+help:[['1 Finger / linke Maus','Körper drehen'],['Kneifen / Mausrad','Zu diesem Punkt zoomen'],['2 Finger / rechte Maus','Verschieben'],['Tippen / Klick','Hervorheben, Name & Infos'],['Doppeltippen / Doppelklick','Zum Teil fliegen'],['Lange drücken / Umschalt+Klick','Teil ausblenden'],['2-Finger-Tippen','Ausblenden rückgängig'],['Doppeltippen ins Leere','Ansicht zurücksetzen'],['Tasten','X Röntgen · H ausblenden · I isolieren · F Fokus · A alles · R zurück · 1–9 Schichten · Strg+Z rückgängig · Esc · Pfeile drehen']]},
+zh:{title:'人体解剖 3D',search:'搜索结构…',layers:'图层',skin:'皮肤',fat:'脂肪',muscles:'肌肉',tendons:'肌腱与韧带',vessels:'血管',nerves:'神经系统',organs:'器官',joints:'关节与软骨',bones:'骨骼',xray:'X 光',rotate:'旋转',reset:'重置',peel:'剥离至',section:'剖面',off:'关',sagittal:'矢状面',coronal:'冠状面',transverse:'横断面',showAll:'全部显示',undo:'撤销',focus:'聚焦',hide:'隐藏',isolate:'单独显示',unisolate:'显示其余',close:'关闭',left:'左',right:'右',hidden:'已隐藏',none:'无结果',helpTitle:'手势与快捷键',hint:'点击任意结构 · 双指缩放 · 拖动旋转 · 长按隐藏',loading:'正在构建人体',
+help:[['单指 / 鼠标左键','旋转人体'],['双指捏合 / 滚轮','向该点缩放'],['双指拖动 / 鼠标右键','平移'],['点击','高亮并显示名称和介绍'],['双击','飞到该部位'],['长按 / Shift+点击','隐藏该部位'],['双指轻点','撤销隐藏'],['双击空白处','重置视图'],['按键','X 光 · H 隐藏 · I 单独 · F 聚焦 · A 全部 · R 重置 · 1–9 图层 · Ctrl+Z 撤销 · Esc 取消 · 方向键旋转']]}
+};
+/* id|Latin|en|es|fr|de|zh|desc en|es|fr|de|zh */
+const PARTS_RAW=`skin|Cutis|Skin|Piel|Peau|Haut|皮肤|Largest organ; protects, senses touch and controls temperature.|El órgano más grande; protege, siente y regula la temperatura.|Le plus grand organe ; protège, perçoit et régule la température.|Größtes Organ; schützt, fühlt und regelt die Temperatur.|人体最大的器官，负责保护、感觉和调节体温。
+fat|Tela subcutanea|Subcutaneous fat|Grasa subcutánea|Graisse sous-cutanée|Unterhautfett|皮下脂肪|Stores energy, insulates and cushions the body.|Almacena energía, aísla y amortigua el cuerpo.|Stocke l’énergie, isole et amortit le corps.|Speichert Energie, isoliert und polstert den Körper.|储存能量、保温并缓冲身体。
+pectoralis_major|Musculus pectoralis major|Pectoralis major|Pectoral mayor|Grand pectoral|Großer Brustmuskel|胸大肌|Pulls the arm forward and across the chest.|Lleva el brazo hacia delante y cruza el pecho.|Amène le bras en avant et vers la poitrine.|Zieht den Arm nach vorn und vor die Brust.|使手臂前屈并向胸前内收。
+rectus_abdominis|Musculus rectus abdominis|Rectus abdominis|Recto del abdomen|Grand droit de l’abdomen|Gerader Bauchmuskel|腹直肌|Bends the trunk forward; the “six-pack”.|Flexiona el tronco; los “abdominales”.|Fléchit le tronc ; les « abdos ».|Beugt den Rumpf; das „Sixpack“.|使躯干前屈，即“六块腹肌”。
+external_oblique|Musculus obliquus externus abdominis|External oblique|Oblicuo externo|Oblique externe|Äußerer schräger Bauchmuskel|腹外斜肌|Twists and side-bends the trunk.|Rota e inclina el tronco.|Tourne et incline le tronc.|Dreht und neigt den Rumpf.|使躯干旋转和侧屈。
+serratus_anterior|Musculus serratus anterior|Serratus anterior|Serrato anterior|Dentelé antérieur|Vorderer Sägemuskel|前锯肌|Holds the shoulder blade against the ribs.|Mantiene la escápula pegada a las costillas.|Plaque l’omoplate contre les côtes.|Hält das Schulterblatt an den Rippen.|使肩胛骨贴紧胸廓。
+latissimus_dorsi|Musculus latissimus dorsi|Latissimus dorsi|Dorsal ancho|Grand dorsal|Breiter Rückenmuskel|背阔肌|Pulls the arm down and back, as in climbing.|Baja y lleva el brazo atrás, como al trepar.|Abaisse et tire le bras en arrière.|Zieht den Arm nach unten und hinten.|使手臂下拉和后伸，如攀爬动作。
+trapezius|Musculus trapezius|Trapezius|Trapecio|Trapèze|Trapezmuskel|斜方肌|Moves and steadies the shoulder blades and neck.|Mueve y estabiliza escápulas y cuello.|Bouge et stabilise omoplates et cou.|Bewegt und stabilisiert Schulterblätter und Nacken.|移动并稳定肩胛骨和颈部。
+gluteus_maximus|Musculus gluteus maximus|Gluteus maximus|Glúteo mayor|Grand fessier|Großer Gesäßmuskel|臀大肌|Extends the hip; the largest muscle in the body.|Extiende la cadera; el músculo más grande.|Étend la hanche ; le plus gros muscle.|Streckt die Hüfte; größter Muskel des Körpers.|伸髋，人体最大的肌肉。
+gluteus_medius|Musculus gluteus medius|Gluteus medius|Glúteo medio|Moyen fessier|Mittlerer Gesäßmuskel|臀中肌|Keeps the pelvis level when walking.|Mantiene la pelvis nivelada al caminar.|Garde le bassin horizontal à la marche.|Hält das Becken beim Gehen waagerecht.|行走时保持骨盆水平。
+tensor_fasciae_latae|Musculus tensor fasciae latae|Tensor fasciae latae|Tensor de la fascia lata|Tenseur du fascia lata|Schenkelbindenspanner|阔筋膜张肌|Tightens the IT band and helps lift the thigh.|Tensa la cintilla iliotibial y flexiona el muslo.|Tend la bandelette ilio-tibiale.|Spannt den Tractus iliotibialis.|绷紧髂胫束并协助屈髋。
+rectus_femoris|Musculus rectus femoris|Rectus femoris|Recto femoral|Droit fémoral|Gerader Schenkelmuskel|股直肌|Quadriceps part: straightens knee and lifts thigh.|Parte del cuádriceps: extiende la rodilla.|Partie du quadriceps : étend le genou.|Teil des Quadrizeps: streckt das Knie.|股四头肌之一，伸膝并屈髋。
+vastus_lateralis|Musculus vastus lateralis|Vastus lateralis|Vasto lateral|Vaste latéral|Äußerer Schenkelmuskel|股外侧肌|Largest quadriceps head; straightens the knee.|Mayor cabeza del cuádriceps; extiende la rodilla.|Plus grand chef du quadriceps.|Größter Quadrizepskopf; streckt das Knie.|股四头肌最大的头，伸膝。
+vastus_medialis|Musculus vastus medialis|Vastus medialis|Vasto medial|Vaste médial|Innerer Schenkelmuskel|股内侧肌|Teardrop quadriceps head; steadies the kneecap.|Cabeza en lágrima; estabiliza la rótula.|Chef en goutte ; stabilise la rotule.|Tropfenförmig; stabilisiert die Kniescheibe.|“泪滴肌”，稳定髌骨。
+sartorius|Musculus sartorius|Sartorius|Sartorio|Sartorius|Schneidermuskel|缝匠肌|Longest muscle; lets you sit cross-legged.|El músculo más largo; permite cruzar las piernas.|Muscle le plus long ; position du tailleur.|Längster Muskel; für den Schneidersitz.|人体最长的肌肉，用于盘腿。
+adductors|Musculi adductores|Adductor muscles|Aductores|Adducteurs|Adduktoren|内收肌群|Pull the legs together.|Juntan las piernas.|Rapprochent les jambes.|Ziehen die Beine zusammen.|使双腿并拢。
+gracilis|Musculus gracilis|Gracilis|Grácil|Gracile|Schlankmuskel|股薄肌|Thin inner-thigh muscle; adducts and bends knee.|Músculo fino interno; aduce y flexiona la rodilla.|Fin muscle interne ; adducteur.|Schlanker Innenmuskel; adduziert.|大腿内侧细长肌，内收并屈膝。
+biceps_femoris|Musculus biceps femoris|Biceps femoris|Bíceps femoral|Biceps fémoral|Zweiköpfiger Schenkelmuskel|股二头肌|Hamstring: bends the knee, extends the hip.|Isquiotibial: flexiona rodilla, extiende cadera.|Ischio-jambier : fléchit le genou.|Ischiokrural: beugt das Knie.|腘绳肌之一，屈膝伸髋。
+semitendinosus|Musculus semitendinosus et semimembranosus|Semitendinosus & semimembranosus|Semitendinoso y semimembranoso|Semi-tendineux et semi-membraneux|Halbsehnen- & Plattsehnenmuskel|半腱肌与半膜肌|Inner hamstrings: bend the knee.|Isquiotibiales internos: flexionan la rodilla.|Ischio-jambiers internes.|Innere Ischiokrurale; beugen das Knie.|内侧腘绳肌，屈膝。
+gastrocnemius|Musculus gastrocnemius|Gastrocnemius|Gastrocnemio|Gastrocnémien|Zwillingswadenmuskel|腓肠肌|Calf muscle: rises onto the toes.|Gemelo: eleva sobre las puntas.|Mollet : monte sur la pointe des pieds.|Wade: hebt auf die Zehen.|小腿肚，使人踮脚。
+soleus|Musculus soleus|Soleus|Sóleo|Soléaire|Schollenmuskel|比目鱼肌|Deep calf muscle; vital for standing.|Gemelo profundo; clave para estar de pie.|Mollet profond ; essentiel debout.|Tiefe Wade; wichtig fürs Stehen.|小腿深层肌，维持站立。
+tibialis_anterior|Musculus tibialis anterior|Tibialis anterior|Tibial anterior|Tibial antérieur|Vorderer Schienbeinmuskel|胫骨前肌|Lifts the foot upward.|Levanta el pie.|Relève le pied.|Hebt den Fuß.|使足背屈。
+fibularis_longus|Musculus fibularis longus|Fibularis longus|Peroneo largo|Long fibulaire|Langer Wadenbeinmuskel|腓骨长肌|Turns the sole outward; supports the arch.|Gira la planta hacia fuera; sostiene el arco.|Tourne la plante en dehors.|Dreht die Sohle nach außen.|使足外翻，支撑足弓。
+deltoid|Musculus deltoideus|Deltoid|Deltoides|Deltoïde|Deltamuskel|三角肌|Raises the arm in every direction.|Eleva el brazo en todas direcciones.|Élève le bras dans toutes les directions.|Hebt den Arm in alle Richtungen.|使手臂向各方向抬起。
+biceps_brachii|Musculus biceps brachii|Biceps brachii|Bíceps braquial|Biceps brachial|Bizeps|肱二头肌|Bends the elbow and turns the palm up.|Flexiona el codo y gira la palma arriba.|Fléchit le coude, tourne la paume.|Beugt den Ellbogen, dreht die Hand.|屈肘并使前臂旋后。
+brachialis|Musculus brachialis|Brachialis|Braquial|Brachial|Oberarmmuskel|肱肌|Main elbow flexor, under the biceps.|Principal flexor del codo.|Principal fléchisseur du coude.|Hauptbeuger des Ellbogens.|主要屈肘肌，位于肱二头肌深面。
+triceps_brachii|Musculus triceps brachii|Triceps brachii|Tríceps braquial|Triceps brachial|Trizeps|肱三头肌|Straightens the elbow.|Extiende el codo.|Étend le coude.|Streckt den Ellbogen.|伸肘。
+brachioradialis|Musculus brachioradialis|Brachioradialis|Braquiorradial|Brachio-radial|Oberarmspeichenmuskel|肱桡肌|Bends the elbow with thumb up.|Flexiona el codo con el pulgar arriba.|Fléchit le coude, pouce en haut.|Beugt den Ellbogen.|在拇指朝上时屈肘。
+forearm_flexors|Musculi flexores antebrachii|Forearm flexors|Flexores del antebrazo|Fléchisseurs de l’avant-bras|Unterarmbeuger|前臂屈肌群|Bend the wrist and fingers; grip.|Flexionan muñeca y dedos; agarre.|Fléchissent poignet et doigts.|Beugen Handgelenk und Finger.|屈腕屈指，负责握力。
+forearm_extensors|Musculi extensores antebrachii|Forearm extensors|Extensores del antebrazo|Extenseurs de l’avant-bras|Unterarmstrecker|前臂伸肌群|Straighten the wrist and fingers.|Extienden muñeca y dedos.|Étendent poignet et doigts.|Strecken Handgelenk und Finger.|伸腕伸指。
+sternocleidomastoid|Musculus sternocleidomastoideus|Sternocleidomastoid|Esternocleidomastoideo|Sterno-cléido-mastoïdien|Kopfwender|胸锁乳突肌|Turns and bends the head.|Gira e inclina la cabeza.|Tourne et incline la tête.|Dreht und neigt den Kopf.|使头部旋转和屈曲。
+masseter|Musculus masseter|Masseter|Masetero|Masséter|Kaumuskel|咬肌|Closes the jaw; strongest by weight.|Cierra la mandíbula con gran fuerza.|Ferme la mâchoire avec force.|Schließt den Kiefer kraftvoll.|闭合下颌，力量极大。
+temporalis|Musculus temporalis|Temporalis|Temporal|Temporal|Schläfenmuskel|颞肌|Fan-shaped chewing muscle on the temple.|Músculo masticador en abanico.|Muscle masticateur en éventail.|Fächerförmiger Kaumuskel.|扇形咀嚼肌，位于颞部。
+frontalis|Venter frontalis musculi occipitofrontalis|Frontalis|Frontal|Frontal|Stirnmuskel|额肌|Raises the eyebrows, wrinkles the forehead.|Eleva las cejas, arruga la frente.|Lève les sourcils.|Hebt die Augenbrauen.|上提眉毛，形成抬头纹。
+thenar|Musculi thenares|Thenar muscles|Músculos tenares|Muscles thénariens|Daumenballen|鱼际肌|Move the thumb for pinching.|Mueven el pulgar para la pinza.|Bougent le pouce pour la pince.|Bewegen den Daumen.|活动拇指，完成捏握。
+achilles|Tendo calcaneus|Achilles tendon|Tendón de Aquiles|Tendon d’Achille|Achillessehne|跟腱|Strongest tendon; joins calf to heel.|El tendón más fuerte; une gemelo y talón.|Tendon le plus solide ; relie mollet et talon.|Stärkste Sehne; verbindet Wade und Ferse.|人体最强的肌腱，连接小腿肌与跟骨。
+patellar_lig|Ligamentum patellae|Patellar ligament|Ligamento rotuliano|Ligament patellaire|Kniescheibenband|髌韧带|Links the kneecap to the shin.|Une la rótula con la tibia.|Relie la rotule au tibia.|Verbindet Kniescheibe und Schienbein.|连接髌骨与胫骨。
+quadriceps_tendon|Tendo musculi quadricipitis|Quadriceps tendon|Tendón del cuádriceps|Tendon quadricipital|Quadrizepssehne|股四头肌腱|Anchors the quadriceps to the kneecap.|Ancla el cuádriceps a la rótula.|Ancre le quadriceps à la rotule.|Verankert den Quadrizeps.|将股四头肌附着于髌骨。
+biceps_tendon|Tendo musculi bicipitis brachii|Distal biceps tendon|Tendón distal del bíceps|Tendon distal du biceps|Distale Bizepssehne|肱二头肌远端腱|Attaches the biceps to the radius.|Fija el bíceps al radio.|Fixe le biceps au radius.|Setzt den Bizeps an der Speiche an.|将肱二头肌附着于桡骨。
+triceps_tendon|Tendo musculi tricipitis|Triceps tendon|Tendón del tríceps|Tendon du triceps|Trizepssehne|肱三头肌腱|Attaches the triceps to the elbow tip.|Fija el tríceps al olécranon.|Fixe le triceps à l’olécrâne.|Setzt am Ellenhaken an.|附着于尺骨鹰嘴。
+extensor_tendons|Tendines musculi extensoris digitorum|Finger extensor tendons|Tendones extensores|Tendons extenseurs|Fingerstrecksehnen|指伸肌腱|Straighten the fingers; visible on the back of the hand.|Extienden los dedos; visibles en el dorso.|Étendent les doigts.|Strecken die Finger.|伸指，可见于手背。
+flexor_tendons|Tendines musculorum flexorum|Finger flexor tendons|Tendones flexores|Tendons fléchisseurs|Fingerbeugesehnen|指屈肌腱|Run through the carpal tunnel to bend fingers.|Pasan por el túnel carpiano.|Passent dans le canal carpien.|Laufen durch den Karpaltunnel.|穿过腕管，使手指屈曲。
+tibialis_tendon|Tendo musculi tibialis anterioris|Tibialis anterior tendon|Tendón del tibial anterior|Tendon du tibial antérieur|Tibialis-anterior-Sehne|胫骨前肌腱|Lifts the inner foot.|Eleva el borde interno del pie.|Relève le bord interne du pied.|Hebt den inneren Fußrand.|上提足内侧缘。
+it_band|Tractus iliotibialis|Iliotibial band|Cintilla iliotibial|Bandelette ilio-tibiale|Tractus iliotibialis|髂胫束|Thick fascia strip stabilising the knee.|Banda fibrosa que estabiliza la rodilla.|Bande fibreuse stabilisant le genou.|Faserstreifen, stabilisiert das Knie.|厚筋膜带，稳定膝关节。
+aorta|Aorta|Aorta|Aorta|Aorte|Aorta|主动脉|Main artery carrying blood from the heart.|Arteria principal que sale del corazón.|Artère principale issue du cœur.|Hauptschlagader aus dem Herzen.|从心脏发出的最大动脉。
+carotid|Arteria carotis communis|Common carotid artery|Arteria carótida común|Artère carotide commune|Halsschlagader|颈总动脉|Supplies the head and brain.|Irriga la cabeza y el cerebro.|Irrigue la tête et le cerveau.|Versorgt Kopf und Gehirn.|供应头部和大脑。
+brachial_a|Arteria subclavia, axillaris et brachialis|Subclavian & brachial artery|Arteria subclavia y braquial|Artère subclavière et brachiale|Schlüsselbein- & Oberarmarterie|锁骨下动脉与肱动脉|Carries blood down the arm; used for blood pressure.|Lleva sangre al brazo; se usa para la tensión.|Irrigue le bras ; prise de tension.|Versorgt den Arm; Blutdruckmessung.|为手臂供血，测量血压处。
+radial_a|Arteria radialis|Radial artery|Arteria radial|Artère radiale|Speichenarterie|桡动脉|Where you feel the pulse at the wrist.|Donde se toma el pulso.|Là où l’on prend le pouls.|Hier fühlt man den Puls.|在手腕处可摸到脉搏。
+ulnar_a|Arteria ulnaris|Ulnar artery|Arteria cubital|Artère ulnaire|Ellenarterie|尺动脉|Supplies the little-finger side of the hand.|Irriga el lado cubital de la mano.|Irrigue le côté ulnaire de la main.|Versorgt die Kleinfingerseite.|供应手的小指侧。
+femoral_a|Arteria iliaca et femoralis|Iliac & femoral artery|Arteria ilíaca y femoral|Artère iliaque et fémorale|Becken- & Oberschenkelarterie|髂动脉与股动脉|Main blood supply to the leg.|Principal irrigación de la pierna.|Principale artère de la jambe.|Hauptversorgung des Beins.|下肢的主要供血动脉。
+popliteal_a|Arteria poplitea et tibialis posterior|Popliteal & tibial artery|Arteria poplítea y tibial|Artère poplitée et tibiale|Kniekehlen- & Schienbeinarterie|腘动脉与胫后动脉|Supplies the lower leg and foot.|Irriga pierna y pie.|Irrigue jambe et pied.|Versorgt Unterschenkel und Fuß.|供应小腿和足。
+svc|Vena cava superior|Superior vena cava|Vena cava superior|Veine cave supérieure|Obere Hohlvene|上腔静脉|Returns blood from the upper body to the heart.|Devuelve la sangre de la parte superior.|Ramène le sang du haut du corps.|Führt Blut aus dem Oberkörper zurück.|将上半身的血液送回心脏。
+ivc|Vena cava inferior|Inferior vena cava|Vena cava inferior|Veine cave inférieure|Untere Hohlvene|下腔静脉|Returns blood from the lower body to the heart.|Devuelve la sangre de la parte inferior.|Ramène le sang du bas du corps.|Führt Blut aus dem Unterkörper zurück.|将下半身的血液送回心脏。
+jugular|Vena jugularis interna|Internal jugular vein|Vena yugular interna|Veine jugulaire interne|Innere Drosselvene|颈内静脉|Drains blood from the brain.|Drena la sangre del cerebro.|Draine le sang du cerveau.|Leitet Blut aus dem Gehirn ab.|引流脑部血液。
+femoral_v|Vena femoralis|Femoral vein|Vena femoral|Veine fémorale|Oberschenkelvene|股静脉|Deep vein draining the leg.|Vena profunda de la pierna.|Veine profonde de la jambe.|Tiefe Beinvene.|下肢深静脉。
+saphenous|Vena saphena magna|Great saphenous vein|Vena safena mayor|Grande veine saphène|Große Rosenvene|大隐静脉|Longest vein; runs just under the skin.|La vena más larga; justo bajo la piel.|Veine la plus longue, sous la peau.|Längste Vene, direkt unter der Haut.|人体最长的静脉，位于皮下。
+cephalic|Vena cephalica|Cephalic vein|Vena cefálica|Veine céphalique|Kopfvene|头静脉|Surface vein on the thumb side of the arm.|Vena superficial del lado del pulgar.|Veine superficielle côté pouce.|Oberflächliche Vene, Daumenseite.|手臂拇指侧的浅静脉。
+basilic|Vena basilica|Basilic vein|Vena basílica|Veine basilique|Königsvene|贵要静脉|Surface vein on the inner arm.|Vena superficial del lado interno.|Veine superficielle interne.|Oberflächliche Vene, Innenseite.|手臂内侧的浅静脉。
+brain|Cerebrum|Cerebrum|Cerebro|Cerveau|Großhirn|大脑|Thinking, memory, movement and senses.|Pensamiento, memoria, movimiento y sentidos.|Pensée, mémoire, mouvement et sens.|Denken, Gedächtnis, Bewegung, Sinne.|负责思维、记忆、运动和感觉。
+cerebellum|Cerebellum|Cerebellum|Cerebelo|Cervelet|Kleinhirn|小脑|Coordinates balance and smooth movement.|Coordina el equilibrio y el movimiento.|Coordonne équilibre et mouvements.|Koordiniert Gleichgewicht und Bewegung.|协调平衡和精细运动。
+brainstem|Truncus encephali|Brainstem|Tronco encefálico|Tronc cérébral|Hirnstamm|脑干|Controls breathing and heartbeat.|Controla respiración y latido.|Contrôle respiration et rythme cardiaque.|Steuert Atmung und Herzschlag.|控制呼吸和心跳。
+spinal_cord|Medulla spinalis|Spinal cord|Médula espinal|Moelle épinière|Rückenmark|脊髓|Highway of nerve signals between brain and body.|Autopista de señales entre cerebro y cuerpo.|Autoroute des signaux nerveux.|Leitet Signale zwischen Hirn und Körper.|大脑与身体之间的神经信号通道。
+cauda_equina|Cauda equina|Cauda equina|Cola de caballo|Queue de cheval|Pferdeschweif|马尾|Bundle of nerve roots below the spinal cord.|Raíces nerviosas bajo la médula.|Racines nerveuses sous la moelle.|Nervenwurzeln unterhalb des Rückenmarks.|脊髓末端以下的神经根束。
+brachial_plexus|Plexus brachialis|Brachial plexus|Plexo braquial|Plexus brachial|Armnervengeflecht|臂丛|Nerve network supplying the whole arm.|Red nerviosa de todo el brazo.|Réseau nerveux du bras.|Nervengeflecht für den Arm.|支配整个上肢的神经网络。
+median_n|Nervus medianus|Median nerve|Nervio mediano|Nerf médian|Mittelarmnerv|正中神经|Squeezed in carpal tunnel syndrome.|Se comprime en el túnel carpiano.|Comprimé dans le canal carpien.|Beim Karpaltunnelsyndrom eingeengt.|腕管综合征时受压的神经。
+ulnar_n|Nervus ulnaris|Ulnar nerve|Nervio cubital|Nerf ulnaire|Ellennerv|尺神经|The “funny bone” nerve.|El nervio del “hueso de la risa”.|Le nerf du « petit juif ».|Der „Musikantenknochen“.|撞到肘部“麻筋”的神经。
+radial_n|Nervus radialis|Radial nerve|Nervio radial|Nerf radial|Speichennerv|桡神经|Powers the arm and wrist extensors.|Inerva los extensores.|Innerve les extenseurs.|Versorgt die Strecker.|支配上肢伸肌。
+intercostal_n|Nervi intercostales|Intercostal nerves|Nervios intercostales|Nerfs intercostaux|Zwischenrippennerven|肋间神经|Run under each rib to chest wall muscles.|Discurren bajo cada costilla.|Longent chaque côte.|Verlaufen unter jeder Rippe.|沿每根肋骨下缘走行。
+femoral_n|Nervus femoralis|Femoral nerve|Nervio femoral|Nerf fémoral|Oberschenkelnerv|股神经|Powers the quadriceps.|Inerva el cuádriceps.|Innerve le quadriceps.|Versorgt den Quadrizeps.|支配股四头肌。
+sciatic_n|Nervus ischiadicus|Sciatic nerve|Nervio ciático|Nerf sciatique|Ischiasnerv|坐骨神经|Thickest nerve in the body.|El nervio más grueso del cuerpo.|Le nerf le plus gros du corps.|Dickster Nerv des Körpers.|人体最粗的神经。
+tibial_n|Nervus tibialis|Tibial nerve|Nervio tibial|Nerf tibial|Schienbeinnerv|胫神经|Supplies calf and sole.|Inerva pantorrilla y planta.|Innerve mollet et plante.|Versorgt Wade und Sohle.|支配小腿后部和足底。
+fibular_n|Nervus fibularis communis|Common fibular nerve|Nervio peroneo común|Nerf fibulaire commun|Wadenbeinnerv|腓总神经|Wraps the fibula; lifts the foot.|Rodea el peroné; eleva el pie.|Contourne la fibula.|Umläuft das Wadenbein.|绕腓骨颈，支配足背屈。
+facial_n|Nervus facialis|Facial nerve|Nervio facial|Nerf facial|Gesichtsnerv|面神经|Controls facial expression.|Controla la expresión facial.|Contrôle l’expression du visage.|Steuert die Mimik.|控制面部表情。
+vagus_n|Nervus vagus|Vagus nerve|Nervio vago|Nerf vague|Vagusnerv|迷走神经|“Rest and digest” nerve to heart and gut.|Nervio del reposo hacia corazón e intestino.|Nerf du repos, vers cœur et intestin.|Ruhenerv zu Herz und Darm.|分布至心脏和消化道，“休息与消化”。
+optic_n|Nervus opticus|Optic nerve|Nervio óptico|Nerf optique|Sehnerv|视神经|Carries vision from eye to brain.|Lleva la visión al cerebro.|Transmet la vision au cerveau.|Leitet Sehreize zum Gehirn.|将视觉信号传至大脑。
+heart|Cor|Heart|Corazón|Cœur|Herz|心脏|Pumps about 7,000 litres of blood a day.|Bombea unos 7.000 litros al día.|Pompe environ 7 000 litres par jour.|Pumpt etwa 7.000 Liter am Tag.|每天泵血约 7000 升。
+lung|Pulmo|Lung|Pulmón|Poumon|Lunge|肺|Exchanges oxygen and carbon dioxide.|Intercambia oxígeno y dióxido de carbono.|Échange oxygène et CO₂.|Tauscht Sauerstoff und CO₂.|交换氧气和二氧化碳。
+liver|Hepar|Liver|Hígado|Foie|Leber|肝脏|Filters blood, stores energy, makes bile.|Filtra sangre, almacena energía, produce bilis.|Filtre le sang, produit la bile.|Filtert Blut, bildet Galle.|过滤血液、储存能量并生成胆汁。
+stomach|Gaster|Stomach|Estómago|Estomac|Magen|胃|Churns and digests food with acid.|Mezcla y digiere con ácido.|Brasse et digère avec l’acide.|Verdaut mit Säure.|用胃酸搅拌并消化食物。
+small_int|Intestinum tenue|Small intestine|Intestino delgado|Intestin grêle|Dünndarm|小肠|About 6 m long; absorbs nutrients.|Unos 6 m; absorbe nutrientes.|Environ 6 m ; absorbe les nutriments.|Etwa 6 m; nimmt Nährstoffe auf.|长约 6 米，吸收营养。
+large_int|Intestinum crassum|Large intestine|Intestino grueso|Gros intestin|Dickdarm|大肠|Absorbs water and forms stool.|Absorbe agua y forma heces.|Absorbe l’eau, forme les selles.|Entzieht Wasser, bildet Stuhl.|吸收水分并形成粪便。
+kidney|Ren|Kidney|Riñón|Rein|Niere|肾脏|Filters blood and makes urine.|Filtra la sangre y produce orina.|Filtre le sang, produit l’urine.|Filtert Blut, bildet Urin.|过滤血液并生成尿液。
+bladder|Vesica urinaria|Urinary bladder|Vejiga urinaria|Vessie|Harnblase|膀胱|Stores urine.|Almacena la orina.|Stocke l’urine.|Speichert Urin.|储存尿液。
+spleen|Splen|Spleen|Bazo|Rate|Milz|脾脏|Filters blood and fights infection.|Filtra sangre y combate infecciones.|Filtre le sang, combat les infections.|Filtert Blut, wehrt Infekte ab.|过滤血液并抵抗感染。
+pancreas|Pancreas|Pancreas|Páncreas|Pancréas|Bauchspeicheldrüse|胰腺|Makes insulin and digestive enzymes.|Produce insulina y enzimas.|Produit insuline et enzymes.|Bildet Insulin und Enzyme.|分泌胰岛素和消化酶。
+diaphragm|Diaphragma|Diaphragm|Diafragma|Diaphragme|Zwerchfell|膈肌|Dome muscle that powers breathing.|Músculo en cúpula de la respiración.|Muscle en dôme de la respiration.|Kuppelmuskel für die Atmung.|穹隆状呼吸肌。
+trachea|Trachea et bronchi|Trachea & bronchi|Tráquea y bronquios|Trachée et bronches|Luftröhre & Bronchien|气管与支气管|Airway reinforced by C-shaped cartilage rings.|Vía aérea con anillos de cartílago.|Voie aérienne à anneaux cartilagineux.|Atemweg mit Knorpelspangen.|由 C 形软骨环支撑的气道。
+esophagus|Oesophagus|Oesophagus|Esófago|Œsophage|Speiseröhre|食管|Muscular tube carrying food to the stomach.|Tubo que lleva la comida al estómago.|Tube menant les aliments à l’estomac.|Transportiert Nahrung zum Magen.|将食物送入胃的肌性管道。
+eye|Bulbus oculi|Eyeball|Globo ocular|Globe oculaire|Augapfel|眼球|Focuses light onto the retina.|Enfoca la luz en la retina.|Focalise la lumière sur la rétine.|Bündelt Licht auf die Netzhaut.|将光线聚焦到视网膜上。
+thyroid|Glandula thyroidea|Thyroid gland|Glándula tiroides|Glande thyroïde|Schilddrüse|甲状腺|Sets the body’s metabolic rate.|Regula el metabolismo.|Règle le métabolisme.|Regelt den Stoffwechsel.|调节新陈代谢。
+larynx|Larynx|Larynx (voice box)|Laringe|Larynx|Kehlkopf|喉|Holds the vocal cords; the Adam’s apple.|Contiene las cuerdas vocales.|Contient les cordes vocales.|Enthält die Stimmbänder.|容纳声带，即“喉结”所在。
+shoulder_j|Articulatio humeri|Shoulder joint|Articulación del hombro|Articulation de l’épaule|Schultergelenk|肩关节|Most mobile joint in the body.|La articulación más móvil.|L’articulation la plus mobile.|Beweglichstes Gelenk.|人体活动度最大的关节。
+elbow_j|Articulatio cubiti|Elbow joint|Articulación del codo|Articulation du coude|Ellbogengelenk|肘关节|Hinge for bending; pivot for turning the hand.|Bisagra y pivote del antebrazo.|Charnière et pivot.|Scharnier und Drehgelenk.|屈伸的铰链并可旋转前臂。
+wrist_j|Articulatio radiocarpalis|Wrist joint|Articulación de la muñeca|Articulation du poignet|Handgelenk|腕关节|Lets the hand bend and tilt.|Permite flexionar e inclinar la mano.|Permet de plier la main.|Lässt die Hand beugen und kippen.|使手屈伸和侧偏。
+hip_j|Articulatio coxae|Hip joint|Articulación de la cadera|Articulation de la hanche|Hüftgelenk|髋关节|Deep ball-and-socket carrying body weight.|Esfera y cavidad que soporta el peso.|Énarthrose portant le poids.|Kugelgelenk, trägt das Gewicht.|承重的球窝关节。
+knee_j|Articulatio genus|Knee joint (menisci & ligaments)|Rodilla (meniscos y ligamentos)|Genou (ménisques et ligaments)|Kniegelenk (Menisken & Bänder)|膝关节（半月板与韧带）|Largest joint; menisci cushion, cruciates stabilise.|La mayor; meniscos amortiguan, cruzados estabilizan.|La plus grande ; ménisques et croisés.|Größtes Gelenk; Menisken & Kreuzbänder.|最大的关节，半月板缓冲，交叉韧带稳定。
+ankle_j|Articulatio talocruralis|Ankle joint|Articulación del tobillo|Articulation de la cheville|Sprunggelenk|踝关节|Hinge that points and lifts the foot.|Bisagra que mueve el pie arriba y abajo.|Charnière du pied.|Scharnier für den Fuß.|使足跖屈和背屈的铰链关节。
+tmj|Articulatio temporomandibularis|Jaw joint (TMJ)|Articulación temporomandibular|Articulation temporo-mandibulaire|Kiefergelenk|颞下颌关节|Hinges and slides when you chew and talk.|Gira y desliza al masticar y hablar.|Pivote et glisse en mâchant.|Dreht und gleitet beim Kauen.|咀嚼和说话时转动并滑动。
+ivd|Disci intervertebrales|Intervertebral discs|Discos intervertebrales|Disques intervertébraux|Bandscheiben|椎间盘|Shock absorbers between vertebrae.|Amortiguadores entre vértebras.|Amortisseurs entre vertèbres.|Stoßdämpfer zwischen Wirbeln.|椎骨之间的减震垫。
+costal_cart|Cartilagines costales|Costal cartilage|Cartílago costal|Cartilage costal|Rippenknorpel|肋软骨|Flexible links letting the chest expand.|Uniones flexibles que dejan expandir el tórax.|Liens souples du thorax.|Elastische Verbindung am Brustkorb.|使胸廓能够扩张的弹性连接。
+pubic_sym|Symphysis pubica|Pubic symphysis|Sínfisis púbica|Symphyse pubienne|Schambeinfuge|耻骨联合|Cartilage joint joining the hip bones in front.|Une los huesos de la cadera por delante.|Unit les os coxaux en avant.|Verbindet die Hüftbeine vorn.|在前方连接两侧髋骨。
+skull|Cranium|Skull|Cráneo|Crâne|Schädel|颅骨|Protects the brain; 22 fused bones.|Protege el cerebro; 22 huesos.|Protège le cerveau ; 22 os.|Schützt das Gehirn; 22 Knochen.|保护大脑，由 22 块骨组成。
+mandible|Mandibula|Mandible (jaw)|Mandíbula|Mandibule|Unterkiefer|下颌骨|Only movable skull bone.|Único hueso móvil del cráneo.|Seul os mobile du crâne.|Einziger beweglicher Schädelknochen.|颅骨中唯一可动的骨。
+teeth|Dentes|Teeth|Dientes|Dents|Zähne|牙齿|Enamel is the hardest substance in the body.|El esmalte es lo más duro del cuerpo.|L’émail est le tissu le plus dur.|Zahnschmelz ist das härteste Gewebe.|牙釉质是人体最坚硬的物质。
+cervical_v|Vertebra cervicalis|Cervical vertebra|Vértebra cervical|Vertèbre cervicale|Halswirbel|颈椎|Seven small neck vertebrae.|Siete vértebras del cuello.|Sept vertèbres du cou.|Sieben Halswirbel.|颈部的七块小椎骨。
+thoracic_v|Vertebra thoracica|Thoracic vertebra|Vértebra torácica|Vertèbre thoracique|Brustwirbel|胸椎|Twelve vertebrae that carry the ribs.|Doce vértebras que llevan las costillas.|Douze vertèbres portant les côtes.|Zwölf Wirbel mit Rippen.|十二块椎骨，与肋骨相连。
+lumbar_v|Vertebra lumbalis|Lumbar vertebra|Vértebra lumbar|Vertèbre lombaire|Lendenwirbel|腰椎|Five large vertebrae of the lower back.|Cinco grandes vértebras lumbares.|Cinq grosses vertèbres du bas du dos.|Fünf große Lendenwirbel.|下背部的五块大椎骨。
+sacrum|Os sacrum et coccyx|Sacrum & coccyx|Sacro y cóccix|Sacrum et coccyx|Kreuzbein & Steißbein|骶骨与尾骨|Five fused vertebrae plus the tailbone.|Cinco vértebras fusionadas y el cóccix.|Cinq vertèbres soudées et le coccyx.|Fünf verschmolzene Wirbel und Steißbein.|五块融合椎骨及尾骨。
+pelvis|Ossa coxae|Hip bones (pelvis)|Huesos coxales (pelvis)|Os coxaux (bassin)|Hüftbeine (Becken)|髋骨（骨盆）|Bowl that carries the trunk and holds the hips.|Cuenco que soporta el tronco.|Cuvette portant le tronc.|Schale, die den Rumpf trägt.|承托躯干并构成髋关节的骨盆。
+rib|Costa|Rib|Costilla|Côte|Rippe|肋骨|Ribs form a cage around heart and lungs.|Forman una jaula alrededor del corazón.|Forment une cage autour du cœur.|Bilden einen Korb um Herz und Lunge.|围成保护心肺的胸廓。
+sternum|Sternum|Sternum (breastbone)|Esternón|Sternum|Brustbein|胸骨|Flat bone joining the ribs in front.|Hueso plano que une las costillas.|Os plat reliant les côtes.|Flacher Knochen vorn am Brustkorb.|在前方连接肋骨的扁骨。
+clavicle|Clavicula|Clavicle (collarbone)|Clavícula|Clavicule|Schlüsselbein|锁骨|Strut holding the shoulder out to the side.|Puntal que separa el hombro.|Entretoise de l’épaule.|Strebe, hält die Schulter seitlich.|将肩部撑向外侧的支柱。
+scapula|Scapula|Scapula (shoulder blade)|Escápula|Omoplate|Schulterblatt|肩胛骨|Mobile base for the arm.|Base móvil del brazo.|Base mobile du bras.|Bewegliche Basis des Arms.|上肢活动的基座。
+humerus|Humerus|Humerus|Húmero|Humérus|Oberarmknochen|肱骨|Upper arm bone.|Hueso del brazo.|Os du bras.|Knochen des Oberarms.|上臂骨。
+radius|Radius|Radius|Radio|Radius|Speiche|桡骨|Forearm bone on the thumb side; rotates.|Hueso del antebrazo del lado del pulgar.|Os de l’avant-bras côté pouce.|Unterarmknochen, Daumenseite.|前臂拇指侧的骨，可旋转。
+ulna|Ulna|Ulna|Cúbito|Ulna|Elle|尺骨|Forearm bone forming the elbow tip.|Forma la punta del codo.|Forme la pointe du coude.|Bildet die Ellbogenspitze.|构成肘尖的前臂骨。
+carpals|Ossa carpi|Carpal bones|Huesos del carpo|Os du carpe|Handwurzelknochen|腕骨|Eight small wrist bones.|Ocho pequeños huesos de la muñeca.|Huit petits os du poignet.|Acht kleine Handwurzelknochen.|八块小腕骨。
+metacarpals|Ossa metacarpi|Metacarpals|Metacarpianos|Métacarpiens|Mittelhandknochen|掌骨|Five bones of the palm.|Cinco huesos de la palma.|Cinq os de la paume.|Fünf Knochen der Mittelhand.|手掌的五块骨。
+phal_hand|Phalanges manus|Finger bones (phalanges)|Falanges de la mano|Phalanges de la main|Fingerknochen|指骨|14 bones in each hand’s fingers.|14 huesos en los dedos.|14 os dans les doigts.|14 Fingerknochen pro Hand.|每只手的手指有 14 块骨。
+femur|Femur|Femur|Fémur|Fémur|Oberschenkelknochen|股骨|Longest and strongest bone.|El hueso más largo y fuerte.|L’os le plus long et solide.|Längster und stärkster Knochen.|人体最长最强壮的骨。
+patella|Patella|Patella (kneecap)|Rótula|Rotule|Kniescheibe|髌骨|Bone inside a tendon; boosts knee leverage.|Hueso dentro de un tendón.|Os dans un tendon.|Knochen in einer Sehne.|位于肌腱内的骨，增加伸膝力臂。
+tibia|Tibia|Tibia (shinbone)|Tibia|Tibia|Schienbein|胫骨|Main weight-bearing bone of the lower leg.|Principal hueso de carga de la pierna.|Principal os porteur de la jambe.|Hauptlastknochen des Unterschenkels.|小腿主要的承重骨。
+fibula|Fibula|Fibula|Peroné|Fibula|Wadenbein|腓骨|Thin outer leg bone; forms the outer ankle.|Hueso fino; forma el tobillo externo.|Os fin ; forme la malléole externe.|Dünner Knochen; Außenknöchel.|小腿外侧细骨，构成外踝。
+tarsals|Ossa tarsi|Tarsal bones|Huesos del tarso|Os du tarse|Fußwurzelknochen|跗骨|Seven bones including heel and talus.|Siete huesos, incluido el talón.|Sept os dont le calcanéus.|Sieben Knochen inkl. Ferse.|七块骨，包括跟骨和距骨。
+metatarsals|Ossa metatarsi|Metatarsals|Metatarsianos|Métatarsiens|Mittelfußknochen|跖骨|Five bones forming the foot arch.|Cinco huesos del arco del pie.|Cinq os de la voûte plantaire.|Fünf Knochen des Fußgewölbes.|构成足弓的五块骨。
+phal_foot|Phalanges pedis|Toe bones (phalanges)|Falanges del pie|Phalanges du pied|Zehenknochen|趾骨|14 bones in each foot’s toes.|14 huesos en los dedos del pie.|14 os dans les orteils.|14 Zehenknochen pro Fuß.|每只脚的脚趾有 14 块骨。`;
+const PD={};
+for(const line of PARTS_RAW.split('\n')){const f=line.split('|');const n={},d={};LANGS.forEach((l,i)=>{n[l]=f[2+i];d[l]=f[7+i]});PD[f[0]]={latin:f[1],n,d};}
+let lang='en';
+try{const s=localStorage.getItem('anat-lang')||localStorage.getItem('plain.lang');if(LANGS.includes(s))lang=s;else{const nl=(navigator.language||'en').slice(0,2);if(LANGS.includes(nl))lang=nl;}}catch(e){}
+const t=k=>UI[lang][k]??UI.en[k]??k;
+
+/* ======================= math & SDF ======================= */
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const len=a=>sqrt(dot(a,a)), norm=a=>mul(a,1/(len(a)||1)), lerp3=(a,b,k)=>add(a,mul(sub(b,a),k));
+function smin(a,b,k){const h=max(k-abs(a-b),0)/k;return min(a,b)-h*h*k*.25}
+function smax(a,b,k){return -smin(-a,-b,k)}
+function ell(dx,dy,dz,rx,ry,rz){const a=dx/rx,b=dy/ry,c=dz/rz,k0=sqrt(a*a+b*b+c*c),d=a/rx,e=b/ry,f=c/rz,k1=sqrt(d*d+e*e+f*f);return k1<1e-9?-min(rx,ry,rz):k0*(k0-1)/k1}
+const E=(x,y,z,c,r)=>ell(x-c[0],y-c[1],z-c[2],r[0],r[1],r[2]);
+function ER(x,y,z,c,B,r){const dx=x-c[0],dy=y-c[1],dz=z-c[2],u=B[0],v=B[1],w=B[2];return ell(dx*u[0]+dy*u[1]+dz*u[2],dx*v[0]+dy*v[1]+dz*v[2],dx*w[0]+dy*w[1]+dz*w[2],r[0],r[1],r[2])}
+function C(x,y,z,a,b,ra,rb){const px=x-a[0],py=y-a[1],pz=z-a[2],bx=b[0]-a[0],by=b[1]-a[1],bz=b[2]-a[2];const h=clamp((px*bx+py*by+pz*bz)/(bx*bx+by*by+bz*bz),0,1);const qx=px-bx*h,qy=py-by*h,qz=pz-bz*h;return sqrt(qx*qx+qy*qy+qz*qz)-(ra+(rb-ra)*h)}
+const S=(x,y,z,c,r)=>sqrt((x-c[0])**2+(y-c[1])**2+(z-c[2])**2)-r;
+function basis(u,up=[0,1,0]){u=norm(u);let v=norm(sub(up,mul(u,dot(up,u))));return [u,v,cross(u,v)]}
+
+/* Surface nets mesher */
+function sample(f,b,s){const nx=Math.ceil((b[3]-b[0])/s)+1,ny=Math.ceil((b[4]-b[1])/s)+1,nz=Math.ceil((b[5]-b[2])/s)+1;const F=new Float32Array(nx*ny*nz);let n=0;
+ for(let k=0;k<nz;k++){const z=b[2]+k*s;for(let j=0;j<ny;j++){const y=b[1]+j*s;for(let i=0;i<nx;i++)F[n++]=f(b[0]+i*s,y,z)}}return {F,nx,ny,nz,x0:b[0],y0:b[1],z0:b[2],s}}
+const CO=[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]], ED=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+function nets(G,iso=0){const {F,nx,ny,nz,x0,y0,z0,s}=G;const sy=nx,sz=nx*ny,ST=[1,sy,sz];const cell=new Int32Array(nx*ny*nz).fill(-1);const off=CO.map(c=>c[0]+c[1]*sy+c[2]*sz);
+ const pos=[],ind=[],v=new Float32Array(8),ijk=[0,0,0];
+ for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const b=i+j*sy+k*sz;let m=0;
+  for(let c=0;c<8;c++){const q=F[b+off[c]]-iso;v[c]=q;if(q<0)m|=1<<c}
+  if(m===0||m===255)continue;
+  let px=0,py=0,pz=0,cnt=0;
+  for(let e=0;e<12;e++){const a=ED[e][0],c=ED[e][1];if((v[a]<0)!==(v[c]<0)){const tt=v[a]/(v[a]-v[c]);const A=CO[a],B=CO[c];px+=A[0]+(B[0]-A[0])*tt;py+=A[1]+(B[1]-A[1])*tt;pz+=A[2]+(B[2]-A[2])*tt;cnt++}}
+  cell[b]=pos.length/3;pos.push(x0+(i+px/cnt)*s,y0+(j+py/cnt)*s,z0+(k+pz/cnt)*s);
+  ijk[0]=i;ijk[1]=j;ijk[2]=k;
+  for(let d=0;d<3;d++){const c1=1<<d;if((v[0]<0)===(v[c1]<0))continue;const u=(d+1)%3,w=(d+2)%3;if(ijk[u]===0||ijk[w]===0)continue;
+   const A=cell[b],B=cell[b-ST[u]],Cc=cell[b-ST[u]-ST[w]],D=cell[b-ST[w]];if(B<0||Cc<0||D<0)continue;
+   if(v[0]<0)ind.push(A,B,Cc,A,Cc,D);else ind.push(A,Cc,B,A,D,Cc)}
+ }
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ind);g.computeVertexNormals();return g}
+function sdfGeo(f,b,s,iso=0){return nets(sample(f,b,s*QF),iso)}
+
+/* Sweep a tube along a curve with a radius profile */
+function sweep(pts,rf,o={}){const seg=o.seg||Math.max(10,(pts.length-1)*10),rad=o.rad||10,flat=o.flat||1;
+ const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2])),false,'centripetal');
+ const fr=curve.computeFrenetFrames(seg,false);const pos=[],uv=[],ind=[],p=new THREE.Vector3();
+ for(let i=0;i<=seg;i++){const tt=i/seg;curve.getPointAt(tt,p);const r=typeof rf==='function'?rf(tt):rf;const N=fr.normals[i],B=fr.binormals[i];
+  for(let j=0;j<=rad;j++){const a=j/rad*2*PI,cx=cos(a)*r,cy=sin(a)*r*flat;pos.push(p.x+N.x*cx+B.x*cy,p.y+N.y*cx+B.y*cy,p.z+N.z*cx+B.z*cy);uv.push(j/rad,tt*(o.uvLen||1))}}
+ for(let i=0;i<seg;i++)for(let j=0;j<rad;j++){const a=i*(rad+1)+j,b=a+rad+1;ind.push(a,b,a+1,b,b+1,a+1)}
+ for(const e of [0,1]){const c=pos.length/3;curve.getPointAt(e,p);pos.push(p.x,p.y,p.z);uv.push(.5,e);const base=e?seg*(rad+1):0;for(let j=0;j<rad;j++)e?ind.push(c,base+j,base+j+1):ind.push(c,base+j+1,base+j)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ind);g.computeVertexNormals();return g}
+const knob=(r0,b0,b1,w=.1)=>tt=>r0+b0*Math.exp(-((tt/w)**2))+b1*Math.exp(-(((1-tt)/w)**2));
+function ellGeo(c,r,seg=20,rot){const g=new THREE.SphereGeometry(1,seg,Math.max(8,seg*.6|0));g.scale(r[0],r[1],r[2]);if(rot)g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...rot)));g.translate(c[0],c[1],c[2]);return g}
+function prep(g){g=g.index?g.toNonIndexed():g.clone();for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);if(!g.attributes.uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count*2),2));if(!g.attributes.normal)g.computeVertexNormals();return g}
+function merge(list){return mergeGeometries(list.map(prep))}
+function mirror(g){const m=g.clone();const p=m.attributes.position;for(let i=0;i<p.count;i++)p.setX(i,-p.getX(i));
+ if(m.index){const a=m.index.array;for(let i=0;i<a.length;i+=3){const q=a[i+1];a[i+1]=a[i+2];a[i+2]=q}}
+ else{for(const at of Object.values(m.attributes)){const s=at.itemSize,a=at.array;for(let i=0;i<at.count;i+=3)for(let c=0;c<s;c++){const q=a[(i+1)*s+c];a[(i+1)*s+c]=a[(i+2)*s+c];a[(i+2)*s+c]=q}}}
+ m.computeVertexNormals();return m}
+
+/* ======================= body landmarks ======================= */
+const SH=[0.20,1.415,0], EL=[0.30,1.13,-0.02], WR=[0.37,0.885,0.03];
+const KN=[0.10,0.50,0.01], AN=[0.10,0.08,-0.02];
+const DD=norm(sub(WR,EL)), LX=norm(sub([1,0,0],mul(DD,DD[0]))), PN=cross(DD,LX), HB=[LX,DD,PN];
+const hp=(a,b,c=0)=>add(WR,add(mul(DD,a),add(mul(LX,b),mul(PN,c))));
+const FING=[{b:.021,a:.086,L:[.04,.025,.018]},{b:.002,a:.089,L:[.044,.028,.019]},{b:-.016,a:.086,L:[.041,.027,.019]},{b:-.031,a:.079,L:[.032,.02,.016]}];
+const SPC=[[1.60,-0.012],[1.50,-0.004],[1.44,-0.014],[1.38,-0.04],[1.30,-0.056],[1.22,-0.05],[1.14,-0.034],[1.06,-0.026],[1.00,-0.04],[0.9,-0.08]];
+function spineZ(y){if(y>=SPC[0][0])return SPC[0][1];for(let i=0;i<SPC.length-1;i++){const [y0,z0]=SPC[i],[y1,z1]=SPC[i+1];if(y<=y0&&y>=y1){const k=(y0-y)/(y0-y1),s=(1-cos(k*PI))/2;return z0+(z1-z0)*s}}return SPC[SPC.length-1][1]}
+
+function bodyF(x,y,z){x=x<0?-x:x;let d=1;
+ if(y>0.8&&y<1.5&&x<0.27){
+  d=E(x,y,z,[0,1.30,-0.005],[0.15,0.15,0.11]);
+  d=smin(d,E(x,y,z,[0,1.10,0.005],[0.13,0.15,0.095]),0.05);
+  d=smin(d,E(x,y,z,[0,0.955,-0.005],[0.16,0.10,0.105]),0.05);
+  d=smin(d,E(x,y,z,[0.065,0.895,-0.05],[0.085,0.085,0.07]),0.03);
+  d=smin(d,E(x,y,z,[0.07,1.315,0.04],[0.075,0.055,0.06]),0.03);
+  d=smin(d,E(x,y,z,[0.085,1.33,-0.06],[0.075,0.1,0.062]),0.04);
+  d=smin(d,E(x,y,z,[0.035,1.13,-0.07],[0.04,0.17,0.036]),0.03);
+  d=smin(d,E(x,y,z,[0,0.9,0.03],[0.07,0.05,0.042]),0.03);
+ }
+ if(y>1.3){
+  d=smin(d,C(x,y,z,[0,1.40,-0.012],[0,1.56,-0.005],0.058,0.05),0.03);
+  d=smin(d,C(x,y,z,[0.03,1.43,-0.015],[0.19,1.43,-0.005],0.055,0.05),0.035);
+  d=smin(d,E(x,y,z,[0,1.627,-0.004],[0.079,0.108,0.101]),0.02);
+  d=smin(d,E(x,y,z,[0.042,1.56,0.03],[0.032,0.036,0.038]),0.02);
+  d=smin(d,C(x,y,z,[0.02,1.412,0.042],[0.165,1.44,-0.002],0.026,0.03),0.025);
+  d=smin(d,C(x,y,z,[0,1.503,0.06],[0.047,1.53,0.0],0.028,0.026),0.02);
+  d=smin(d,E(x,y,z,[0,1.552,0.072],[0.028,0.016,0.02]),0.012);
+  d=smin(d,E(x,y,z,[0,1.60,0.097],[0.011,0.022,0.016]),0.008);
+  d=smin(d,E(x,y,z,[0.077,1.615,-0.005],[0.008,0.025,0.014]),0.006);
+ }
+ if(x>0.08&&y>0.62&&y<1.5){
+  d=smin(d,E(x,y,z,[0.205,1.40,0.0],[0.06,0.07,0.06]),0.03);
+  d=smin(d,C(x,y,z,SH,EL,0.047,0.036),0.02);
+  d=smin(d,E(x,y,z,lerp3(SH,EL,.45),[0.044,0.085,0.045]),0.03);
+  d=smin(d,C(x,y,z,EL,WR,0.037,0.025),0.015);
+  d=smin(d,E(x,y,z,lerp3(EL,WR,.25),[0.04,0.07,0.036]),0.03);
+  if(y<1.0){
+   d=smin(d,ER(x,y,z,hp(.048,.002,0),HB,[0.04,0.048,0.0145]),0.012);
+   for(const F of FING){const s=F.L[0]+F.L[1]+F.L[2];d=smin(d,C(x,y,z,hp(F.a-.01,F.b,0),hp(F.a+s+.004,F.b,.005),0.0098,0.0078),0.004)}
+   d=smin(d,C(x,y,z,hp(.02,.024,.006),hp(.05,.046,.022),0.014,0.011),0.01);
+   d=smin(d,C(x,y,z,hp(.05,.046,.022),hp(.092,.059,.037),0.011,0.0085),0.004);
+  }
+ }
+ if(y<1.06&&x<0.25){
+  d=smin(d,C(x,y,z,[0.09,0.95,-0.005],KN,0.088,0.048),0.04);
+  d=smin(d,E(x,y,z,[0.108,0.72,0.012],[0.06,0.17,0.062]),0.04);
+  d=smin(d,C(x,y,z,KN,AN,0.045,0.03),0.02);
+  d=smin(d,E(x,y,z,[0.10,0.37,-0.025],[0.045,0.10,0.045]),0.03);
+  if(y<0.3){d=smin(d,C(x,y,z,[0.10,0.22,-0.045],[0.10,0.05,-0.064],0.014,0.016),0.02);d=smin(d,E(x,y,z,[0.12,0.07,-0.022],[0.012,0.015,0.013]),0.012);d=smin(d,E(x,y,z,[0.08,0.075,-0.012],[0.011,0.015,0.012]),0.012)}
+  if(y<0.15){
+   d=smin(d,C(x,y,z,[0.10,0.042,-0.045],[0.105,0.03,0.10],0.036,0.029),0.025);
+   d=smin(d,E(x,y,z,[0.103,0.018,0.135],[0.037,0.016,0.039]),0.015);
+   d=max(d,-y);
+  }
+ }
+ return d}
+
+/* ======================= renderer & scene ======================= */
+const QF=(matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<700)?1.12:1;
+const MOBILE=matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<700;
+const canvas=$('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:!MOBILE||devicePixelRatio<2,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,MOBILE?1.75:2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();
+const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(renderer),0.04).texture;
+const camera=new THREE.PerspectiveCamera(35,1,0.01,30);
+const HOME={t:new THREE.Vector3(0,0.9,0),p:new THREE.Vector3(0.0,1.05,3.4)};
+camera.position.copy(HOME.p);
+const controls=new OrbitControls(camera,canvas);
+controls.target.copy(HOME.t);controls.enableDamping=true;controls.dampingFactor=0.12;controls.minDistance=0.12;controls.maxDistance=7;controls.zoomToCursor=true;controls.rotateSpeed=0.9;controls.autoRotateSpeed=1.6;
+controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
+scene.add(new THREE.HemisphereLight(0xdfeaff,0x1a1410,0.7));
+const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(1.5,3,2.5);scene.add(key);
+const camLight=new THREE.DirectionalLight(0xffffff,0.6);camera.add(camLight);camLight.position.set(0,0,1);scene.add(camera);
+const root=new THREE.Group();scene.add(root);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(0.5,48),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.12,depthWrite:false}));
+const isDark=()=>document.documentElement.getAttribute('data-theme')==='dark';
+function applyTheme(){const d=isDark();scene.background=new THREE.Color(xray||d?(xray?0x050505:0x0b0b0b):0xf3f3f3);floor.material.opacity=xray?0:(d?.4:.07);const b=$('bTheme');b.textContent=d?'☀':'☾';b.setAttribute('aria-label',d?'Light mode':'Dark mode');b.title=b.getAttribute('aria-label');needs=true}floor.rotation.x=-PI/2;floor.position.y=-0.002;scene.add(floor);
+
+/* ======================= layers & materials ======================= */
+const LAYERS=[
+ {id:'skin',order:0,c:'#d7a184',x:0x7fb6ff,xs:.22},{id:'fat',order:1,c:'#efcb5e',x:0xffcf5a,xs:.2},
+ {id:'muscles',order:2,c:'#b2362f',x:0xff5a48,xs:.32},{id:'tendons',order:2,c:'#ebe5d4',x:0xf0f0ff,xs:.5},
+ {id:'vessels',order:3,c:'#c4161c',x:0xff4040,xs:.55},{id:'nerves',order:3,c:'#f0cc4a',x:0xffe04a,xs:.6},
+ {id:'organs',order:4,c:'#d08070',x:0xff9a7a,xs:.45},{id:'joints',order:5,c:'#9fd2e3',x:0x7fe8ff,xs:.6},{id:'bones',order:5,c:'#e8dcc3',x:0xd8ecff,xs:1}];
+const LY={};LAYERS.forEach(l=>{l.on=true;l.op=1;LY[l.id]=l});
+function muscleTex(){const c=document.createElement('canvas');c.width=128;c.height=256;const g=c.getContext('2d');g.fillStyle='#a32e29';g.fillRect(0,0,128,256);
+ for(let i=0;i<340;i++){const x=Math.random()*128,w=.5+Math.random()*1.8;g.fillStyle=Math.random()<.5?`rgba(255,150,130,${.06+Math.random()*.16})`:`rgba(50,0,0,${.08+Math.random()*.2})`;g.fillRect(x,0,w,256)}
+ for(let i=0;i<40;i++){g.fillStyle=`rgba(255,220,200,${Math.random()*.05})`;g.fillRect(0,Math.random()*256,128,1+Math.random()*3)}
+ const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;return tx}
+const MTEX=muscleTex();
+const STY={
+ skin:{l:'skin',c:0xd9a387,r:.52,phys:1},fat:{l:'fat',c:0xf0cc62,r:.42},
+ muscle:{l:'muscles',c:0xffffff,r:.55,map:1},tendon:{l:'tendons',c:0xece6d6,r:.28},
+ artery:{l:'vessels',c:0xc4161c,r:.32},vein:{l:'vessels',c:0x2c4fb8,r:.32},
+ nerve:{l:'nerves',c:0xf0cc4a,r:.38},brain:{l:'nerves',c:0xe2a5a0,r:.62},
+ heart:{l:'organs',c:0xa3212a,r:.42},lung:{l:'organs',c:0xe39a95,r:.75},liver:{l:'organs',c:0x7d2d22,r:.4},gut:{l:'organs',c:0xdc9c88,r:.5},
+ kidney:{l:'organs',c:0x8a2b2b,r:.45},organ:{l:'organs',c:0xc6786a,r:.5},eye:{l:'organs',c:0xf2f0ea,r:.15},diaph:{l:'organs',c:0x9b3b33,r:.6},gland:{l:'organs',c:0xb85a4f,r:.5},
+ cart:{l:'joints',c:0x9fd2e3,r:.2,op:.78},bone:{l:'bones',c:0xe6d9bf,r:.58},teeth:{l:'bones',c:0xf6f2e6,r:.2}};
+const XRV=`#include <clipping_planes_pars_vertex>
+varying vec3 vN;varying vec3 vV;void main(){vec4 mvPosition=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=-mvPosition.xyz;gl_Position=projectionMatrix*mvPosition;
+#include <clipping_planes_vertex>
+}`;
+const XRF=`#include <clipping_planes_pars_fragment>
+uniform vec3 col;uniform float k;varying vec3 vN;varying vec3 vV;void main(){
+#include <clipping_planes_fragment>
+float f=1.-abs(dot(normalize(vN),normalize(vV)));gl_FragColor=vec4(col*k*(.12+pow(f,2.2)*1.2),1.);}`;
+for(const [n,s] of Object.entries(STY)){
+ const P={color:s.c,roughness:s.r,metalness:0,side:THREE.DoubleSide};
+ if(s.map){P.map=MTEX;P.bumpMap=MTEX;P.bumpScale=1.2}
+ s.mat=s.phys?new THREE.MeshPhysicalMaterial({...P,sheen:.35,sheenColor:new THREE.Color(0xff9a7a),sheenRoughness:.6,clearcoat:.06}):new THREE.MeshStandardMaterial(P);
+ const lc=s.l==='vessels'?(n==='vein'?0x4c7dff:0xff3b3b):LY[s.l].x;
+ s.xmat=new THREE.ShaderMaterial({vertexShader:XRV,fragmentShader:XRF,uniforms:{col:{value:new THREE.Color(lc)},k:{value:LY[s.l].xs}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,clipping:true});
+}
+const HL=new THREE.MeshStandardMaterial({color:0x8cc4ff,emissive:0x1a73e8,emissiveIntensity:.6,roughness:.35,side:THREE.DoubleSide});
+const HLM=HL.clone();HLM.map=MTEX;HLM.color.set(0xb4d6ff);
+
+/* registry */
+const MESHES=[], PARTS={};
+function addMesh(geo,style,part,side='',label=''){const s=STY[style];const m=new THREE.Mesh(geo,s.mat);
+ m.userData={style,part,side,label,layer:s.l,key:part+'|'+side+'|'+label,hidden:false};m.matrixAutoUpdate=false;m.updateMatrix();root.add(m);MESHES.push(m);(PARTS[part]??=[]).push(m);return m}
+function addBi(geo,style,part,label=''){addMesh(geo,style,part,'L',label);addMesh(mirror(geo),style,part,'R',label)}
+
+/* ======================= builders ======================= */
+const STEP=MOBILE?0.0075:0.0064;
+function buildSkin(){const G=sample(bodyF,[-0.47,-0.012,-0.15,0.47,1.745,0.19],STEP);addMesh(nets(G,0),'skin','skin');addMesh(nets(G,-0.0045),'fat','fat')}
+
+function rayDepth(O,dir,depth){const f=t=>bodyF(O[0]+dir[0]*t,O[1]+dir[1]*t,O[2]+dir[2]*t)+depth;if(f(0)>0)return 0;let a=0,b=0;for(let t=0.006;t<0.5;t+=0.006){if(f(t)>0){b=t;break}a=t}if(!b)return a;for(let i=0;i<10;i++){const m=(a+b)/2;f(m)>0?b=m:a=m}return (a+b)/2}
+function sheet(o){const [A,B]=o.axis,nu=MOBILE?(o.nu?18:12):(o.nu||15),nv=MOBILE?16:22,a=sub(B,A),an=norm(a);const f=norm(sub([0,0,1],mul(an,an[2]))),l=cross(f,an);const depth=o.depth??0.008;
+ const P=[],Q=[],UV=[],DIR=[];
+ for(let j=0;j<=nv;j++){const v=j/nv,s=o.s[0]+(o.s[1]-o.s[0])*v,O=add(A,mul(a,s));const th=o.thf?o.thf(v):o.th;
+  for(let i=0;i<=nu;i++){const u=i/nu,ang=(th[0]+(th[1]-th[0])*u)*DEG,dir=add(mul(f,cos(ang)),mul(l,sin(ang)));
+   let sh=pow(sin(PI*u),.5)*pow(sin(PI*v),o.pv||.5);if(o.groove)sh*=1-0.5*pow(abs(cos(PI*v*o.groove)),24);
+   const dOut=depth+0.005*(1-sh),thick=o.thick*sh,tt=rayDepth(O,dir,dOut);
+   P.push(...add(O,mul(dir,tt)));Q.push(...add(O,mul(dir,max(0,tt-thick))));DIR.push(dir);
+   UV.push(o.fiber==='th'?v*3:u*3,o.fiber==='th'?u*2:v*2)}}
+ const W=nu+1,N=(nv+1)*W,pos=new Float32Array(N*6),uv=new Float32Array(N*4);pos.set(P,0);pos.set(Q,N*3);uv.set(UV,0);uv.set(UV,N*2);
+ const ind=[];for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a0=j*W+i,b0=a0+1,c0=a0+W,d0=c0+1;ind.push(a0,c0,b0,b0,c0,d0,N+a0,N+b0,N+c0,N+b0,N+d0,N+c0)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(ind);g.computeVertexNormals();return g}
+
+const TOR=[[0,1.50,0],[0,0.85,0]],ys=y=>(1.5-y)/0.65,GLU=[[0.07,1.02,-0.01],[0.07,0.80,-0.01]],ARM=[SH,EL],FA=[EL,WR],TH=[[0.09,0.95,0],KN],LEG=[KN,AN],HEAD=[[0,1.73,0.005],[0,1.55,0.005]];
+const MUSCLES=[
+ ['pectoralis_major',{axis:TOR,s:[ys(1.405),ys(1.235)],thf:v=>[4,64-18*v],thick:.014,fiber:'th'}],
+ ['rectus_abdominis',{axis:TOR,s:[ys(1.235),ys(0.9)],th:[1.5,19],thick:.011,groove:4}],
+ ['external_oblique',{axis:TOR,s:[ys(1.215),ys(0.97)],thf:v=>[22,98-10*v],thick:.009,fiber:'th'}],
+ ['serratus_anterior',{axis:TOR,s:[ys(1.36),ys(1.222)],th:[66,96],thick:.008,groove:4,fiber:'th'}],
+ ['latissimus_dorsi',{axis:TOR,s:[ys(1.31),ys(1.0)],thf:v=>[100+12*v,172],thick:.009}],
+ ['trapezius',{axis:TOR,s:[ys(1.53),ys(1.19)],thf:v=>{const w=v<.25?30+120*v:60*(1-(v-.25)/.75)+6;return [180-w,179.5]},thick:.009,fiber:'th'}],
+ ['gluteus_maximus',{axis:GLU,s:[0.08,0.92],th:[118,212],thick:.028,fiber:'th'}],
+ ['gluteus_medius',{axis:GLU,s:[0.0,0.32],th:[70,125],thick:.016}],
+ ['tensor_fasciae_latae',{axis:TH,s:[0.0,0.22],th:[38,78],thick:.012}],
+ ['rectus_femoris',{axis:TH,s:[0.12,0.88],th:[-21,21],thick:.022}],
+ ['vastus_lateralis',{axis:TH,s:[0.12,0.93],th:[25,112],thick:.024}],
+ ['vastus_medialis',{axis:TH,s:[0.48,0.97],th:[-76,-25],thick:.024,pv:.35}],
+ ['sartorius',{axis:TH,s:[0.02,0.99],thf:v=>{const c=40-165*v;return [c-7,c+7]},thick:.008,depth:.005}],
+ ['adductors',{axis:TH,s:[0.0,0.62],th:[-126,-80],thick:.02}],
+ ['gracilis',{axis:TH,s:[0.04,0.97],th:[-142,-128],thick:.008}],
+ ['biceps_femoris',{axis:TH,s:[0.18,0.93],th:[116,170],thick:.02}],
+ ['semitendinosus',{axis:TH,s:[0.16,0.95],th:[174,232],thick:.02}],
+ ['gastrocnemius',{axis:LEG,s:[-0.04,0.56],th:[128,180],thick:.024,pv:.4}],
+ ['gastrocnemius',{axis:LEG,s:[-0.04,0.6],th:[182,240],thick:.024,pv:.4}],
+ ['soleus',{axis:LEG,s:[0.48,0.88],th:[104,256],thick:.012,depth:.011}],
+ ['tibialis_anterior',{axis:LEG,s:[0.06,0.82],th:[6,54],thick:.014}],
+ ['fibularis_longus',{axis:LEG,s:[0.04,0.78],th:[60,112],thick:.011}],
+ ['deltoid',{axis:ARM,s:[-0.14,0.45],th:[-18,198],thick:.02,pv:.45,nu:26}],
+ ['biceps_brachii',{axis:ARM,s:[0.28,0.93],th:[-56,34],thick:.02}],
+ ['brachialis',{axis:ARM,s:[0.55,0.95],th:[36,72],thick:.01}],
+ ['triceps_brachii',{axis:ARM,s:[0.3,0.97],th:[116,252],thick:.02}],
+ ['brachioradialis',{axis:FA,s:[-0.18,0.72],th:[6,60],thick:.013}],
+ ['forearm_flexors',{axis:FA,s:[0.0,0.7],th:[-128,0],thick:.014}],
+ ['forearm_extensors',{axis:FA,s:[0.04,0.72],th:[66,198],thick:.013}],
+ ['temporalis',{axis:HEAD,s:[0.05,0.6],th:[62,118],thick:.006,depth:.0045,fiber:'s'}],
+ ['frontalis',{axis:HEAD,s:[0.0,0.48],th:[-38,38],thick:.004,depth:.0045}]];
+function buildMuscles(){for(const [id,o] of MUSCLES)addBi(sheet(o),'muscle',id);
+ const sp=(pts,r,flat)=>sweep(pts,tt=>r*pow(sin(PI*clamp(tt,0.02,.98)),.6)+.0015,{flat,rad:12,uvLen:3});
+ addBi(sp([[0.052,1.585,-0.012],[0.045,1.52,0.006],[0.032,1.46,0.026],[0.022,1.42,0.038]],.009,.75),'muscle','sternocleidomastoid');
+ addBi(sp([[0.055,1.598,0.026],[0.053,1.56,0.018],[0.048,1.53,0.006]],.0085,.6),'muscle','masseter');
+ addBi(sp([hp(.015,.02,.005),hp(.035,.034,.011),hp(.05,.042,.016)],.0085,.8),'muscle','thenar');
+ addBi(sheet({axis:TH,s:[0.12,0.95],th:[88,102],thick:.003,depth:.0045}),'tendon','it_band');}
+
+function buildTendons(){const T=(id,pts,r,flat=1)=>addBi(sweep(pts,r,{flat,rad:10}),'tendon',id);
+ T('achilles',[[0.10,0.22,-0.048],[0.10,0.13,-0.054],[0.10,0.07,-0.06],[0.10,0.04,-0.07]],tt=>.0045+.002*tt,.55);
+ T('patellar_lig',[[0.10,0.488,0.046],[0.10,0.465,0.04],[0.10,0.443,0.03]],.0065,.45);
+ T('quadriceps_tendon',[[0.10,0.6,0.036],[0.10,0.56,0.042],[0.10,0.532,0.048]],.008,.4);
+ T('biceps_tendon',[[0.29,1.165,0.018],[0.30,1.13,0.008],[0.312,1.105,-0.005]],.003);
+ T('triceps_tendon',[[0.285,1.2,-0.045],[0.29,1.17,-0.044],[0.292,1.155,-0.04]],.006,.5);
+ T('tibialis_tendon',[[0.112,0.2,0.008],[0.105,0.12,0.004],[0.097,0.08,0.006],[0.088,0.055,0.022]],.0024);
+ addBi(merge(FING.map(F=>sweep([hp(0,F.b*.6,-.007),hp(F.a*.5,F.b*.85,-.007),hp(F.a+.02,F.b,-.005),hp(F.a+F.L[0]+F.L[1],F.b,-.002)],.0013,{rad:6}))),'tendon','extensor_tendons');
+ addBi(merge(FING.map(F=>sweep([hp(-.03,F.b*.25,.009),hp(.02,F.b*.4,.008),hp(F.a-.005,F.b,.006),hp(F.a+F.L[0],F.b,.005)],.0018,{rad:6}))),'tendon','flexor_tendons');}
+
+/* bones */
+function femurF(x,y,z){let d=S(x,y,z,[0.085,0.925,0],0.023);
+ d=smin(d,C(x,y,z,[0.088,0.922,0],[0.125,0.895,0],0.013,0.016),0.008);
+ d=smin(d,E(x,y,z,[0.133,0.9,-0.006],[0.017,0.028,0.018]),0.01);
+ d=smin(d,E(x,y,z,[0.11,0.865,-0.012],[0.009,0.012,0.009]),0.006);
+ d=smin(d,C(x,y,z,[0.125,0.89,0],[0.103,0.56,-0.003],0.0145,0.0135),0.02);
+ d=smin(d,E(x,y,z,[0.083,0.518,-0.006],[0.017,0.022,0.026]),0.02);
+ d=smin(d,E(x,y,z,[0.117,0.518,-0.006],[0.017,0.022,0.026]),0.02);
+ return smax(d,-E(x,y,z,[0.10,0.505,-0.02],[0.008,0.02,0.016]),0.004)}
+function tibiaF(x,y,z){let d=E(x,y,z,[0.10,0.476,-0.002],[0.038,0.014,0.028]);
+ d=smin(d,C(x,y,z,[0.098,0.47,0.003],[0.094,0.10,-0.01],0.016,0.012),0.02);
+ d=smin(d,E(x,y,z,[0.10,0.44,0.022],[0.01,0.014,0.008]),0.008);
+ d=smin(d,E(x,y,z,[0.096,0.088,-0.014],[0.02,0.018,0.02]),0.015);
+ return smin(d,E(x,y,z,[0.079,0.075,-0.012],[0.007,0.016,0.009]),0.006)}
+function humerusF(x,y,z){let d=S(x,y,z,[0.198,1.418,-0.005],0.022);
+ d=smin(d,E(x,y,z,[0.215,1.413,0.008],[0.012,0.014,0.012]),0.008);
+ d=smin(d,C(x,y,z,[0.205,1.40,-0.005],[0.295,1.15,-0.02],0.0115,0.0105),0.015);
+ d=smin(d,E(x,y,z,[0.30,1.142,-0.02],[0.032,0.012,0.014]),0.015);
+ return smin(d,E(x,y,z,[0.30,1.13,-0.016],[0.022,0.011,0.014]),0.008)}
+function vertF(x,y,z){x=abs(x);let d=max(sqrt(x*x+z*z)-0.019,abs(y)-0.011)-0.002;
+ const q=sqrt(x*x+(z+0.03)**2)-0.014;d=smin(d,sqrt(q*q+(y*1.3)**2)-0.0045,0.004);
+ d=smin(d,C(x,y,z,[0,0,-0.044],[0,-0.012,-0.06],0.0045,0.004),0.005);
+ d=smin(d,C(x,y,z,[0.012,0.002,-0.03],[0.038,0.004,-0.036],0.0042,0.0035),0.004);
+ d=smin(d,E(x,y,z,[0.013,0.01,-0.034],[0.004,0.004,0.004]),0.003);
+ return smin(d,E(x,y,z,[0.013,-0.01,-0.034],[0.004,0.004,0.004]),0.003)}
+function skullF(x,y,z){x=abs(x);const inner=E(x,y,z,[0,1.650,-0.012],[0.062,0.066,0.082]);
+ let d=E(x,y,z,[0,1.648,-0.012],[0.068,0.072,0.088]);
+ d=smin(d,E(x,y,z,[0,1.585,0.046],[0.045,0.04,0.036]),0.02);
+ d=smin(d,E(x,y,z,[0.048,1.605,0.045],[0.016,0.012,0.018]),0.01);
+ d=smin(d,C(x,y,z,[0.052,1.602,0.04],[0.064,1.598,-0.005],0.005,0.005),0.006);
+ d=smin(d,E(x,y,z,[0,1.64,0.062],[0.05,0.016,0.02]),0.015);
+ d=smin(d,E(x,y,z,[0.052,1.585,-0.022],[0.008,0.014,0.01]),0.008);
+ d=smin(d,E(x,y,z,[0,1.565,0.058],[0.03,0.012,0.018]),0.01);
+ d=smax(d,-E(x,y,z,[0.031,1.617,0.082],[0.0175,0.016,0.03]),0.004);
+ d=smax(d,-E(x,y,z,[0,1.592,0.088],[0.009,0.014,0.03]),0.003);
+ d=smax(d,-E(x,y,z,[0,1.585,-0.03],[0.014,0.03,0.018]),0.003);
+ d=smax(d,-E(x,y,z,[0,1.58,0.03],[0.03,0.022,0.03]),0.006);
+ return smax(d,-inner,0.002)}
+function mandF(x,y,z){x=abs(x);const yy=1.525+(y-1.525)*0.6;
+ let d=C(x,yy,z,[0,1.522,0.066],[0.03,1.525,0.045],0.009,0.0085);
+ d=smin(d,C(x,yy,z,[0.03,1.525,0.045],[0.047,1.527,0.0],0.0085,0.0085),0.006);
+ d=smin(d,C(x,y,z,[0.047,1.527,0.0],[0.052,1.575,-0.012],0.008,0.006),0.008);
+ d=smin(d,C(x,y,z,[0.049,1.545,0.002],[0.048,1.585,0.012],0.005,0.003),0.006);
+ d=smin(d,E(x,y,z,[0.052,1.578,-0.012],[0.008,0.005,0.006]),0.004);
+ return smin(d,E(x,y,z,[0,1.512,0.07],[0.014,0.01,0.008]),0.006)}
+const IW=basis([0.648,0,0.762],[0.3,1,0]);
+function pelvisF(x,y,z){x=abs(x);const dx=x-0.093,dy=y-1.015,dz=z+0.018,u=IW[0],v=IW[1],w=IW[2];const lu=dx*u[0]+dy*u[1]+dz*u[2],lv=dx*v[0]+dy*v[1]+dz*v[2],lw=dx*w[0]+dy*w[1]+dz*w[2]-5*lu*lu;
+ let d=ell(lu,lv,lw,0.063,0.048,0.0085);
+ d=smin(d,ell(lu,lv-0.044,lw,0.06,0.008,0.0105),0.008);
+ let ac=E(x,y,z,[0.078,0.93,0.0],[0.03,0.036,0.032]);ac=smax(ac,-S(x,y,z,[0.093,0.922,0.004],0.025),0.003);
+ d=smin(d,ac,0.02);
+ d=smin(d,C(x,y,z,[0.07,0.912,0.022],[0.012,0.88,0.044],0.0105,0.0095),0.01);
+ d=smin(d,C(x,y,z,[0.08,0.905,-0.018],[0.066,0.845,-0.03],0.0125,0.012),0.01);
+ d=smin(d,E(x,y,z,[0.066,0.845,-0.032],[0.014,0.012,0.014]),0.008);
+ d=smin(d,C(x,y,z,[0.064,0.846,-0.022],[0.015,0.864,0.038],0.0075,0.008),0.008);
+ return d}
+function sacrumF(x,y,z){const tt=clamp((1.078-y)/0.19,0,1),zc=-0.048-0.05*pow(tt,1.3),rx=0.046*(1-tt)+0.012,th=0.016*(1-tt)+0.006;
+ let d=(sqrt((x/rx)**2+((z-zc)/th)**2)-1)*min(rx,th);d=max(d,max(y-1.078,0.888-y));
+ for(const yy of [1.05,1.02,0.99,0.96])d=smax(d,-S(abs(x),y,z,[0.016,yy,zc+0.012],0.0045),0.002);
+ return smin(d,C(x,y,z,[0,0.892,-0.098],[0,0.866,-0.088],0.006,0.004),0.006)}
+
+const VERT=[];{let y=1.555,ph=null;for(const [r,n,h,s] of [['C',7,0.0135,0.62],['T',12,0.0195,0.82],['L',5,0.03,1.0]])for(let i=1;i<=n;i++){if(ph!==null)y-=(ph+h)/2;VERT.push({lab:r+i,y,h,s,z:spineZ(y),id:r==='C'?'cervical_v':r==='T'?'thoracic_v':'lumbar_v'});ph=h}}
+const RA=[0.05,0.07,0.083,0.093,0.1,0.105,0.108,0.11,0.11,0.107,0.1,0.093],RB=[0.04,0.054,0.063,0.069,0.074,0.077,0.079,0.079,0.078,0.076,0.072,0.068];
+function ribPt(i,phi){const v=VERT[7+i],a=RA[i],b=RB[i],drop=0.03+0.008*(i+1),zc=v.z+b-0.03;return [a*sin(phi),v.y-drop*pow(phi/PI,1.4),zc-b*cos(phi)]}
+function ribFrontPhi(i){return PI-Math.asin(0.016/RA[i])}
+
+function buildSkull(){addMesh(sdfGeo(skullF,[-0.08,1.53,-0.11,0.08,1.73,0.115],MOBILE?0.0036:0.0031),'bone','skull');
+ addMesh(sdfGeo(mandF,[-0.068,1.495,-0.025,0.068,1.6,0.085],0.0027),'bone','mandible');
+ const teeth=[];for(const [yc,R] of [[1.557,1],[1.545,0.94]])for(let i=0;i<16;i++){const a=-1.25+2.5*(i+.5)/16,rr=.0028+.0018*pow(abs(a)/1.25,1.5);const g=new THREE.CapsuleGeometry(rr,.006,3,8);g.translate(0.04*R*sin(a),yc,0.02+0.045*R*cos(a));teeth.push(g)}
+ addMesh(merge(teeth),'teeth','teeth');}
+function buildSpine(){const vg=sdfGeo(vertF,[-0.05,-0.022,-0.075,0.05,0.022,0.025],0.0028);const discs=[];
+ for(let i=0;i<VERT.length;i++){const v=VERT[i];const dz=(spineZ(v.y+0.01)-spineZ(v.y-0.01))/0.02;const m=addMesh(vg,'bone',v.id,'',v.lab);
+  m.position.set(0,v.y,v.z);m.scale.set(v.s,v.h*0.74/0.026,v.s);m.rotation.x=atan(dz);m.updateMatrix();
+  if(i<VERT.length-1){const w=VERT[i+1],c=lerp3([0,v.y,v.z],[0,w.y,w.z],.5),gap=(v.y-w.y)*0.3;const g=new THREE.CylinderGeometry(0.02*w.s,0.02*w.s,gap,16);g.rotateX(atan(dz));g.translate(...c);discs.push(g)}}
+ const L5=VERT[VERT.length-1];const g=new THREE.CylinderGeometry(0.02,0.02,0.007,16);g.translate(0,L5.y-0.017,L5.z-0.004);discs.push(g);
+ addMesh(merge(discs),'cart','ivd');
+ addMesh(sdfGeo(sacrumF,[-0.065,0.855,-0.125,0.065,1.085,-0.025],0.0036),'bone','sacrum');
+ addMesh(sdfGeo(pelvisF,[-0.18,0.82,-0.11,0.18,1.08,0.075],MOBILE?0.004:0.0033),'bone','pelvis');
+ addMesh(new THREE.BoxGeometry(0.008,0.026,0.012).translate(0,0.876,0.044),'cart','pubic_sym');}
+function buildThorax(){const cart=[];
+ for(let i=0;i<12;i++){const v=VERT[7+i],n=i+1;const pb=n<=7?0.68*PI:n<=10?0.62*PI:n===11?0.5*PI:0.42*PI;const pts=[[0.012,v.y+0.002,v.z-0.018]];
+  for(let k=0;k<=14;k++)pts.push(ribPt(i,0.16+(pb-0.16)*k/14));
+  addBi(sweep(pts,knob(.0052,.002,0,.06),{rad:8,flat:.7,seg:60}),'bone','rib','#'+n);
+  if(n<=10){const pe=n<=7?ribFrontPhi(i):0.86*PI,cp=[];for(let k=0;k<=6;k++)cp.push(ribPt(i,pb+(pe-pb)*k/6));if(n>7){const e=ribPt(6,ribFrontPhi(6)-0.15);cp.push([e[0]+.01,e[1]-.008*(n-7),e[2]-.004])}cart.push(sweep(cp,.0048,{rad:8,seg:24}))}}
+ addBi(merge(cart),'cart','costal_cart');
+ const top=ribPt(0,ribFrontPhi(0)),bot=ribPt(6,ribFrontPhi(6));const zl=y=>top[2]+(bot[2]-top[2])*(top[1]-y)/(top[1]-bot[1]);
+ addMesh(sdfGeo((x,y,z)=>{const zz=zl(y)+(z-zl(y))*2.6;let d=C(x,y,zz,[0,top[1]-0.01,top[2]],[0,bot[1]-0.02,bot[2]],0.012,0.011);d=smin(d,E(x,y,zz,[0,top[1]+0.002,top[2]],[0.024,0.02,0.02]),0.01);return smin(d,C(x,y,z,[0,bot[1]-0.02,bot[2]],[0,bot[1]-0.045,bot[2]-0.004],0.005,0.003),0.006)},[-0.04,bot[1]-0.06,min(top[2],bot[2])-0.03,0.04,top[1]+0.03,max(top[2],bot[2])+0.03],0.0027),'bone','sternum');
+ addBi(sweep([[0.018,1.41,0.042],[0.06,1.413,0.05],[0.11,1.426,0.032],[0.15,1.44,-0.004],[0.172,1.442,-0.026]],knob(.0062,.002,.002),{rad:10,seg:40}),'bone','clavicle');
+ const sh=new THREE.Shape();sh.moveTo(0.065,1.425);sh.quadraticCurveTo(0.1,1.435,0.14,1.43);sh.quadraticCurveTo(0.16,1.42,0.168,1.405);sh.quadraticCurveTo(0.14,1.32,0.098,1.236);sh.quadraticCurveTo(0.088,1.232,0.085,1.24);sh.quadraticCurveTo(0.06,1.33,0.065,1.425);
+ const ex=new THREE.ExtrudeGeometry(sh,{depth:0.003,bevelEnabled:true,bevelThickness:0.0015,bevelSize:0.0015,bevelSegments:2,curveSegments:10});const p=ex.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);p.setZ(i,p.getZ(i)-0.08+(x-0.06)*0.45)}ex.computeVertexNormals();
+ addBi(merge([ex,sweep([[0.07,1.392,-0.078],[0.13,1.415,-0.054],[0.176,1.44,-0.032]],tt=>.0035+.003*tt,{rad:8}),sweep([[0.15,1.42,-0.04],[0.158,1.418,-0.01],[0.162,1.412,0.008]],.0038,{rad:8}),ellGeo([0.172,1.405,-0.018],[0.008,0.013,0.01],12)]),'bone','scapula');}
+function buildLimbs(){addBi(sdfGeo(humerusF,[0.165,1.115,-0.04,0.34,1.445,0.025],MOBILE?0.0036:0.003),'bone','humerus');
+ addBi(sweep([[0.292,1.158,-0.038],[0.293,1.13,-0.024],[0.33,1.0,0.0],[0.356,0.89,0.022]],tt=>tt<.12?.011-.04*tt:.0058+.002*pow(tt,6),{rad:10,seg:50}),'bone','ulna');
+ addBi(sweep([[0.318,1.13,-0.016],[0.345,1.0,0.008],[0.386,0.886,0.036]],tt=>.006+.003*Math.exp(-((tt/.06)**2))+.006*pow(tt,5),{rad:10,seg:40}),'bone','radius');
+ const carp=[];for(let r=0;r<2;r++)for(let k=0;k<4;k++)carp.push(ellGeo(hp(.012+r*.016,-.019+k*.012+r*.003,.002),[.0065,.006,.005],10));addBi(merge(carp),'bone','carpals');
+ const mc=[],ph=[];for(const F of FING){mc.push(sweep([hp(.03,F.b*.7,0),hp(F.a-.004,F.b,.001)],knob(.0038,.0018,.0022,.12),{rad:8,seg:14}));let p0=hp(F.a,F.b,.001),acc=F.a,c=.001;for(const L of F.L){acc+=L;c+=.0025;const p1=hp(acc,F.b,c);ph.push(sweep([p0,p1],knob(.0034,.0012,.0012,.15),{rad:8,seg:10}));p0=hp(acc+.003,F.b,c)}}
+ mc.push(sweep([hp(.018,.02,.004),hp(.05,.044,.02)],knob(.0042,.0018,.002,.12),{rad:8,seg:14}));ph.push(sweep([hp(.054,.046,.022),hp(.074,.054,.03)],knob(.0036,.0012,.0012,.15),{rad:8,seg:10}),sweep([hp(.077,.055,.031),hp(.093,.059,.037)],knob(.003,.001,.001,.15),{rad:8,seg:10}));
+ addBi(merge(mc),'bone','metacarpals');addBi(merge(ph),'bone','phal_hand');
+ addBi(sdfGeo(femurF,[0.055,0.485,-0.04,0.16,0.955,0.03],MOBILE?0.004:0.0034),'bone','femur');
+ addBi(ellGeo([0.10,0.512,0.045],[0.021,0.025,0.009],16),'bone','patella');
+ addBi(sdfGeo(tibiaF,[0.055,0.05,-0.04,0.145,0.495,0.04],MOBILE?0.0038:0.0032),'bone','tibia');
+ addBi(sweep([[0.13,0.458,-0.018],[0.128,0.3,-0.022],[0.12,0.09,-0.024],[0.118,0.066,-0.022]],tt=>.0055+.004*Math.exp(-((tt/.06)**2))+.0045*Math.exp(-(((1-tt)/.07)**2)),{rad:10,seg:50}),'bone','fibula');
+ addBi(merge([ellGeo([0.10,0.058,-0.016],[0.018,0.014,0.024]),ellGeo([0.10,0.032,-0.048],[0.019,0.022,0.034],18,[-0.25,0,0]),ellGeo([0.088,0.045,0.016],[0.014,0.011,0.012]),ellGeo([0.118,0.035,0.012],[0.013,0.011,0.016]),ellGeo([0.082,0.042,0.034],[0.008,0.01,0.01]),ellGeo([0.094,0.044,0.034],[0.007,0.01,0.01]),ellGeo([0.105,0.042,0.033],[0.007,0.01,0.01])]),'bone','tarsals');
+ const mtH=[0.08,0.094,0.105,0.115,0.126],mtB=[0.083,0.094,0.105,0.114,0.122],tip=[0.159,0.152,0.145,0.139,0.13],mt=[],tp=[];
+ for(let i=0;i<5;i++){mt.push(sweep([[mtB[i],0.04,0.038],[mtH[i],0.018,0.1-i*.004]],knob(i?.0033:.0048,.002,.0022,.12),{rad:8,seg:14}));const z0=0.103-i*.004,n=i?3:2;let zp=z0;for(let k=0;k<n;k++){const zz=z0+(tip[i]-z0)*(k+1)/n;tp.push(sweep([[mtH[i],0.016-k*.002,zp+.003],[mtH[i]+(i?.002:0),0.014-k*.002,zz]],knob(i?.0028:.0042,.001,.001,.15),{rad:8,seg:8}));zp=zz}}
+ addBi(merge(mt),'bone','metatarsals');addBi(merge(tp),'bone','phal_foot');}
+function buildJoints(){const J=(id,g)=>addBi(g,'cart',id);
+ J('shoulder_j',ellGeo([0.193,1.416,-0.006],[0.027,0.029,0.027],20));J('elbow_j',ellGeo([0.30,1.135,-0.018],[0.03,0.017,0.02]));J('wrist_j',ellGeo(add(WR,mul(DD,0.004)),[0.025,0.009,0.013]));
+ J('hip_j',ellGeo([0.087,0.924,0.0],[0.031,0.032,0.031],20));J('ankle_j',ellGeo([0.10,0.072,-0.015],[0.026,0.01,0.022]));J('tmj',ellGeo([0.052,1.578,-0.012],[0.007,0.005,0.007],10));
+ const k=[];for(const x of [0.085,0.116]){const g=new THREE.TorusGeometry(0.0125,0.0038,8,24,PI*1.6);g.rotateX(PI/2);g.rotateY(x<0.1?PI*0.7:-PI*0.3);g.scale(1,0.6,1.1);g.translate(x,0.492,-0.003);k.push(g)}
+ for(const [a,b] of [[[0.094,0.492,0.008],[0.106,0.515,-0.016]],[[0.104,0.49,-0.018],[0.094,0.512,0.002]]])k.push(sweep([a,b],.003,{rad:8,seg:6}));
+ k.push(sweep([[0.068,0.53,-0.004],[0.066,0.5,-0.002],[0.07,0.46,0.0]],.0025,{rad:8,flat:2,seg:10}),sweep([[0.134,0.525,-0.008],[0.137,0.49,-0.012],[0.136,0.465,-0.016]],.002,{rad:8,seg:10}));
+ J('knee_j',merge(k));}
+function buildOrgans(){
+ const brainF=(x,y,z)=>{const ax=abs(x);let c=E(ax,y,z,[0.031,1.652,-0.01],[0.03,0.058,0.077]);c+=0.0022*sin(x*190+sin(z*60)*3)*sin(y*170+sin(x*80)*2)*sin(z*160+sin(y*70)*2);return smin(c,E(ax,y,z,[0.045,1.61,0.008],[0.02,0.022,0.045])+0.0018*sin(z*200)*sin(y*180),0.015)};
+ addMesh(sdfGeo(brainF,[-0.07,1.575,-0.095,0.07,1.718,0.075],MOBILE?0.003:0.0025),'brain','brain');
+ addMesh(sdfGeo((x,y,z)=>E(x,y,z,[0,1.604,-0.058],[0.046,0.02,0.027])+0.0008*sin(y*620+z*90),[-0.055,1.578,-0.09,0.055,1.63,-0.025],0.0023),'brain','cerebellum');
+ addMesh(sweep([[0,1.628,-0.022],[0,1.59,-0.03],[0,1.556,-0.034]],tt=>.011-.004*tt,{rad:12}),'brain','brainstem');
+ const eye=ellGeo([0.032,1.618,0.071],[0.0118,0.0118,0.0118],20);addBi(eye,'eye','eye');
+ const HBs=basis([0.55,-0.6,0.5]);
+ addMesh(sdfGeo((x,y,z)=>smin(ER(x,y,z,[0.02,1.245,0.02],HBs,[0.056,0.042,0.04]),E(x,y,z,[-0.004,1.275,0.005],[0.04,0.028,0.032]),0.02),[-0.06,1.17,-0.04,0.1,1.32,0.08],0.0032),'heart','heart');
+ const lungF=s=>(x,y,z)=>{const ax=x*s;let d=E(ax,y,z,[0.064,1.28,-0.01],[0.048,0.115,0.068]);d=smin(d,E(ax,y,z,[0.058,1.36,-0.012],[0.034,0.06,0.042]),0.03);d=max(d,0.022-ax);d=smax(d,-E(ax,y,z,[0.03,1.115,0.0],[0.11,0.06,0.1]),0.02);if(s>0)d=smax(d,-E(x,y,z,[0.022,1.24,0.032],[0.048,0.05,0.048]),0.01);return d};
+ addMesh(sdfGeo(lungF(1),[0.0,1.12,-0.09,0.13,1.43,0.07],0.0042),'lung','lung','L');addMesh(sdfGeo(lungF(-1),[-0.13,1.12,-0.09,0,1.43,0.07],0.0042),'lung','lung','R');
+ addMesh(sdfGeo((x,y,z)=>{let d=E(x,y,z,[-0.052,1.125,0.01],[0.062,0.052,0.068]);d=smin(d,E(x,y,z,[0.02,1.145,0.035],[0.062,0.026,0.042]),0.03);return smax(d,-E(x,y,z,[-0.01,1.058,0.0],[0.12,0.04,0.1]),0.02)},[-0.13,1.06,-0.07,0.09,1.19,0.09],0.004),'liver','liver');
+ addMesh(sweep([[0.028,1.20,-0.005],[0.06,1.185,0.0],[0.075,1.15,0.025],[0.065,1.10,0.045],[0.03,1.08,0.05],[-0.01,1.09,0.045],[-0.025,1.105,0.035]],tt=>.012+.022*pow(sin(PI*min(1,tt*1.1)),.7),{rad:14,seg:80}),'gut','stomach');
+ const si=[];let dir=1;for(let r=0;r<7;r++){const y=1.06-r*0.02;for(let k=0;k<=8;k++){const q=k/8;si.push([(dir>0?-0.07+0.14*q:0.07-0.14*q),y+0.005*sin(k*1.7+r),0.026+0.016*sin(k*2.3+r*1.3)])}dir*=-1}
+ addMesh(sweep(si,.0105,{rad:8,seg:480}),'gut','small_int');
+ addMesh(sweep([[-0.085,0.955,0.025],[-0.09,1.0,0.025],[-0.09,1.075,0.02],[-0.06,1.085,0.04],[0.0,1.07,0.05],[0.06,1.09,0.04],[0.095,1.08,0.01],[0.098,1.0,0.0],[0.085,0.94,0.01],[0.04,0.93,0.02],[0.01,0.92,-0.02],[0.0,0.88,-0.045]],tt=>.0145*(1+.16*abs(sin(tt*PI*30)))*(tt>.9?.75:1),{rad:12,seg:320}),'gut','large_int');
+ addBi(sdfGeo((x,y,z)=>smax(E(x,y,z,[0.058,1.075,-0.045],[0.02,0.042,0.017]),-S(x,y,z,[0.03,1.075,-0.04],0.015),0.006),[0.03,1.025,-0.07,0.085,1.125,-0.02],0.0027),'kidney','kidney');
+ addMesh(ellGeo([0,0.905,0.035],[0.026,0.022,0.024]),'organ','bladder');
+ addMesh(ellGeo([0.085,1.15,-0.04],[0.013,0.034,0.021],18,[0,0.5,0.15]),'organ','spleen');
+ addMesh(sweep([[-0.035,1.095,0.012],[0.02,1.1,0.0],[0.085,1.115,-0.028]],tt=>.011-.005*tt,{rad:10}),'gland','pancreas');
+ const dg=new THREE.SphereGeometry(1,40,14,0,2*PI,0,0.5*PI);dg.scale(0.105,0.07,0.075);dg.translate(0,1.115,-0.005);addMesh(dg,'diaph','diaphragm');
+ addMesh(merge([sweep([[0,1.49,0.03],[0,1.40,0.022],[0,1.335,0.008]],tt=>.0085+.0011*max(0,sin(tt*PI*32)),{rad:12,seg:120}),sweep([[0,1.335,0.008],[0.02,1.32,0.0],[0.045,1.3,-0.008]],.0055,{rad:8}),sweep([[0,1.335,0.008],[-0.02,1.32,0.0],[-0.045,1.3,-0.008]],.006,{rad:8})]),'cart','trachea');
+ addMesh(ellGeo([0,1.497,0.034],[0.016,0.017,0.013]),'cart','larynx');
+ addMesh(sweep([[0,1.49,0.012],[0.004,1.40,0.002],[0.012,1.30,-0.025],[0.02,1.22,-0.02],[0.028,1.20,-0.005]],.0068,{rad:10}),'gut','esophagus');
+ addMesh(merge([ellGeo([0.014,1.46,0.033],[0.008,0.015,0.007]),ellGeo([-0.014,1.46,0.033],[0.008,0.015,0.007]),ellGeo([0,1.455,0.038],[0.01,0.004,0.004])]),'gland','thyroid');}
+function buildVessels(){const V=(id,style,pts,r,bi=true)=>{const g=sweep(pts,r,{rad:8});bi?addBi(g,style,id):addMesh(g,style,id)};
+ V('aorta','artery',[[0.012,1.262,0.03],[0.005,1.30,0.035],[0.0,1.345,0.02],[0.006,1.36,-0.01],[0.018,1.345,-0.035],[0.022,1.30,-0.045],[0.02,1.2,-0.042],[0.012,1.1,-0.03],[0.002,1.0,-0.022]],tt=>.012-.0035*tt,false);
+ V('carotid','artery',[[0.012,1.36,0.005],[0.022,1.40,0.02],[0.026,1.47,0.025],[0.03,1.54,0.012],[0.034,1.58,0.0]],.0042);
+ V('brachial_a','artery',[[0.012,1.355,-0.01],[0.04,1.395,0.0],[0.09,1.405,0.01],[0.15,1.39,0.01],[0.205,1.36,0.008],[0.25,1.255,0.006],[0.285,1.165,0.004],[0.30,1.13,0.004]],tt=>.005-.0018*tt);
+ V('radial_a','artery',[[0.30,1.13,0.004],[0.33,1.05,0.012],[0.36,0.96,0.026],[0.385,0.89,0.04],[0.395,0.86,0.04]],.0026);
+ V('ulnar_a','artery',[[0.30,1.13,0.004],[0.31,1.07,0.0],[0.335,0.96,0.018],[0.355,0.89,0.034],[0.36,0.86,0.036]],.0026);
+ V('femoral_a','artery',[[0.002,1.0,-0.022],[0.03,0.975,-0.02],[0.055,0.945,0.0],[0.075,0.91,0.03],[0.085,0.84,0.03],[0.09,0.72,0.02],[0.095,0.62,0.0],[0.10,0.56,-0.025]],tt=>.0065-.002*tt);
+ V('popliteal_a','artery',[[0.10,0.56,-0.025],[0.10,0.50,-0.032],[0.098,0.44,-0.03],[0.095,0.30,-0.03],[0.088,0.15,-0.032],[0.082,0.07,-0.025],[0.085,0.04,0.0]],tt=>.004-.0015*tt);
+ V('svc','vein',[[-0.022,1.37,0.012],[-0.022,1.32,0.02],[-0.02,1.28,0.022]],.0085,false);
+ V('ivc','vein',[[-0.012,1.0,-0.02],[-0.018,1.08,-0.03],[-0.022,1.16,-0.025],[-0.022,1.22,0.0],[-0.018,1.25,0.012]],.0095,false);
+ addMesh(sweep([[0.036,1.575,-0.004],[0.036,1.52,0.012],[0.034,1.45,0.02],[0.024,1.39,0.016],[0.0,1.376,0.014],[-0.02,1.37,0.012]],.0055,{rad:8}),'vein','jugular','L');
+ addMesh(sweep([[-0.036,1.575,-0.004],[-0.036,1.52,0.012],[-0.032,1.45,0.02],[-0.024,1.39,0.014],[-0.022,1.37,0.012]],.0055,{rad:8}),'vein','jugular','R');
+ V('femoral_v','vein',[[0.0,1.0,-0.02],[0.025,0.97,-0.015],[0.05,0.94,0.005],[0.065,0.91,0.03],[0.077,0.84,0.028],[0.083,0.72,0.016],[0.088,0.62,-0.004],[0.095,0.56,-0.028],[0.096,0.5,-0.036],[0.092,0.3,-0.036],[0.085,0.1,-0.036]],tt=>.006-.0025*tt);
+ const sf=(ax,sv,th,dp=.0095)=>{const [A,B]=ax,a=sub(B,A),an=norm(a),f=norm(sub([0,0,1],mul(an,an[2]))),l=cross(f,an),O=add(A,mul(a,sv)),dir=add(mul(f,cos(th*DEG)),mul(l,sin(th*DEG)));return add(O,mul(dir,rayDepth(O,dir,dp)))};
+ V('saphenous','vein',[sf(LEG,.97,-40),sf(LEG,.6,-95),sf(LEG,.2,-110),sf(TH,.92,-112),sf(TH,.55,-85),sf(TH,.2,-40,.013),[0.075,0.905,0.03]],.0026);
+ V('cephalic','vein',[sf(FA,1,20),sf(FA,.5,30),sf(FA,0,30),sf(ARM,.6,35),sf(ARM,.25,15,.011),[0.14,1.395,0.035],[0.1,1.395,0.012]],.0024);
+ V('basilic','vein',[sf(FA,1,-100,.011),sf(FA,.5,-100,.011),sf(FA,0,-90,.011),sf(ARM,.65,-80,.013),sf(ARM,.4,-70,.02)],.0024);}
+function buildNerves(){const N=(id,pts,r,bi=true)=>{const g=Array.isArray(pts[0][0])?merge(pts.map(p=>sweep(p,r,{rad:6,seg:30}))):sweep(pts,r,{rad:8});bi?addBi(g,'nerve',id):addMesh(g,'nerve',id)};
+ const cord=[[0,1.565,-0.03]];for(const v of VERT){if(v.y<1.2)break;cord.push([0,v.y,v.z-0.03*v.s])}
+ N('spinal_cord',cord,tt=>.0048-.0012*tt,false);
+ const last=cord[cord.length-1],ce=[];for(let k=-2;k<=2;k++)ce.push([last,[k*.003,1.12,spineZ(1.12)-0.03],[k*.006,1.03,-0.055],[k*.012,0.96,-0.07]]);N('cauda_equina',ce,.0012,false);
+ N('brachial_plexus',[[[0.012,1.48,-0.02],[0.04,1.455,-0.008],[0.09,1.42,0.0],[0.15,1.40,0.004],[0.195,1.375,0.004]],[[0.012,1.50,-0.02],[0.05,1.47,-0.01],[0.09,1.425,0.0]],[[0.012,1.445,-0.035],[0.05,1.435,-0.012],[0.1,1.415,0.0]]],.0035);
+ N('median_n',[[0.195,1.375,0.006],[0.245,1.26,0.01],[0.29,1.15,0.008],[0.31,1.10,0.008],[0.345,0.98,0.02],[0.372,0.888,0.036],[0.383,0.84,0.033]],.0024);
+ N('ulnar_n',[[0.195,1.372,0.0],[0.24,1.26,-0.012],[0.28,1.16,-0.03],[0.288,1.135,-0.032],[0.305,1.07,-0.01],[0.335,0.97,0.012],[0.355,0.888,0.026],[0.362,0.845,0.03]],.0022);
+ N('radial_n',[[0.195,1.372,-0.004],[0.215,1.32,-0.03],[0.25,1.26,-0.03],[0.285,1.2,-0.005],[0.31,1.14,0.0],[0.33,1.05,0.0],[0.36,0.96,0.016],[0.385,0.895,0.03]],.0022);
+ const ic=[];for(let i=2;i<11;i++){const pts=[];for(let k=0;k<=10;k++){const p=ribPt(i,0.2+(0.62*PI-0.2)*k/10);pts.push([p[0]*.97,p[1]-0.008,p[2]*.97])}ic.push(pts)}N('intercostal_n',ic,.0012);
+ N('femoral_n',[[[0.02,1.09,-0.045],[0.045,1.03,-0.03],[0.065,0.97,0.0],[0.08,0.915,0.034],[0.09,0.86,0.036]],[[0.09,0.86,0.036],[0.1,0.75,0.045]],[[0.09,0.86,0.036],[0.075,0.72,0.02]]],.003);
+ N('sciatic_n',[[0.02,0.98,-0.075],[0.05,0.93,-0.07],[0.085,0.88,-0.06],[0.10,0.78,-0.045],[0.102,0.64,-0.035],[0.10,0.57,-0.032]],.0045);
+ N('tibial_n',[[0.10,0.57,-0.032],[0.10,0.50,-0.038],[0.097,0.40,-0.035],[0.093,0.25,-0.034],[0.083,0.09,-0.03],[0.085,0.035,0.0]],.003);
+ N('fibular_n',[[0.10,0.57,-0.032],[0.118,0.50,-0.03],[0.131,0.455,-0.022],[0.127,0.42,0.0],[0.12,0.3,0.008],[0.108,0.15,0.008],[0.10,0.08,0.004],[0.098,0.05,0.03]],.0026);
+ N('facial_n',[[0.048,1.64,0.058],[0.052,1.605,0.06],[0.044,1.565,0.062],[0.034,1.537,0.054]].map(e=>[[0.052,1.585,-0.012],[0.062,1.59,0.02],e]),.0012);
+ N('vagus_n',[[0.03,1.58,-0.015],[0.034,1.50,0.008],[0.03,1.42,0.012],[0.02,1.33,-0.02],[0.022,1.22,-0.015],[0.03,1.15,0.0]],.0016);
+ N('optic_n',[[0.032,1.618,0.062],[0.02,1.615,0.045],[0.004,1.612,0.03]],.002);}
+
+/* ======================= view state ======================= */
+let started=false,xray=false,peel=0,secAxis='off',sel=null,isolate=null,needs=true,anim=null;const history=[];
+const plane=new THREE.Plane(new THREE.Vector3(-1,0,0),0);
+function layerVisible(l){return l.on&&l.order>=peel}
+function applyMats(){for(const m of MESHES){const s=STY[m.userData.style];const isSel=sel&&m.userData.key===sel;m.material=isSel?(s.map?HLM:HL):xray?s.xmat:s.mat}
+ for(const s of Object.values(STY)){const L=LY[s.l];const op=L.op*(s.op||1);s.mat.opacity=op;s.mat.transparent=op<0.999;s.mat.depthWrite=op>=0.999;s.mat.needsUpdate=true;s.xmat.uniforms.k.value=L.xs*L.op}needs=true}
+function updVis(){for(const m of MESHES){const u=m.userData;m.visible=layerVisible(LY[u.layer])&&!u.hidden&&(!isolate||isolate.has(m))}needs=true}
+function keyMeshes(k){return MESHES.filter(m=>m.userData.key===k)}
+function displayName(u){let n=PD[u.part]?.n[lang]||u.part;if(u.label)n+=' '+u.label;if(u.side)n+=` (${t(u.side==='L'?'left':'right')})`;return n}
+
+/* ======================= picking & gestures ======================= */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function pick(cx,cy){const r=canvas.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);
+ const cands=MESHES.filter(m=>m.visible&&LY[m.userData.layer].op>0.25);
+ const pass=list=>{for(const h of ray.intersectObjects(list,false)){if(secAxis!=='off'&&plane.distanceToPoint(h.point)<0)continue;return h.object}return null};
+ if(xray){return pass(cands.filter(m=>m.userData.layer!=='skin'&&m.userData.layer!=='fat'))||pass(cands)}
+ return pass(cands)}
+function select(m){sel=m?m.userData.key:null;applyMats();showInfo(m)}
+function showInfo(m){const box=$('info');if(!m){box.classList.add('hidden');return}const u=m.userData,p=PD[u.part];
+ $('iName').textContent=displayName(u);$('iLatin').textContent=p?.latin||'';
+ const L=LY[u.layer];$('iChips').innerHTML=`<span class="chip"><i style="background:${L.c}"></i>${esc(t(L.id))}</span>`+(u.side?`<span class="chip">${esc(t(u.side==='L'?'left':'right'))}</span>`:'');
+ $('iDesc').textContent=p?.d[lang]||'';$('iIso').textContent=isolate?t('unisolate'):t('isolate');box.classList.remove('hidden');hideHint()}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hideKey(k){const ms=keyMeshes(k).filter(m=>!m.userData.hidden);if(!ms.length)return;ms.forEach(m=>m.userData.hidden=true);history.push(ms);if(sel===k)select(null);updVis();toast(`${t('hidden')}: ${displayName(ms[0].userData)}`)}
+function undo(){const ms=history.pop();if(ms){ms.forEach(m=>m.userData.hidden=false);updVis()}$('toast').classList.remove('show')}
+function showAll(){MESHES.forEach(m=>m.userData.hidden=false);history.length=0;isolate=null;LAYERS.forEach(l=>{l.on=true});peel=0;$('peel').value=0;renderLayers();applyMats();updVis();if(sel)showInfo(keyMeshes(sel)[0])}
+function toggleIsolate(){if(isolate){isolate=null}else if(sel){isolate=new Set(keyMeshes(sel));const m=[...isolate][0];LY[m.userData.layer].on=true;if(LY[m.userData.layer].order<peel){peel=0;$('peel').value=0}renderLayers()}updVis();if(sel)showInfo(keyMeshes(sel)[0])}
+let toastT;function toast(msg){$('toastMsg').textContent=msg;$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('show'),3500)}
+const box3=new THREE.Box3(),tmpB=new THREE.Box3();
+function focusKey(k){const ms=keyMeshes(k);if(!ms.length)return;box3.makeEmpty();ms.forEach(m=>{m.geometry.boundingBox||m.geometry.computeBoundingBox();tmpB.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);box3.union(tmpB)});
+ const c=box3.getCenter(new THREE.Vector3()),r=box3.getSize(new THREE.Vector3()).length()/2;const dir=camera.position.clone().sub(controls.target).normalize();const dist=clamp(r/Math.tan(camera.fov*DEG/2)*1.9,0.22,4);flyTo(c,c.clone().add(dir.multiplyScalar(dist)))}
+function flyTo(tg,pos){anim={t0:performance.now(),d:650,ft:controls.target.clone(),fp:camera.position.clone(),tt:tg.clone(),tp:pos.clone()};needs=true}
+function resetView(){flyTo(HOME.t,HOME.p)}
+
+const ptrs=new Map();let down=null,lastTap=null,lpTimer=null,longFired=false,multi=false,multiStart=0;
+canvas.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});hideHint();anim=null;
+ if(ptrs.size===1){down={x:e.clientX,y:e.clientY,t:performance.now(),moved:false};longFired=false;multi=false;clearTimeout(lpTimer);
+  if(e.pointerType!=='mouse')lpTimer=setTimeout(()=>{if(down&&!down.moved&&ptrs.size===1){longFired=true;const m=pick(down.x,down.y);if(m){hideKey(m.userData.key);try{navigator.vibrate?.(25)}catch(_){}}}},550)}
+ else{clearTimeout(lpTimer);if(ptrs.size===2){multi=true;multiStart=performance.now();for(const p of ptrs.values())p.sx=p.x,p.sy=p.y}down=null}});
+canvas.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY}
+ if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>7){down.moved=true;clearTimeout(lpTimer)}
+ if(e.pointerType==='mouse'&&!e.buttons)hover(e)});
+function endPtr(e){const p=ptrs.get(e.pointerId);ptrs.delete(e.pointerId);clearTimeout(lpTimer);
+ if(multi){if(ptrs.size===0){const dt=performance.now()-multiStart;if(dt<300&&p&&Math.hypot(p.x-p.sx,p.y-p.sy)<12)undo();multi=false}return}
+ if(!down||e.type==='pointercancel'){down=null;return}
+ const dt=performance.now()-down.t,moved=down.moved,d=down;down=null;if(moved||longFired||dt>500)return;
+ const m=pick(d.x,d.y);const now=performance.now();
+ if(e.shiftKey&&m){hideKey(m.userData.key);return}
+ const dbl=lastTap&&now-lastTap.t<320&&Math.hypot(d.x-lastTap.x,d.y-lastTap.y)<30;lastTap=dbl?null:{t:now,x:d.x,y:d.y};
+ if(dbl){if(m){select(m);focusKey(m.userData.key)}else resetView();return}
+ select(m)}
+canvas.addEventListener('pointerup',endPtr);canvas.addEventListener('pointercancel',endPtr);
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+let hvT=0;const tip=$('tip');
+function hover(e){const now=performance.now();if(now-hvT<70)return;hvT=now;const m=pick(e.clientX,e.clientY);if(m){tip.textContent=displayName(m.userData);tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px';tip.style.display='block';canvas.style.cursor='pointer'}else{tip.style.display='none';canvas.style.cursor='grab'}}
+canvas.addEventListener('pointerleave',()=>tip.style.display='none');
+controls.addEventListener('change',()=>{needs=true});
+controls.addEventListener('start',()=>{tip.style.display='none'});
+
+/* ======================= UI wiring ======================= */
+function renderLayers(){$('lrows').innerHTML=LAYERS.map((l,i)=>`<div class="lr${l.on?'':' off'}" data-i="${i}"><button class="eye" aria-label="toggle"><i style="background:${l.c}"></i></button><span>${esc(t(l.id))}</span><input type="range" min="0" max="1" step="0.01" value="${l.op}" aria-label="opacity"></div>`).join('');
+ const vis=LAYERS.filter(l=>l.order===peel).map(l=>t(l.id));$('peelOut').textContent=vis.join(' · ')}
+$('lrows').addEventListener('click',e=>{const row=e.target.closest('.lr');if(!row||!e.target.closest('.eye'))return;const l=LAYERS[+row.dataset.i];l.on=!l.on;row.classList.toggle('off',!l.on);updVis()});
+$('lrows').addEventListener('input',e=>{const row=e.target.closest('.lr');if(!row)return;LAYERS[+row.dataset.i].op=+e.target.value;applyMats()});
+$('peel').addEventListener('input',e=>{peel=+e.target.value;renderLayers();updVis()});
+const SECR={x:[-0.47,0.47],z:[-0.16,0.2],y:[0,1.76]};
+function updPlane(){const v=+$('sec').value;if(secAxis==='off'){renderer.clippingPlanes=[]}else{const n=secAxis==='x'?[-1,0,0]:secAxis==='y'?[0,-1,0]:[0,0,-1];const [a,b]=SECR[secAxis];const c=a+(b-a)*v;plane.normal.set(...n);plane.constant=c;renderer.clippingPlanes=[plane]}needs=true}
+$('secSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;secAxis=b.dataset.s;[...$('secSeg').children].forEach(c=>c.classList.toggle('on',c===b));$('sec').disabled=secAxis==='off';if(secAxis!=='off'&&secAxis!=='y')$('sec').value=.5;if(secAxis==='y')$('sec').value=.75;updPlane()});
+$('sec').addEventListener('input',updPlane);
+$('bX').addEventListener('click',()=>{xray=!xray;$('bX').classList.toggle('on',xray);applyMats();applyTheme()});
+$('bTheme').addEventListener('click',()=>{const n=isDark()?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('plain.theme',n)}catch(e){}applyTheme()});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{let st=null;try{st=localStorage.getItem('plain.theme')}catch(_){}if(!st){document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');applyTheme()}})}catch(e){}
+const spin=()=>{controls.autoRotate=!controls.autoRotate;$('bRot').classList.toggle('on',controls.autoRotate);$('bRot2').classList.toggle('on',controls.autoRotate)};$('bRot').addEventListener('click',spin);$('bRot2').addEventListener('click',spin);
+$('bHelp2').addEventListener('click',()=>{$('layers').classList.remove('open');$('help').classList.remove('hidden')});
+$('bReset').addEventListener('click',resetView);
+$('bAll').addEventListener('click',showAll);$('bUndo').addEventListener('click',undo);$('toastUndo').addEventListener('click',undo);
+$('bLayers').addEventListener('click',()=>{$('layers').classList.toggle('open');$('info').classList.add('hidden')});
+$('iClose').addEventListener('click',()=>select(null));$('iFocus').addEventListener('click',()=>sel&&focusKey(sel));$('iHide').addEventListener('click',()=>sel&&hideKey(sel));$('iIso').addEventListener('click',toggleIsolate);
+$('bHelp').addEventListener('click',()=>$('help').classList.remove('hidden'));$('helpClose').addEventListener('click',()=>$('help').classList.add('hidden'));$('help').addEventListener('click',e=>{if(e.target.id==='help')$('help').classList.add('hidden')});
+for(const id of ['info','layers']){let sy=null;const el=$(id);el.addEventListener('touchstart',e=>{sy=el.scrollTop<=0?e.touches[0].clientY:null},{passive:true});el.addEventListener('touchend',e=>{if(sy!==null&&e.changedTouches[0].clientY-sy>70&&innerWidth<=760){id==='info'?select(null):el.classList.remove('open')}sy=null},{passive:true})}
+const langSel=$('lang');langSel.value=lang;langSel.addEventListener('change',()=>{lang=langSel.value;try{localStorage.setItem('anat-lang',lang)}catch(e){}applyLang()});
+function applyLang(){document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));$('q').placeholder=t('search');document.title=t('title');
+ $('helpList').innerHTML=t('help').map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('');renderLayers();if(sel)showInfo(keyMeshes(sel)[0]);if(hintOn)$('hint').textContent=t('hint');doSearch()}
+let hintOn=true;function hideHint(){if(hintOn){hintOn=false;$('hint').style.opacity=0}}
+/* search */
+let results=[],kIdx=0;
+function doSearch(){const q=$('q').value.trim().toLowerCase();const res=$('res');if(!q){res.style.display='none';results=[];return}
+ const seen=new Set();results=[];for(const m of MESHES){const u=m.userData,p=PD[u.part];if(!p)continue;const k=u.part+'|'+u.label;if(seen.has(k))continue;const hay=(p.n[lang]+' '+p.n.en+' '+p.latin+' '+u.label).toLowerCase();if(hay.includes(q)){seen.add(k);results.push(m)}if(results.length>=10)break}
+ kIdx=0;res.innerHTML=results.length?results.map((m,i)=>{const u=m.userData;let n=PD[u.part].n[lang]+(u.label?' '+u.label:'');return `<button data-i="${i}" class="${i===0?'k':''}"><span>${esc(n)}</span><small>${esc(PD[u.part].latin)}</small></button>`}).join(''):`<div style="padding:12px;color:var(--mute)">${esc(t('none'))}</div>`;res.style.display='block'}
+function chooseResult(m){if(!m)return;const u=m.userData;u.hidden=false;LY[u.layer].on=true;if(LY[u.layer].order<peel){peel=LY[u.layer].order;$('peel').value=peel}if(isolate&&!isolate.has(m))isolate=null;
+ if(!xray&&LY[u.layer].order>0){xray=true;$('bX').classList.add('on');applyTheme()}renderLayers();updVis();select(m);focusKey(u.key);$('res').style.display='none';$('q').blur()}
+$('q').addEventListener('input',doSearch);$('q').addEventListener('focus',doSearch);
+$('q').addEventListener('keydown',e=>{const bs=[...$('res').querySelectorAll('button')];if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();kIdx=(kIdx+(e.key==='ArrowDown'?1:-1)+bs.length)%Math.max(1,bs.length);bs.forEach((b,i)=>b.classList.toggle('k',i===kIdx))}else if(e.key==='Enter'){chooseResult(results[kIdx])}else if(e.key==='Escape'){$('q').value='';doSearch();$('q').blur()}});
+$('res').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();chooseResult(results[+b.dataset.i])}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.search'))$('res').style.display='none'});
+/* keyboard */
+const sph=new THREE.Spherical();
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='range'||e.target.tagName==='SELECT')return;const k=e.key.toLowerCase();
+ if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();undo();return}if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(k==='x')$('bX').click();else if(k==='d')$('bTheme').click();else if(k==='r')resetView();else if(k==='h'&&sel)hideKey(sel);else if(k==='i')toggleIsolate();else if(k==='f'&&sel)focusKey(sel);else if(k==='a')showAll();else if(k==='escape'){select(null);$('help').classList.add('hidden')}
+ else if(k>='1'&&k<='9'){const l=LAYERS[+k-1];l.on=!l.on;renderLayers();updVis()}
+ else if(k.startsWith('arrow')){e.preventDefault();const off=camera.position.clone().sub(controls.target);sph.setFromVector3(off);if(k==='arrowleft')sph.theta-=.12;if(k==='arrowright')sph.theta+=.12;if(k==='arrowup')sph.phi=clamp(sph.phi-.1,.05,PI-.05);if(k==='arrowdown')sph.phi=clamp(sph.phi+.1,.05,PI-.05);off.setFromSpherical(sph);camera.position.copy(controls.target).add(off);needs=true}});
+
+/* ======================= loop ======================= */
+function resize(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;const tall=w/h<0.8;HOME.t.set(0,tall?0.97:0.9,0);HOME.p.set(0,tall?1.1:1.05,tall?4.3:3.4);if(!started){camera.position.copy(HOME.p);controls.target.copy(HOME.t)}renderer.setSize(w,h,false);camera.aspect=w/h;const off=innerWidth>760?($('layers').offsetWidth+12)/2:0;if(off&&w>=980)camera.setViewOffset(w,h,-off,0,w,h);else camera.clearViewOffset();camera.updateProjectionMatrix();needs=true}
+addEventListener('resize',resize);new ResizeObserver(resize).observe($('stage'));resize();
+const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
+function loop(now){requestAnimationFrame(loop);
+ if(anim){const k=clamp((now-anim.t0)/anim.d,0,1),e=ease(k);controls.target.lerpVectors(anim.ft,anim.tt,e);camera.position.lerpVectors(anim.fp,anim.tp,e);if(k>=1)anim=null;needs=true}
+ const ch=controls.update();
+ if(sel){const pulse=.45+.35*sin(now*.006);HL.emissiveIntensity=HLM.emissiveIntensity=pulse;needs=true}
+ if(ch||needs||controls.autoRotate){renderer.render(scene,camera);needs=false}}
+
+/* ======================= boot ======================= */
+const STEPS=[['skin',buildSkin],['bones',buildSkull],['bones',buildSpine],['bones',buildThorax],['bones',buildLimbs],['joints',buildJoints],['muscles',buildMuscles],['tendons',buildTendons],['organs',buildOrgans],['vessels',buildVessels],['nerves',buildNerves]];
+const tick=()=>new Promise(r=>setTimeout(r,16));
+async function boot(){applyLang();applyTheme();$('hint').textContent=t('hint');
+ for(let i=0;i<STEPS.length;i++){$('lstep').textContent=`${t('loading')} — ${t(STEPS[i][0])}…`;await tick();try{STEPS[i][1]()}catch(err){console.error(err)}$('lbar').style.width=((i+1)/STEPS.length*100)+'%'}
+ applyMats();updVis();renderer.compile(scene,camera);$('load').style.opacity=0;setTimeout(()=>$('load').remove(),500);started=true;requestAnimationFrame(loop);
+ window.__anat={MESHES,PARTS,bodyF,count:MESHES.length,tris:MESHES.reduce((a,m)=>a+(m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count)/3,0)}}
+boot();
+}
+</script>
+</body>
+</html>
