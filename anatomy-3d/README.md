@@ -1,17 +1,35 @@
 # Anatomy 3D
 
-A layered 3D human body for learning biology. Runs in the browser on phone, tablet and computer — no install, no account, no tracking.
+A real 3D human body for learning biology, built from the BodyParts3D anatomical database. It runs in the browser on phone, tablet and computer, with no install, no account and no tracking.
 
 **Open it:** https://brknue.github.io/Claude/anatomy-3d/
 
-## What you can do
+## What is in it
 
-- **9 layers:** skin, fat, muscles, tendons & ligaments, blood vessels, nervous system, organs, joints & cartilage, bones. Each has an on/off button and an opacity slider.
-- **Peel** layers away from the outside in, or cut the body with a **cross-section** (sagittal, coronal, transverse).
-- **X-ray** view: every structure becomes a see-through glowing outline; you can still tap what is inside.
-- **Tap anything** to highlight it and see its name, Latin name, layer, side and a short fact. Focus, hide, isolate, show all, undo.
-- **Search** about 125 named structures (24 vertebrae, 24 ribs, ~33 muscles, arteries, veins, brain and nerves, heart, lungs, gut, kidneys, knee menisci…).
-- **5 languages:** English, Español, Français, Deutsch, 中文. Light and dark mode (shared with plain).
+**1,265 individually named parts**, every one tappable:
+
+- **Skin & hair** (with a fat layer underneath)
+- **Muscles:** 560+ muscles and muscle parts, including every face, chewing, eye, tongue, larynx, back, hand and foot muscle
+- **Bones & teeth:** all 202 bones (every vertebra, rib, carpal, phalanx and sesamoid) and 28 teeth
+- **Brain & nerves:** 111 brain parts (gyri, lobes, basal ganglia, thalamus, hippocampus, ventricles, brainstem, cerebellum…), plus:
+  - spinal cord and spinal nerves
+  - cranial nerves (optic, facial, trigeminal, vagus, hypoglossal, accessory)
+  - plexuses, and all the major nerves of the arms, legs and trunk
+- **Blood vessels:** the heart's great and coronary vessels, aorta, carotids, jugulars, iliac and renal vessels, portal vein, and limb arteries and veins
+- **Organs:** heart (chambers, valves, papillary muscles), lungs by lobe, airways, liver by segment, stomach, intestines, pancreas, spleen, kidneys, bladder, reproductive organs, glands, eyes
+- **Tendons, ligaments & cartilage:** Achilles tendons, iliotibial tracts, retinacula, interosseous membranes, intervertebral discs, costal cartilage
+
+## Features
+
+- **Layers** with on/off and opacity, **peel** from the outside in, and **cross-sections** (sagittal, coronal, transverse).
+- **X-ray** view.
+- **Explore:** open any organ or region (brain, heart, lungs, skull, spine, hand…). The rest of the body disappears and you see a list of all its parts, grouped by section:
+  - hide a section to see inside (for example the cortex, revealing the deep brain)
+  - **pull the parts apart** with a slider
+  - switch between left, right or both sides
+- **Tap any part** to highlight it and see its full name, layer, group and a short fact.
+- **Search** across all parts in five languages: English, Español, Français, Deutsch, 中文. Names keep their qualifiers ("distal phalanx, index finger", "long head", "segment IV").
+- Light and dark mode, shared with plain.
 
 ## Gestures
 
@@ -26,13 +44,30 @@ A layered 3D human body for learning biology. Runs in the browser on phone, tabl
 | Hide a part | long-press | Shift+click, H |
 | Undo hide | two-finger tap | Ctrl+Z |
 
-More keys: X x-ray, D dark mode, I isolate, F focus, A show all, 1–9 toggle layers, Esc deselect.
+More keys: X x-ray, D dark mode, I isolate, F focus, E explore the selected part's organ, A show all, 1–8 layers, Esc.
 
-## How it is made
+## Performance
 
-Everything is generated in code when the page loads (signed distance fields meshed with surface nets, plus swept tubes for vessels, nerves and small bones), so the model is a clean teaching model, not a medical scan. It only redraws when something changes and uses a lighter mesh on phones and tablets.
+- Each layer is one merged mesh, about 8 draw calls in total. Hiding, highlighting and pulling apart run on the GPU through a per-part state texture.
+- Picking is done on the GPU too: part IDs are rendered and one pixel is read.
+- The page only redraws when something changes. When the skin is opaque, nothing under it is drawn.
+- Computers load 1.3M triangles (8.5 MB). Phones and tablets load a 0.6M-triangle version (4 MB); the "High detail" button switches between them.
+
+## Data and licences
+
+- **BodyParts3D**, © The Database Center for Life Science (DBCLS):
+  - Version 4.0 meshes, as simplified in [brknue/learning](https://github.com/brknue/learning), are under **CC BY 4.0**. These are the bones, muscles, organs, heart and brain.
+  - Version 3.0 meshes, from the [BodyParts3D GitHub mirror](https://github.com/Kevin-Mattheus-Moerman/BodyParts3D), are under **CC BY-SA 2.1 Japan**. These are the skin, hair, lungs, eyes, teeth, gums, face and abdominal muscles, trunk vessels, tendons, cartilage, discs and extra brain parts. They were warped onto the v4 skeleton with a thin-plate spline fitted to 606 bone landmarks (about 1 mm mean fit error).
+  - Under ShareAlike, the model data in `data/` is shared under CC BY-SA 2.1 JP.
+  - Cite: Mitsuhashi N. et al., *BodyParts3D: 3D structure database for anatomical concepts*, Nucleic Acids Res. 2009;37:D782–5.
+- **Drawn by this project:** peripheral nerves, the spinal cord, limb vessels, the abdominal aorta and vena cava, and the fat layer. They are routed along the real bones and skin, so they are close approximations rather than scanned anatomy.
+- **three.js** r160, MIT licence (`vendor/three/LICENSE`).
 
 ## Files
 
-- `index.html` — the whole app (markup, styles, model and interface)
-- `vendor/three/` — [three.js](https://threejs.org/) r160 (MIT, see `vendor/three/LICENSE`), bundled so the page makes no third-party requests
+- `index.html` — the viewer
+- `names.js` — names of all parts and groups in 5 languages, plus name qualifiers
+- `facts.js` — short facts in 5 languages
+- `data/body.bin.gz`, `data/body-lite.bin.gz` — the model (quantised meshes plus part list)
+- `tools/` — the Python build script that produced `data/` (needs `numpy scipy trimesh fast-simplification embreex networkx`, plus checkouts of the learning repo and the BodyParts3D mirror)
+- `vendor/three/` — three.js

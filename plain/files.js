@@ -3,14 +3,21 @@ window.PLAIN_FILES = {
  "anatomy-3d": {
   "files": [
    "anatomy-3d/README.md",
+   "anatomy-3d/data/body-lite.bin.gz",
+   "anatomy-3d/data/body.bin.gz",
+   "anatomy-3d/facts.js",
    "anatomy-3d/index.html",
+   "anatomy-3d/names.js",
+   "anatomy-3d/tools/bonematch.json",
+   "anatomy-3d/tools/build.py",
+   "anatomy-3d/tools/extra_ids.txt",
+   "anatomy-3d/tools/lib.py",
    "anatomy-3d/vendor/three/LICENSE",
-   "anatomy-3d/vendor/three/addons/BufferGeometryUtils.js",
    "anatomy-3d/vendor/three/addons/OrbitControls.js",
    "anatomy-3d/vendor/three/addons/RoomEnvironment.js",
    "anatomy-3d/vendor/three/three.module.min.js"
   ],
-  "bytes": 851231
+  "bytes": 13436617
  },
  "simple-mol-lab": {
   "files": [
