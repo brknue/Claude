@@ -16,6 +16,32 @@
  */
 window.PLAIN_PROJECTS = [
   {
+    id: 'crbpdf', name: 'CrbPDF', entry: 'crbpdf/index.html', open: 'crbpdf/',
+    tags: ['tools'], lang: '', notes: [],
+    desc: {
+      en: '124 PDF tools in one page: merge, split, compress, convert to/from Word, Excel, PowerPoint and images, edit, sign, fill forms, protect (AES-256), redact and more. Files never leave your device; no AI.',
+      de: '124 PDF-Werkzeuge auf einer Seite: zusammenfügen, teilen, komprimieren, in/aus Word, Excel, PowerPoint und Bilder umwandeln, bearbeiten, unterschreiben, Formulare ausfüllen, schützen (AES-256), schwärzen und mehr. Dateien verlassen nie dein Gerät; keine KI.',
+      tr: 'Tek sayfada 124 PDF aracı: birleştir, böl, sıkıştır, Word, Excel, PowerPoint ve resimlere/resimlerden dönüştür, düzenle, imzala, form doldur, koru (AES-256), karart ve daha fazlası. Dosyalar cihazından çıkmaz; yapay zekâ yok.',
+      es: '124 herramientas PDF en una página: unir, dividir, comprimir, convertir a/desde Word, Excel, PowerPoint e imágenes, editar, firmar, rellenar formularios, proteger (AES-256), censurar y más. Los archivos nunca salen de tu dispositivo; sin IA.',
+      fr: '124 outils PDF sur une page : fusionner, diviser, compresser, convertir vers/depuis Word, Excel, PowerPoint et images, modifier, signer, remplir des formulaires, protéger (AES-256), caviarder et plus. Les fichiers ne quittent jamais votre appareil ; sans IA.',
+      it: '124 strumenti PDF in una pagina: unisci, dividi, comprimi, converti da/verso Word, Excel, PowerPoint e immagini, modifica, firma, compila moduli, proteggi (AES-256), oscura e altro. I file non lasciano mai il dispositivo; niente IA.',
+      pt: '124 ferramentas PDF numa página: juntar, dividir, comprimir, converter de/para Word, Excel, PowerPoint e imagens, editar, assinar, preencher formulários, proteger (AES-256), ocultar e mais. Os ficheiros nunca saem do seu dispositivo; sem IA.',
+      nl: '124 PDF-tools op één pagina: samenvoegen, splitsen, comprimeren, omzetten van/naar Word, Excel, PowerPoint en afbeeldingen, bewerken, ondertekenen, formulieren invullen, beveiligen (AES-256), zwartlakken en meer. Bestanden verlaten je apparaat nooit; geen AI.',
+      pl: '124 narzędzia PDF na jednej stronie: łączenie, dzielenie, kompresja, konwersja do/z Word, Excel, PowerPoint i obrazów, edycja, podpis, wypełnianie formularzy, ochrona (AES-256), zaczernianie i więcej. Pliki nie opuszczają urządzenia; bez AI.',
+      ru: '124 инструмента PDF на одной странице: объединение, разделение, сжатие, конвертация в/из Word, Excel, PowerPoint и изображений, редактирование, подпись, заполнение форм, защита (AES-256), скрытие данных и др. Файлы не покидают устройство; без ИИ.',
+      uk: '124 інструменти PDF на одній сторінці: об’єднання, поділ, стиснення, конвертація в/з Word, Excel, PowerPoint і зображень, редагування, підпис, заповнення форм, захист (AES-256), приховування даних тощо. Файли не залишають пристрій; без ШІ.',
+      ar: '124 أداة PDF في صفحة واحدة: دمج وتقسيم وضغط وتحويل من/إلى Word وExcel وPowerPoint والصور، وتحرير وتوقيع وتعبئة النماذج وحماية (AES-256) وتنقيح والمزيد. لا تغادر الملفات جهازك؛ بلا ذكاء اصطناعي.',
+      fa: '۱۲۴ ابزار PDF در یک صفحه: ادغام، تقسیم، فشرده‌سازی، تبدیل به/از Word، Excel، PowerPoint و تصویر، ویرایش، امضا، پر کردن فرم، محافظت (AES-256)، سانسور و بیشتر. فایل‌ها هرگز از دستگاه شما خارج نمی‌شوند؛ بدون هوش مصنوعی.',
+      hi: 'एक पेज में 124 PDF टूल: जोड़ें, बाँटें, छोटा करें, Word, Excel, PowerPoint और चित्रों में/से बदलें, संपादित करें, हस्ताक्षर करें, फ़ॉर्म भरें, सुरक्षित करें (AES-256), छिपाएँ और बहुत कुछ। फ़ाइलें आपके डिवाइस से बाहर नहीं जातीं; कोई AI नहीं।',
+      zh: '一个页面 124 个 PDF 工具：合并、拆分、压缩、与 Word/Excel/PowerPoint/图片互转、编辑、签名、填写表单、加密（AES-256）、涂黑等。文件从不离开你的设备；不使用 AI。',
+      ja: '1ページに124のPDFツール：結合、分割、圧縮、Word・Excel・PowerPoint・画像との相互変換、編集、署名、フォーム入力、保護（AES-256）、墨消しなど。ファイルは端末の外に出ません。AI不使用。',
+      ko: '한 페이지에 124가지 PDF 도구: 병합, 분할, 압축, Word·Excel·PowerPoint·이미지 변환, 편집, 서명, 양식 작성, 보호(AES-256), 가리기 등. 파일은 기기를 떠나지 않으며 AI를 쓰지 않습니다.',
+      id: '124 alat PDF dalam satu halaman: gabung, pisah, kompres, konversi ke/dari Word, Excel, PowerPoint dan gambar, edit, tanda tangan, isi formulir, lindungi (AES-256), sensor dan lainnya. File tidak pernah keluar dari perangkat; tanpa AI.',
+      vi: '124 công cụ PDF trong một trang: gộp, tách, nén, chuyển đổi sang/từ Word, Excel, PowerPoint và ảnh, chỉnh sửa, ký, điền biểu mẫu, bảo vệ (AES-256), che thông tin và hơn thế. Tệp không bao giờ rời thiết bị; không dùng AI.',
+      sv: '124 PDF-verktyg på en sida: slå ihop, dela, komprimera, konvertera till/från Word, Excel, PowerPoint och bilder, redigera, signera, fylla i formulär, skydda (AES-256), maskera och mer. Filerna lämnar aldrig din enhet; ingen AI.'
+    }
+  },
+  {
     id: 'anatomy-3d', name: 'Anatomy 3D', entry: 'anatomy-3d/index.html', open: 'anatomy-3d/',
     tags: ['science', 'learning'], lang: '', notes: [],
     desc: {
