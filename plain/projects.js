@@ -16,6 +16,84 @@
  */
 window.PLAIN_PROJECTS = [
   {
+    id: 'daily', name: 'Daily', entry: 'daily/index.html', open: 'daily/',
+    tags: ['tools', 'health'], lang: '', notes: [],
+    desc: {
+      en: 'Habit tracker and focus timer: tick off habits (daily, chosen weekdays or N times a week, countable goals), streaks, a 12-month heatmap, Pomodoro timer with focus stats; backup and CSV export. Stays in your browser.',
+      de: 'Gewohnheiten-Tracker und Fokus-Timer: Gewohnheiten abhaken (täglich, an bestimmten Wochentagen oder N-mal pro Woche, zählbare Ziele), Serien, 12-Monats-Heatmap, Pomodoro-Timer mit Fokus-Statistik; Backup und CSV-Export. Bleibt in deinem Browser.',
+      tr: 'Alışkanlık takipçisi ve odak zamanlayıcı: alışkanlıkları işaretle (her gün, seçili günler veya haftada N kez, sayılabilir hedefler), seriler, 12 aylık ısı haritası, odak istatistikli Pomodoro; yedek ve CSV dışa aktarma. Tarayıcında kalır.',
+      es: 'Registro de hábitos y temporizador de concentración: marca hábitos (a diario, ciertos días o N veces por semana, metas contables), rachas, mapa de calor de 12 meses, Pomodoro con estadísticas; copia de seguridad y CSV. Todo queda en tu navegador.',
+      fr: 'Suivi d’habitudes et minuteur de concentration : cochez vos habitudes (chaque jour, certains jours ou N fois par semaine, objectifs comptés), séries, carte de chaleur sur 12 mois, Pomodoro avec statistiques ; sauvegarde et export CSV. Tout reste dans votre navigateur.',
+      it: 'Tracker di abitudini e timer di concentrazione: spunta le abitudini (ogni giorno, giorni scelti o N volte a settimana, obiettivi contabili), serie, mappa di calore di 12 mesi, Pomodoro con statistiche; backup ed export CSV. Resta nel tuo browser.',
+      pt: 'Registo de hábitos e temporizador de foco: marque hábitos (diários, dias escolhidos ou N vezes por semana, metas contáveis), sequências, mapa de calor de 12 meses, Pomodoro com estatísticas; cópia de segurança e CSV. Fica no seu navegador.',
+      nl: 'Gewoontetracker en focustimer: vink gewoontes af (dagelijks, gekozen dagen of N keer per week, telbare doelen), reeksen, heatmap over 12 maanden, Pomodoro met focusstatistieken; back-up en CSV-export. Blijft in je browser.',
+      pl: 'Śledzenie nawyków i minutnik skupienia: odhaczaj nawyki (codziennie, w wybrane dni lub N razy w tygodniu, cele liczbowe), serie, mapa cieplna 12 miesięcy, Pomodoro ze statystykami; kopia zapasowa i eksport CSV. Zostaje w przeglądarce.',
+      ru: 'Трекер привычек и таймер фокуса: отмечайте привычки (каждый день, в выбранные дни или N раз в неделю, счётные цели), серии, тепловая карта за 12 месяцев, Помодоро со статистикой; резервная копия и экспорт CSV. Всё остаётся в браузере.',
+      uk: 'Трекер звичок і таймер фокусу: відмічайте звички (щодня, у вибрані дні або N разів на тиждень, лічильні цілі), серії, теплова карта за 12 місяців, Помодоро зі статистикою; резервна копія та експорт CSV. Усе лишається в браузері.',
+      ar: 'متتبع عادات ومؤقت تركيز: علّم عاداتك (يوميًا أو في أيام محددة أو N مرات أسبوعيًا، أهداف قابلة للعد)، سلاسل متتالية، خريطة حرارية لـ12 شهرًا، مؤقت بومودورو مع إحصاءات؛ نسخ احتياطي وتصدير CSV. تبقى البيانات في متصفحك.',
+      fa: 'ردیاب عادت و تایمر تمرکز: عادت‌ها را تیک بزنید (روزانه، روزهای انتخابی یا N بار در هفته، هدف‌های شمارشی)، زنجیره‌ها، نقشهٔ حرارتی ۱۲ ماهه، پومودورو با آمار؛ پشتیبان و خروجی CSV. همه چیز در مرورگر شما می‌ماند.',
+      hi: 'आदत ट्रैकर और फ़ोकस टाइमर: आदतें टिक करें (रोज़, चुने दिन या हफ़्ते में N बार, गिनती वाले लक्ष्य), लगातार दिन, 12 महीने का हीटमैप, आँकड़ों के साथ पोमोडोरो टाइमर; बैकअप और CSV निर्यात। सब आपके ब्राउज़र में रहता है।',
+      zh: '习惯打卡和专注计时：按天、指定星期或每周 N 次打卡（可设计数目标），连续天数，12 个月热力图，带统计的番茄钟；可备份和导出 CSV。数据只留在你的浏览器里。',
+      ja: '習慣トラッカーと集中タイマー：毎日・指定曜日・週N回の習慣（回数目標も）をチェック、連続記録、12か月ヒートマップ、統計付きポモドーロ。バックアップとCSV出力。データはブラウザ内だけ。',
+      ko: '습관 트래커와 집중 타이머: 매일·선택한 요일·주 N회 습관 체크(횟수 목표 가능), 연속 기록, 12개월 히트맵, 통계가 있는 뽀모도로; 백업과 CSV 내보내기. 데이터는 브라우저에만 남습니다.',
+      id: 'Pelacak kebiasaan dan timer fokus: centang kebiasaan (harian, hari tertentu atau N kali seminggu, target hitungan), rentetan, peta panas 12 bulan, Pomodoro dengan statistik; cadangan dan ekspor CSV. Tetap di peramban Anda.',
+      vi: 'Theo dõi thói quen và hẹn giờ tập trung: đánh dấu thói quen (hằng ngày, ngày chọn hoặc N lần mỗi tuần, mục tiêu đếm), chuỗi ngày, bản đồ nhiệt 12 tháng, Pomodoro kèm thống kê; sao lưu và xuất CSV. Dữ liệu ở lại trong trình duyệt.',
+      sv: 'Vanespårare och fokustimer: bocka av vanor (dagligen, valda dagar eller N gånger i veckan, räknebara mål), sviter, värmekarta för 12 månader, Pomodoro med statistik; säkerhetskopia och CSV-export. Stannar i din webbläsare.'
+    }
+  },
+  {
+    id: 'logic-lab', name: 'Logic Lab', entry: 'logic-lab/index.html', open: 'logic-lab/',
+    tags: ['science', 'learning'], lang: '', notes: [],
+    desc: {
+      en: 'Build digital circuits from logic gates: switches, clocks, lamps, hex display, AND/OR/NOT/NAND/NOR/XOR, D flip-flops; live wires, truth tables, 10 auto-checked challenges (adders, multiplexer, decoder…), examples and share links.',
+      de: 'Digitale Schaltungen aus Logikgattern bauen: Schalter, Takt, Lampen, Hex-Anzeige, AND/OR/NOT/NAND/NOR/XOR, D-Flipflops; leuchtende Leitungen, Wahrheitstabellen, 10 automatisch geprüfte Aufgaben (Addierer, Multiplexer, Decoder…), Beispiele und Teilen-Links.',
+      tr: 'Mantık kapılarıyla dijital devre kur: anahtarlar, saat, lambalar, hex gösterge, AND/OR/NOT/NAND/NOR/XOR, D flip-flop; canlı teller, doğruluk tabloları, otomatik kontrol edilen 10 görev (toplayıcılar, çoklayıcı, kod çözücü…), örnekler ve paylaşım bağlantıları.',
+      es: 'Construye circuitos digitales con puertas lógicas: interruptores, reloj, lámparas, display hexadecimal, AND/OR/NOT/NAND/NOR/XOR, biestables D; cables que se iluminan, tablas de verdad, 10 retos corregidos al instante (sumadores, multiplexor, decodificador…), ejemplos y enlaces para compartir.',
+      fr: 'Construisez des circuits numériques avec des portes logiques : interrupteurs, horloge, lampes, afficheur hexa, AND/OR/NOT/NAND/NOR/XOR, bascules D ; fils animés, tables de vérité, 10 défis vérifiés automatiquement (additionneurs, multiplexeur, décodeur…), exemples et liens de partage.',
+      it: 'Costruisci circuiti digitali con porte logiche: interruttori, clock, lampade, display esadecimale, AND/OR/NOT/NAND/NOR/XOR, flip-flop D; fili che si accendono, tabelle di verità, 10 sfide verificate in automatico (sommatori, multiplexer, decoder…), esempi e link da condividere.',
+      pt: 'Monte circuitos digitais com portas lógicas: interruptores, relógio, lâmpadas, mostrador hexadecimal, AND/OR/NOT/NAND/NOR/XOR, flip-flops D; fios que acendem, tabelas-verdade, 10 desafios verificados automaticamente (somadores, multiplexador, descodificador…), exemplos e links de partilha.',
+      nl: 'Bouw digitale schakelingen met logische poorten: schakelaars, klok, lampjes, hex-display, AND/OR/NOT/NAND/NOR/XOR, D-flipflops; oplichtende draden, waarheidstabellen, 10 automatisch nagekeken opdrachten (optellers, multiplexer, decoder…), voorbeelden en deellinks.',
+      pl: 'Buduj układy cyfrowe z bramek logicznych: przełączniki, zegar, lampki, wyświetlacz hex, AND/OR/NOT/NAND/NOR/XOR, przerzutniki D; świecące przewody, tablice prawdy, 10 automatycznie sprawdzanych zadań (sumatory, multiplekser, dekoder…), przykłady i linki do udostępniania.',
+      ru: 'Собирайте цифровые схемы из логических элементов: переключатели, тактовый генератор, лампы, шестнадцатеричный индикатор, AND/OR/NOT/NAND/NOR/XOR, D-триггеры; светящиеся провода, таблицы истинности, 10 задач с автопроверкой (сумматоры, мультиплексор, дешифратор…), примеры и ссылки.',
+      uk: 'Збирайте цифрові схеми з логічних елементів: перемикачі, тактовий генератор, лампи, шістнадцятковий індикатор, AND/OR/NOT/NAND/NOR/XOR, D-тригери; дроти, що світяться, таблиці істинності, 10 завдань з автоперевіркою (суматори, мультиплексор, дешифратор…), приклади й посилання.',
+      ar: 'ابنِ دوائر رقمية من البوابات المنطقية: مفاتيح وساعة ومصابيح وشاشة ست عشرية وAND/OR/NOT/NAND/NOR/XOR وقلابات D؛ أسلاك مضيئة وجداول حقيقة و10 تحديات تُصحح تلقائيًا (جامعات، مُجمِّع، مفكك ترميز…) وأمثلة وروابط مشاركة.',
+      fa: 'مدارهای دیجیتال را با گیت‌های منطقی بسازید: کلید، کلاک، لامپ، نمایشگر هگز، AND/OR/NOT/NAND/NOR/XOR، فلیپ‌فلاپ D؛ سیم‌های روشن، جدول درستی، ۱۰ چالش با بررسی خودکار (جمع‌کننده، مالتی‌پلکسر، دیکودر…)، نمونه‌ها و لینک اشتراک.',
+      hi: 'लॉजिक गेट से डिजिटल सर्किट बनाएँ: स्विच, क्लॉक, लैंप, हेक्स डिस्प्ले, AND/OR/NOT/NAND/NOR/XOR, D फ्लिप-फ्लॉप; चमकते तार, ट्रुथ टेबल, अपने-आप जाँची जाने वाली 10 चुनौतियाँ (ऐडर, मल्टीप्लेक्सर, डिकोडर…), उदाहरण और शेयर लिंक।',
+      zh: '用逻辑门搭建数字电路：开关、时钟、灯、十六进制显示、AND/OR/NOT/NAND/NOR/XOR、D 触发器；导线实时亮起、真值表、10 道自动判题挑战（加法器、多路选择器、译码器…）、示例和分享链接。',
+      ja: '論理ゲートでデジタル回路を作る：スイッチ、クロック、ランプ、16進表示、AND/OR/NOT/NAND/NOR/XOR、Dフリップフロップ。光る配線、真理値表、自動採点の10課題（加算器、マルチプレクサ、デコーダ…）、作例と共有リンク。',
+      ko: '논리 게이트로 디지털 회로 만들기: 스위치, 클록, 램프, 16진 표시기, AND/OR/NOT/NAND/NOR/XOR, D 플립플롭; 빛나는 전선, 진리표, 자동 채점 과제 10개(가산기, 멀티플렉서, 디코더…), 예제와 공유 링크.',
+      id: 'Rakit rangkaian digital dari gerbang logika: sakelar, clock, lampu, tampilan hex, AND/OR/NOT/NAND/NOR/XOR, flip-flop D; kabel menyala, tabel kebenaran, 10 tantangan yang dicek otomatis (penjumlah, multiplexer, dekoder…), contoh dan tautan berbagi.',
+      vi: 'Lắp mạch số từ cổng logic: công tắc, xung nhịp, đèn, màn hình hex, AND/OR/NOT/NAND/NOR/XOR, flip-flop D; dây sáng theo tín hiệu, bảng chân trị, 10 thử thách tự chấm (bộ cộng, bộ dồn kênh, bộ giải mã…), ví dụ và liên kết chia sẻ.',
+      sv: 'Bygg digitala kretsar av logiska grindar: brytare, klocka, lampor, hexdisplay, AND/OR/NOT/NAND/NOR/XOR, D-vippor; lysande ledningar, sanningstabeller, 10 automatiskt rättade uppgifter (adderare, multiplexer, avkodare…), exempel och delningslänkar.'
+    }
+  },
+  {
+    id: 'pixel-studio', name: 'Pixel Studio', entry: 'pixel-studio/index.html', open: 'pixel-studio/',
+    tags: ['tools'], lang: '', notes: [],
+    desc: {
+      en: 'Pixel-art and sprite-animation editor: pencil, fill, shapes, mirror, onion skin, frames with live preview, undo; export PNG, sprite sheet or animated GIF; autosaves in your browser, nothing is uploaded.',
+      de: 'Pixel-Art- und Sprite-Animations-Editor: Stift, Füllen, Formen, Spiegeln, Zwiebelhaut, Frames mit Live-Vorschau, Rückgängig; Export als PNG, Spritesheet oder animiertes GIF; speichert automatisch im Browser, nichts wird hochgeladen.',
+      tr: 'Piksel sanatı ve sprite animasyon editörü: kalem, doldurma, şekiller, ayna, soğan kabuğu, canlı önizlemeli kareler, geri al; PNG, sprite sayfası veya hareketli GIF olarak dışa aktar; tarayıcına otomatik kaydeder, hiçbir şey yüklenmez.',
+      es: 'Editor de pixel art y animación de sprites: lápiz, relleno, formas, espejo, papel cebolla, fotogramas con vista previa, deshacer; exporta PNG, hoja de sprites o GIF animado; guarda solo en tu navegador, no se sube nada.',
+      fr: 'Éditeur de pixel art et d’animation de sprites : crayon, remplissage, formes, miroir, pelure d’oignon, images avec aperçu en direct, annuler ; export PNG, planche de sprites ou GIF animé ; sauvegarde automatique dans le navigateur, rien n’est envoyé.',
+      it: 'Editor di pixel art e animazioni sprite: matita, riempimento, forme, specchio, onion skin, fotogrammi con anteprima, annulla; esporta PNG, sprite sheet o GIF animata; salvataggio automatico nel browser, nulla viene caricato.',
+      pt: 'Editor de pixel art e animação de sprites: lápis, preenchimento, formas, espelho, papel vegetal, fotogramas com pré-visualização, desfazer; exporta PNG, folha de sprites ou GIF animado; guarda no navegador, nada é enviado.',
+      nl: 'Editor voor pixelart en sprite-animaties: potlood, vullen, vormen, spiegelen, onion skin, frames met live voorbeeld, ongedaan maken; exporteer PNG, spritesheet of geanimeerde GIF; bewaart automatisch in je browser, er wordt niets geüpload.',
+      pl: 'Edytor pixel artu i animacji sprite’ów: ołówek, wypełnienie, kształty, lustro, onion skin, klatki z podglądem, cofanie; eksport PNG, arkusza sprite’ów lub animowanego GIF-a; autozapis w przeglądarce, nic nie jest wysyłane.',
+      ru: 'Редактор пиксель-арта и анимации спрайтов: карандаш, заливка, фигуры, зеркало, калька, кадры с живым просмотром, отмена; экспорт PNG, спрайт-листа или анимированного GIF; автосохранение в браузере, ничего не загружается.',
+      uk: 'Редактор піксель-арту та анімації спрайтів: олівець, заливка, фігури, дзеркало, калька, кадри з живим переглядом, скасування; експорт PNG, спрайт-листа чи анімованого GIF; автозбереження в браузері, нічого не завантажується.',
+      ar: 'محرر فن البكسل وتحريك الشخصيات: قلم وتعبئة وأشكال ومرآة وطبقة شفافة وإطارات بمعاينة حية وتراجع؛ تصدير PNG أو ورقة شخصيات أو GIF متحرك؛ حفظ تلقائي في متصفحك ولا يُرفع شيء.',
+      fa: 'ویرایشگر پیکسل‌آرت و انیمیشن اسپرایت: مداد، پرکردن، شکل‌ها، آینه، پوست پیاز، فریم‌ها با پیش‌نمایش زنده، واگرد؛ خروجی PNG، برگهٔ اسپرایت یا GIF متحرک؛ ذخیرهٔ خودکار در مرورگر، چیزی بارگذاری نمی‌شود.',
+      hi: 'पिक्सेल आर्ट और स्प्राइट एनिमेशन एडिटर: पेंसिल, भराव, आकृतियाँ, मिरर, ओनियन स्किन, लाइव प्रीव्यू वाले फ़्रेम, अनडू; PNG, स्प्राइट शीट या एनिमेटेड GIF निर्यात; ब्राउज़र में अपने-आप सहेजता है, कुछ अपलोड नहीं होता।',
+      zh: '像素画与精灵动画编辑器：铅笔、填充、形状、镜像、洋葱皮、带实时预览的帧、撤销；导出 PNG、精灵图或 GIF 动画；自动保存在浏览器中，不上传任何内容。',
+      ja: 'ドット絵とスプライトアニメのエディタ：ペン、塗りつぶし、図形、ミラー、オニオンスキン、ライブプレビュー付きフレーム、元に戻す。PNG・スプライトシート・アニメGIFで書き出し。ブラウザに自動保存、アップロードなし。',
+      ko: '픽셀 아트·스프라이트 애니메이션 편집기: 연필, 채우기, 도형, 대칭, 어니언 스킨, 실시간 미리보기 프레임, 실행 취소; PNG, 스프라이트 시트, 애니메이션 GIF 내보내기; 브라우저에 자동 저장, 업로드 없음.',
+      id: 'Editor pixel art dan animasi sprite: pensil, isi, bentuk, cermin, onion skin, frame dengan pratinjau langsung, urungkan; ekspor PNG, sprite sheet atau GIF animasi; tersimpan otomatis di peramban, tidak ada yang diunggah.',
+      vi: 'Trình vẽ pixel art và hoạt ảnh sprite: bút chì, tô màu, hình khối, đối xứng, giấy can, khung hình có xem trước, hoàn tác; xuất PNG, sprite sheet hoặc GIF động; tự lưu trong trình duyệt, không tải lên gì.',
+      sv: 'Redigerare för pixelkonst och spriteanimation: penna, fyllning, former, spegling, lökskal, bildrutor med direktförhandsvisning, ångra; exportera PNG, spritesheet eller animerad GIF; sparas automatiskt i webbläsaren, inget laddas upp.'
+    }
+  },
+  {
     id: 'crbpdf', name: 'CrbPDF', entry: 'crbpdf/index.html', open: 'crbpdf/',
     tags: ['tools'], lang: '', notes: [],
     desc: {

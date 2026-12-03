@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Daily: habit tracker with streaks and a year heatmap, plus a focus timer. Everything stays in your browser.">
+<title>Daily</title>
+<script>(function () { var t = null; try { t = localStorage.getItem('plain.theme'); } catch (e) {} if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', t); })();</script>
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#666;--line:#e3e3e3;--soft:#f6f6f6;--hover:#eee;--btn:#111;--btnfg:#fff;--on:#16a34a;--on2:rgba(22,163,74,.45);--cell:#ececec;--off:#f8f8f8}
+[data-theme=dark]{--bg:#0b0b0b;--fg:#eee;--mut:#9a9a9a;--line:#2b2b2b;--soft:#151515;--hover:#1f1f1f;--btn:#eee;--btnfg:#000;--on:#22c55e;--on2:rgba(34,197,94,.45);--cell:#222;--off:#141414}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:max(8px,env(safe-area-inset-top)) 14px 8px}
+.bar{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:8px}
+h1{font-size:18px;margin:0;font-weight:800}
+.tabs{display:flex;gap:4px;margin-left:auto;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px}
+.tabs button{border:0;background:none;padding:6px 12px;border-radius:7px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);box-shadow:0 0 0 1px var(--line);font-weight:700}
+main{max-width:760px;margin:0 auto;padding:14px 14px 60px}
+.btn{min-height:38px;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{background:var(--hover)}.btn.pri{background:var(--btn);color:var(--btnfg);border-color:var(--btn)}
+.icon{width:38px;padding:0}
+.day{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.day h2{margin:0;font-size:20px;flex:1}
+.day small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.prog{height:8px;background:var(--cell);border-radius:6px;overflow:hidden;margin:0 0 14px}.prog i{display:block;height:100%;background:var(--on);transition:width .25s}
+.list{display:flex;flex-direction:column;gap:8px}
+.habit{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.habit.done{background:var(--soft)}
+.chk{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;font-size:20px;font-weight:700;position:relative}
+.chk.done{background:var(--on);border-color:var(--on);color:#fff}
+.chk svg{position:absolute;inset:-2px;width:44px;height:44px;transform:rotate(-90deg)}
+.hn{flex:1;min-width:0;cursor:pointer}
+.hn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hn span{color:var(--mut);font-size:13px}
+.cnt{display:flex;align-items:center;gap:4px}
+.cnt button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.week{display:flex;gap:3px}
+.week i{width:12px;height:12px;border-radius:3px;background:var(--cell);display:block}
+.week i.d{background:var(--on)}.week i.p{background:var(--on2)}.week i.x{background:transparent;border:1px dashed var(--line)}
+.sub{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:20px 0 8px}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--mut)}
+.heat{overflow-x:auto;padding-bottom:4px}
+.heat svg{display:block}
+.heat rect{rx:2}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.stat{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.stat b{display:block;font-size:22px}.stat span{color:var(--mut);font-size:12.5px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:8px}
+.card h3 .sp{flex:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.dlg{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(520px,100%);max-height:90vh;overflow:auto}
+.dlg h2{margin:0 0 12px;font-size:19px}
+.dlg label{display:block;margin:10px 0 4px;font-weight:600}
+.dlg input[type=text],.dlg input[type=number],.dlg select{width:100%;min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:0 10px}
+.wd{display:flex;gap:4px;flex-wrap:wrap}
+.wd button{width:44px;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.wd button[aria-pressed=true]{background:var(--btn);color:var(--btnfg);border-color:var(--btn)}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.acts .left{margin-right:auto}
+.timer{display:flex;flex-direction:column;align-items:center;gap:12px;margin:8px 0 18px}
+.ring{position:relative;width:min(280px,72vw);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .t b{font-size:clamp(44px,13vw,64px);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ring .t span{color:var(--mut)}
+.phases{display:flex;gap:4px}
+.phases button{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:4px 12px;cursor:pointer}
+.phases button[aria-pressed=true]{background:var(--btn);color:var(--btnfg);border-color:var(--btn)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--cell)}.dots i.d{background:var(--on)}
+.what{width:min(380px,100%);min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:0 12px;text-align:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--btn);color:var(--btnfg);padding:9px 15px;border-radius:9px;z-index:60;max-width:90vw}
+.muted{color:var(--mut)}
+.hint{color:var(--mut);font-size:13px}
+@media (max-width:520px){.tabs button{padding:6px 9px}h1{font-size:16px}.week{display:none}}
+</style>
+</head>
+<body>
+<header><div class="bar"><h1>Daily</h1>
+  <div class="tabs" role="tablist"><button role="tab" data-v="today" type="button">Today</button><button role="tab" data-v="habits" type="button">Habits</button><button role="tab" data-v="focus" type="button">Focus</button></div>
+  <button class="btn icon" id="bTheme" type="button" aria-label="Switch light or dark"></button></div></header>
+<main id="main"></main>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+function h(tag, attrs, kids) {
+  var e = document.createElement(tag);
+  if (attrs) for (var k in attrs) { var v = attrs[k]; if (v == null || v === false) continue; if (k === 'text') e.textContent = v; else if (k.slice(0, 2) === 'on') e[k] = v; else e.setAttribute(k, v === true ? '' : v); }
+  (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return e;
+}
+var NS = 'http://www.w3.org/2000/svg';
+function s(tag, a) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); return e; }
+function toast(m) { var t = h('div', { class: 'toast', role: 'status', text: m }); document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
+var store = { get: function (k, d) { try { var v = localStorage.getItem('daily.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem('daily.' + k, JSON.stringify(v)); } catch (e) { toast('Could not save (browser storage is full or blocked).'); } } };
+
+/* ---------- dates (local time, weeks start on Monday) ---------- */
+function key(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function parse(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function add(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+function dow(d) { return (d.getDay() + 6) % 7; }
+function today() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+function monday(d) { return add(d, -dow(d)); }
+var WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+function nice(d) { return d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }); }
+
+/* ---------- data ---------- */
+var D = store.get('data', null);
+if (!D || !Array.isArray(D.habits)) D = { v: 1, habits: [], log: {}, sessions: [], next: 1 };
+var FS = Object.assign({ work: 25, short: 5, long: 15, every: 4, auto: false, sound: true }, store.get('focus', {}));
+function save() { store.set('data', D); }
+function logOf(hb) { return D.log[hb.id] || (D.log[hb.id] = {}); }
+function count(hb, k) { return (D.log[hb.id] && D.log[hb.id][k]) || 0; }
+function isDone(hb, k) { return count(hb, k) >= hb.target; }
+function startOf(hb) { var st = hb.created; Object.keys(D.log[hb.id] || {}).forEach(function (k) { if (k < st) st = k; }); return parse(st); }
+function scheduled(hb, d) { return hb.week ? true : hb.days.indexOf(dow(d)) >= 0; }
+function schedText(hb) {
+  if (hb.week) return hb.week + '× a week';
+  if (hb.days.length === 7) return 'every day';
+  if (hb.days.join() === '0,1,2,3,4') return 'weekdays';
+  if (hb.days.join() === '5,6') return 'weekends';
+  return hb.days.map(function (i) { return WD[i]; }).join(', ');
+}
+function weekCount(hb, mon) { var c = 0; for (var i = 0; i < 7; i++) if (isDone(hb, key(add(mon, i)))) c++; return c; }
+/* streaks: for day habits count scheduled days in a row (today does not break it until it is over); for weekly goals count weeks */
+function streaks(hb) {
+  var t = today(), st = startOf(hb), cur = 0, best = 0, run = 0, d, n = 0;
+  if (hb.week) {
+    var unit = 'week';
+    for (d = monday(st); d <= t; d = add(d, 7)) { var ok = weekCount(hb, d) >= hb.week, thisWeek = d.getTime() === monday(t).getTime(); if (ok) { run++; best = Math.max(best, run); } else if (!thisWeek) run = 0; }
+    cur = run; return { cur: cur, best: best, unit: unit };
+  }
+  for (d = st; d <= t; d = add(d, 1)) {
+    if (++n > 4000) break;
+    if (!scheduled(hb, d)) continue;
+    var k = key(d);
+    if (isDone(hb, k)) { run++; best = Math.max(best, run); } else if (k !== key(t)) run = 0;
+  }
+  return { cur: run, best: best, unit: 'day' };
+}
+function rate(hb, days) { // share of scheduled days (or weekly goal) met over the last `days` days, today counted only when done
+  var t = today(), st = startOf(hb), done = 0, due = 0;
+  if (hb.week) {
+    for (var w = 1; w <= Math.ceil(days / 7); w++) { var m = add(monday(t), -7 * w); if (add(m, 6) < st) break; due++; if (weekCount(hb, m) >= hb.week) done++; }
+    if (weekCount(hb, monday(t)) >= hb.week) { done++; due++; }
+    return due ? done / due : null;
+  }
+  for (var i = 0; i < days; i++) { var d = add(t, -i); if (d < st) break; if (!scheduled(hb, d)) continue; var k = key(d); if (i === 0 && !isDone(hb, k)) continue; due++; if (isDone(hb, k)) done++; }
+  return due ? done / due : null;
+}
+function total(hb) { var n = 0, l = D.log[hb.id] || {}; for (var k in l) if (l[k] >= hb.target) n++; return n; }
+function pct(x) { return x == null ? '–' : Math.round(x * 100) + '%'; }
+
+/* ---------- views ---------- */
+var view = location.hash.slice(1) || store.get('view', 'today'), cursor = today();
+if (['today', 'habits', 'focus'].indexOf(view) < 0) view = 'today';
+function go(v) { view = v; store.set('view', v); history.replaceState(null, '', '#' + v); paint(); }
+document.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-v')); }; });
+function paint() {
+  document.querySelectorAll('.tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-v') === view); });
+  var m = $('main'); m.innerHTML = '';
+  if (view === 'today') paintToday(m); else if (view === 'habits') paintHabits(m); else paintFocus(m);
+}
+
+function ringSvg(fr) { var c = 2 * Math.PI * 20, sv = s('svg', { viewBox: '0 0 44 44' }); sv.appendChild(s('circle', { cx: 22, cy: 22, r: 20, fill: 'none', stroke: 'var(--on)', 'stroke-width': 3, 'stroke-dasharray': (c * fr) + ' ' + c })); return sv; }
+function habitRow(hb, d) {
+  var k = key(d), n = count(hb, k), done = n >= hb.target, st = streaks(hb), future = d > today();
+  var chk = h('button', { class: 'chk' + (done ? ' done' : ''), type: 'button', 'aria-label': (done ? 'Undo ' : 'Done: ') + hb.name, 'aria-pressed': done, disabled: future });
+  if (hb.target === 1) chk.textContent = done ? '✓' : '';
+  else { chk.textContent = done ? '✓' : String(n); if (!done && n) chk.appendChild(ringSvg(n / hb.target)); }
+  chk.onclick = function () { var l = logOf(hb); if (hb.target === 1) { if (done) delete l[k]; else l[k] = 1; } else { if (done) delete l[k]; else l[k] = n + 1; } save(); paint(); if (!done && count(hb, k) >= hb.target) cheer(hb); };
+  var info = h('div', { class: 'hn', role: 'button', tabindex: 0, onclick: function () { detail(hb); }, onkeydown: function (e) { if (e.key === 'Enter') detail(hb); } }, [
+    h('b', { text: hb.name }),
+    h('span', { text: (hb.target > 1 ? n + ' / ' + hb.target + ' · ' : '') + (st.cur ? st.cur + ' ' + st.unit + (st.cur === 1 ? '' : 's') + ' streak' : schedText(hb)) })
+  ]);
+  var kids = [chk, info];
+  if (hb.target > 1 && !future) kids.push(h('div', { class: 'cnt' }, [h('button', { type: 'button', 'aria-label': 'One less', text: '−', onclick: function () { var l = logOf(hb); if (n > 1) l[k] = n - 1; else delete l[k]; save(); paint(); } })]));
+  var wk = h('div', { class: 'week', 'aria-hidden': 'true', title: 'This week' }), mon = monday(d);
+  for (var i = 0; i < 7; i++) { var dd = add(mon, i), kk = key(dd), c = count(hb, kk); wk.appendChild(h('i', { class: c >= hb.target ? 'd' : c > 0 ? 'p' : !hb.week && !scheduled(hb, dd) ? 'x' : '' })); }
+  kids.push(wk);
+  return h('div', { class: 'habit' + (done ? ' done' : '') }, kids);
+}
+function cheer(hb) {
+  var t = today(), allDone = D.habits.filter(function (x) { return !x.archived && (x.week ? false : scheduled(x, cursor)); }).every(function (x) { return isDone(x, key(cursor)); });
+  var st = streaks(hb);
+  if (allDone && key(cursor) === key(t)) toast('Everything for today is done. 🎉');
+  else if (st.cur && [3, 7, 14, 21, 30, 50, 100, 200, 365].indexOf(st.cur) >= 0) toast(st.cur + '-' + st.unit + ' streak for “' + hb.name + '”!');
+}
+function paintToday(m) {
+  var t = today(), isToday = key(cursor) === key(t);
+  m.appendChild(h('div', { class: 'day' }, [
+    h('button', { class: 'btn icon', type: 'button', 'aria-label': 'Previous day', text: '‹', onclick: function () { cursor = add(cursor, -1); paint(); } }),
+    h('h2', {}, [isToday ? 'Today' : key(cursor) === key(add(t, -1)) ? 'Yesterday' : cursor.toLocaleDateString(undefined, { weekday: 'long' }), h('small', { text: nice(cursor) })]),
+    isToday ? null : h('button', { class: 'btn', type: 'button', text: 'Today', onclick: function () { cursor = today(); paint(); } }),
+    h('button', { class: 'btn icon', type: 'button', 'aria-label': 'Next day', text: '›', disabled: isToday, onclick: function () { cursor = add(cursor, 1); paint(); } })
+  ]));
+  var act = D.habits.filter(function (x) { return !x.archived; });
+  if (!act.length) {
+    m.appendChild(h('div', { class: 'empty' }, [h('p', { text: 'No habits yet. Add something small you want to do regularly – read 10 pages, walk, drink water, practise an instrument.' }), h('button', { class: 'btn pri', type: 'button', text: 'Add a habit', onclick: function () { edit(null); } }), ' ', h('button', { class: 'btn', type: 'button', text: 'Try some examples', onclick: examples })]));
+    return;
+  }
+  var due = act.filter(function (x) { return x.week ? weekCount(x, monday(cursor)) < x.week || isDone(x, key(cursor)) : scheduled(x, cursor); });
+  var rest = act.filter(function (x) { return due.indexOf(x) < 0; });
+  var dueDays = due.filter(function (x) { return !x.week; }), doneN = dueDays.filter(function (x) { return isDone(x, key(cursor)); }).length;
+  var bar = h('div', { class: 'prog', title: doneN + ' of ' + dueDays.length + ' done' }, [h('i', {})]); bar.firstChild.style.width = dueDays.length ? (doneN / dueDays.length * 100) + '%' : '0'; m.appendChild(bar);
+  var list = h('div', { class: 'list' }); due.forEach(function (x) { list.appendChild(habitRow(x, cursor)); }); m.appendChild(list);
+  if (!due.length) m.appendChild(h('div', { class: 'empty', text: 'Nothing planned for this day.' }));
+  if (rest.length) {
+    m.appendChild(h('div', { class: 'sub', text: 'Not planned for this day' }));
+    var l2 = h('div', { class: 'list' }); rest.forEach(function (x) { l2.appendChild(habitRow(x, cursor)); }); m.appendChild(l2);
+  }
+  m.appendChild(h('div', { style: 'margin-top:16px;display:flex;gap:8px;flex-wrap:wrap' }, [h('button', { class: 'btn pri', type: 'button', text: '+ Add habit', onclick: function () { edit(null); } })]));
+  var mins = focusMinutes(key(cursor));
+  if (mins) m.appendChild(h('p', { class: 'hint', text: 'Focused ' + fmtMin(mins) + ' on this day.' }));
+}
+
+/* ---------- heatmap: 53 weeks × 7 days ---------- */
+function heatmap(valueOf, onCell) {
+  var t = today(), start = add(monday(t), -52 * 7), sz = 12, gap = 3, left = 28, top = 18;
+  var sv = s('svg', { width: left + 53 * (sz + gap), height: top + 7 * (sz + gap), role: 'img', 'aria-label': 'Last 12 months' });
+  [0, 2, 4, 6].forEach(function (i) { var tx = s('text', { x: 0, y: top + i * (sz + gap) + 10, 'font-size': 10, fill: 'var(--mut)' }); tx.textContent = WD[i]; sv.appendChild(tx); });
+  var lastMonth = -1;
+  for (var w = 0; w < 53; w++) for (var i = 0; i < 7; i++) {
+    var d = add(start, w * 7 + i); if (d > t) continue;
+    if (i === 0 && d.getMonth() !== lastMonth) { lastMonth = d.getMonth(); if (w < 52) { var mt = s('text', { x: left + w * (sz + gap), y: 11, 'font-size': 10, fill: 'var(--mut)' }); mt.textContent = d.toLocaleDateString(undefined, { month: 'short' }); sv.appendChild(mt); } }
+    var v = valueOf(d), r = s('rect', { x: left + w * (sz + gap), y: top + i * (sz + gap), width: sz, height: sz, rx: 2, fill: v == null ? 'var(--off)' : v <= 0 ? 'var(--cell)' : 'var(--on)', 'fill-opacity': v > 0 ? 0.3 + 0.7 * v : 1 });
+    var tt = s('title', {}); tt.textContent = nice(d) + (v == null ? '' : ': ' + Math.round(v * 100) + '%'); r.appendChild(tt);
+    if (onCell) { r.style.cursor = 'pointer'; (function (dd) { r.addEventListener('click', function () { onCell(dd); }); })(d); }
+    sv.appendChild(r);
+  }
+  var box = h('div', { class: 'heat' }); box.appendChild(sv);
+  setTimeout(function () { box.scrollLeft = box.scrollWidth; }, 0);
+  return box;
+}
+function dayScore(d) {
+  var act = D.habits.filter(function (x) { return !x.archived && !x.week && scheduled(x, d) && startOf(x) <= d; });
+  if (!act.length) return null;
+  return act.filter(function (x) { return isDone(x, key(d)); }).length / act.length;
+}
+function paintHabits(m) {
+  var act = D.habits.filter(function (x) { return !x.archived; }), arch = D.habits.filter(function (x) { return x.archived; });
+  m.appendChild(h('div', { class: 'sub', text: 'All habits · last 12 months', style: 'margin-top:0' }));
+  m.appendChild(heatmap(dayScore));
+  var t = today(), last7 = 0, n7 = 0;
+  for (var i = 0; i < 7; i++) { var sc = dayScore(add(t, -i)); if (sc != null && !(i === 0 && sc < 1)) { last7 += sc; n7++; } }
+  var bestCur = act.reduce(function (a, x) { var st = streaks(x); return st.cur > a.n ? { n: st.cur, h: x, u: st.unit } : a; }, { n: 0 });
+  m.appendChild(h('div', { class: 'stats' }, [
+    h('div', { class: 'stat' }, [h('b', { text: String(act.length) }), h('span', { text: 'active habits' })]),
+    h('div', { class: 'stat' }, [h('b', { text: n7 ? Math.round(last7 / n7 * 100) + '%' : '–' }), h('span', { text: 'done, last 7 days' })]),
+    h('div', { class: 'stat' }, [h('b', { text: bestCur.n ? String(bestCur.n) : '–' }), h('span', { text: bestCur.n ? 'longest current streak (' + bestCur.h.name + ')' : 'longest current streak' })]),
+    h('div', { class: 'stat' }, [h('b', { text: fmtMin(focusRange(7)) }), h('span', { text: 'focus, last 7 days' })])
+  ]));
+  m.appendChild(h('div', { class: 'sub', text: 'Habits' }));
+  if (!act.length) m.appendChild(h('div', { class: 'empty', text: 'No habits yet.' }));
+  act.forEach(function (x, idx) {
+    var st = streaks(x);
+    m.appendChild(h('div', { class: 'card' }, [
+      h('h3', {}, [h('span', { text: x.name, style: 'cursor:pointer', onclick: function () { detail(x); } }), h('span', { class: 'sp' }),
+        h('button', { class: 'btn icon', type: 'button', 'aria-label': 'Move up', text: '↑', disabled: idx === 0, onclick: function () { move(x, -1); } }),
+        h('button', { class: 'btn icon', type: 'button', 'aria-label': 'Move down', text: '↓', disabled: idx === act.length - 1, onclick: function () { move(x, 1); } }),
+        h('button', { class: 'btn', type: 'button', text: 'Open', onclick: function () { detail(x); } })]),
+      h('div', { class: 'hint', text: schedText(x) + (x.target > 1 ? ' · ' + x.target + ' times a day' : '') + ' · streak ' + st.cur + ' (best ' + st.best + ') · last 30 days ' + pct(rate(x, 30)) + ' · done ' + total(x) + '×' })
+    ]));
+  });
+  m.appendChild(h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px' }, [h('button', { class: 'btn pri', type: 'button', text: '+ Add habit', onclick: function () { edit(null); } })]));
+  if (arch.length) {
+    m.appendChild(h('div', { class: 'sub', text: 'Archived' }));
+    arch.forEach(function (x) { m.appendChild(h('div', { class: 'card' }, [h('h3', {}, [h('span', { text: x.name }), h('span', { class: 'sp' }), h('button', { class: 'btn', type: 'button', text: 'Restore', onclick: function () { x.archived = false; save(); paint(); } }), h('button', { class: 'btn', type: 'button', text: 'Open', onclick: function () { detail(x); } })])])); });
+  }
+  m.appendChild(h('div', { class: 'sub', text: 'Your data' }));
+  m.appendChild(h('p', { class: 'hint', text: 'Everything is stored only in this browser. Make a backup file now and then, and open it on another device to move your data.' }));
+  m.appendChild(h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, [
+    h('button', { class: 'btn', type: 'button', text: 'Back up (file)', onclick: backup }),
+    h('button', { class: 'btn', type: 'button', text: 'Restore from file', onclick: function () { $('fileIn').click(); } }),
+    h('button', { class: 'btn', type: 'button', text: 'Export CSV', onclick: csv }),
+    h('button', { class: 'btn', type: 'button', text: 'Delete everything', onclick: wipe })
+  ]));
+}
+function move(x, dir) { var i = D.habits.indexOf(x), act = D.habits.filter(function (y) { return !y.archived; }), j = act.indexOf(x) + dir, other = act[j]; if (!other) return; var oi = D.habits.indexOf(other); D.habits[i] = other; D.habits[oi] = x; save(); paint(); }
+
+/* ---------- dialogs ---------- */
+function modal(title, body, actions) {
+  var m = h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' }), d = h('div', { class: 'dlg' }, [h('h2', { text: title })].concat(body).concat([h('div', { class: 'acts' }, actions)]));
+  m.appendChild(d); m.addEventListener('click', function (e) { if (e.target === m) m.remove(); });
+  document.body.appendChild(m); var f = d.querySelector('input,button'); if (f) f.focus(); return m;
+}
+function edit(hb) {
+  var isNew = !hb, cur = hb || { name: '', days: [0, 1, 2, 3, 4, 5, 6], week: 0, target: 1 };
+  var days = cur.days.slice(), mode = cur.week ? 'week' : days.length === 7 ? 'daily' : 'days';
+  var name = h('input', { type: 'text', maxlength: 60, value: cur.name, placeholder: 'e.g. Read 10 pages' });
+  var sel = h('select', {}, [h('option', { value: 'daily', text: 'Every day' }), h('option', { value: 'days', text: 'On chosen weekdays' }), h('option', { value: 'week', text: 'A number of times per week' })]); sel.value = mode;
+  var wd = h('div', { class: 'wd' }); WD.forEach(function (n, i) { var b = h('button', { type: 'button', text: n, 'aria-pressed': days.indexOf(i) >= 0 }); b.onclick = function () { var j = days.indexOf(i); if (j >= 0) days.splice(j, 1); else days.push(i); days.sort(); b.setAttribute('aria-pressed', days.indexOf(i) >= 0); }; wd.appendChild(b); });
+  var wn = h('input', { type: 'number', min: 1, max: 7, value: cur.week || 3 });
+  var tg = h('input', { type: 'number', min: 1, max: 99, value: cur.target || 1 });
+  var wdBox = h('div', {}, [wd]), wnBox = h('div', {}, [h('label', { text: 'Times per week' }), wn]);
+  function sync() { wdBox.style.display = sel.value === 'days' ? '' : 'none'; wnBox.style.display = sel.value === 'week' ? '' : 'none'; }
+  sel.onchange = sync; sync();
+  var m = modal(isNew ? 'New habit' : 'Edit habit', [h('label', { text: 'Name' }), name, h('label', { text: 'When' }), sel, wdBox, wnBox, h('label', { text: 'Times per day to count as done' }), tg, h('p', { class: 'hint', text: 'Use more than 1 for things you count, like glasses of water.' })], [
+    isNew ? null : h('button', { class: 'btn left', type: 'button', text: hb.archived ? 'Delete' : 'Archive', onclick: function () { if (hb.archived) { if (!confirm('Delete “' + hb.name + '” and all its history? This cannot be undone.')) return; D.habits.splice(D.habits.indexOf(hb), 1); delete D.log[hb.id]; } else hb.archived = true; save(); m.remove(); closeAll(); paint(); } }),
+    h('button', { class: 'btn', type: 'button', text: 'Cancel', onclick: function () { m.remove(); } }),
+    h('button', { class: 'btn pri', type: 'button', text: isNew ? 'Add' : 'Save', onclick: function () {
+      var nm = name.value.trim(); if (!nm) { name.focus(); return; }
+      var dd = sel.value === 'daily' ? [0, 1, 2, 3, 4, 5, 6] : days.slice();
+      if (sel.value === 'days' && !dd.length) { toast('Pick at least one weekday.'); return; }
+      var t = Math.max(1, Math.min(99, parseInt(tg.value, 10) || 1)), w = sel.value === 'week' ? Math.max(1, Math.min(7, parseInt(wn.value, 10) || 1)) : 0;
+      if (isNew) D.habits.push({ id: 'h' + (D.next++), name: nm, days: dd, week: w, target: t, created: key(today()), archived: false });
+      else { hb.name = nm; hb.days = dd; hb.week = w; hb.target = t; }
+      save(); m.remove(); closeAll(); paint();
+    } })
+  ]);
+  name.focus();
+  name.addEventListener('keydown', function (e) { if (e.key === 'Enter') m.querySelector('.btn.pri').click(); });
+}
+function closeAll() { document.querySelectorAll('.modal').forEach(function (x) { x.remove(); }); }
+function detail(hb) {
+  var st = streaks(hb);
+  var body = [
+    h('p', { class: 'hint', text: schedText(hb) + (hb.target > 1 ? ' · ' + hb.target + ' times a day' : '') + ' · since ' + nice(startOf(hb)) }),
+    h('div', { class: 'stats' }, [
+      h('div', { class: 'stat' }, [h('b', { text: String(st.cur) }), h('span', { text: 'current streak (' + st.unit + 's)' })]),
+      h('div', { class: 'stat' }, [h('b', { text: String(st.best) }), h('span', { text: 'best streak' })]),
+      h('div', { class: 'stat' }, [h('b', { text: pct(rate(hb, 30)) }), h('span', { text: 'last 30 days' })]),
+      h('div', { class: 'stat' }, [h('b', { text: String(total(hb)) }), h('span', { text: 'times done' })])
+    ]),
+    h('div', { class: 'hint', text: 'Tap a day to mark it done or not done.' })
+  ];
+  var holder = h('div', {});
+  function draw() { holder.innerHTML = ''; holder.appendChild(heatmap(function (d) { if (d < startOf(hb) && !count(hb, key(d))) return null; var c = count(hb, key(d)); return Math.min(1, c / hb.target) || (scheduled(hb, d) || hb.week ? 0 : null); }, function (d) { var l = logOf(hb), k = key(d); if (isDone(hb, k)) delete l[k]; else l[k] = hb.target; save(); draw(); paint(); })); }
+  draw(); body.push(holder);
+  modal(hb.name, body, [h('button', { class: 'btn', type: 'button', text: 'Edit', onclick: function () { edit(hb); } }), h('button', { class: 'btn pri', type: 'button', text: 'Close', onclick: function () { closeAll(); } })]);
+}
+function examples() {
+  [['Read 10 pages', [0, 1, 2, 3, 4, 5, 6], 0, 1], ['Drink a glass of water', [0, 1, 2, 3, 4, 5, 6], 0, 8], ['Exercise', [], 3, 1], ['Practise an instrument', [0, 1, 2, 3, 4], 0, 1]].forEach(function (e) {
+    D.habits.push({ id: 'h' + (D.next++), name: e[0], days: e[1].length ? e[1] : [0, 1, 2, 3, 4, 5, 6], week: e[2], target: e[3], created: key(today()), archived: false });
+  });
+  save(); paint(); toast('Added 4 example habits – edit or archive them any time.');
+}
+
+/* ---------- backup ---------- */
+function download(name, text, type) { var a = h('a', { href: URL.createObjectURL(new Blob([text], { type: type })), download: name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
+function backup() { download('daily-backup-' + key(today()) + '.json', JSON.stringify({ app: 'daily', saved: new Date().toISOString(), data: D, focus: FS }, null, 1), 'application/json'); }
+function csv() {
+  var rows = [['date', 'habit', 'count', 'target', 'done']];
+  D.habits.forEach(function (x) { var l = D.log[x.id] || {}; Object.keys(l).sort().forEach(function (k) { rows.push([k, x.name, l[k], x.target, l[k] >= x.target ? 'yes' : 'no']); }); });
+  D.sessions.forEach(function (se) { rows.push([se.d, 'Focus: ' + (se.l || ''), se.m, '', 'minutes']); });
+  download('daily-' + key(today()) + '.csv', rows.map(function (r) { return r.map(function (c) { c = String(c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\n'), 'text/csv');
+}
+function validate(o) {
+  var d = o && o.data; if (!d || !Array.isArray(d.habits) || typeof d.log !== 'object') throw new Error('This file is not a Daily backup.');
+  var habits = d.habits.filter(function (x) { return x && typeof x.name === 'string' && typeof x.id === 'string'; }).map(function (x) {
+    var days = Array.isArray(x.days) ? x.days.filter(function (i) { return i >= 0 && i <= 6; }).map(Number) : [0, 1, 2, 3, 4, 5, 6];
+    return { id: x.id.slice(0, 20), name: x.name.slice(0, 60), days: days.length ? days : [0, 1, 2, 3, 4, 5, 6], week: Math.max(0, Math.min(7, x.week | 0)), target: Math.max(1, Math.min(99, x.target | 0 || 1)), created: /^\d{4}-\d\d-\d\d$/.test(x.created) ? x.created : key(today()), archived: !!x.archived };
+  });
+  var log = {}; habits.forEach(function (x) { var l = d.log[x.id] || {}, o2 = {}; for (var k in l) if (/^\d{4}-\d\d-\d\d$/.test(k) && l[k] > 0) o2[k] = Math.min(999, l[k] | 0); log[x.id] = o2; });
+  var sessions = (Array.isArray(d.sessions) ? d.sessions : []).filter(function (x) { return x && /^\d{4}-\d\d-\d\d$/.test(x.d) && x.m > 0; }).map(function (x) { return { d: x.d, m: Math.min(600, +x.m), l: String(x.l || '').slice(0, 80) }; });
+  var next = habits.reduce(function (a, x) { var n = parseInt(x.id.slice(1), 10); return isFinite(n) ? Math.max(a, n + 1) : a; }, 1);
+  return { v: 1, habits: habits, log: log, sessions: sessions, next: Math.max(next, d.next | 0) };
+}
+$('fileIn').onchange = function () {
+  var f = $('fileIn').files[0]; $('fileIn').value = ''; if (!f) return;
+  f.text().then(function (t) {
+    try { var o = JSON.parse(t), nd = validate(o); if (!confirm('Replace your current data with this backup (' + nd.habits.length + ' habits, ' + nd.sessions.length + ' focus sessions)?')) return; D = nd; if (o.focus) FS = Object.assign(FS, o.focus); save(); store.set('focus', FS); paint(); toast('Backup restored.'); }
+    catch (e) { alert(e.message); }
+  });
+};
+function wipe() { if (!confirm('Delete all habits, history and focus sessions in this browser? Make a backup first if you might want them back.')) return; D = { v: 1, habits: [], log: {}, sessions: [], next: 1 }; save(); paint(); }
+
+/* ---------- focus timer ---------- */
+var TS = Object.assign({ phase: 'work', round: 0, running: false, endAt: 0, left: FS.work * 60, label: '', startedLeft: FS.work * 60 }, store.get('timer', {}));
+function dur(p) { return (p === 'work' ? FS.work : p === 'short' ? FS.short : FS.long) * 60; }
+function leftNow() { return TS.running ? Math.max(0, (TS.endAt - Date.now()) / 1000) : TS.left; }
+function saveT() { store.set('timer', TS); }
+function focusMinutes(k) { return D.sessions.reduce(function (a, x) { return a + (x.d === k ? x.m : 0); }, 0); }
+function focusRange(n) { var t = today(), sum = 0; for (var i = 0; i < n; i++) sum += focusMinutes(key(add(t, -i))); return sum; }
+function fmtMin(m) { m = Math.round(m); return m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '') : m + ' min'; }
+function mmss(sec) { sec = Math.ceil(sec); return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); }
+var actx = null;
+function beep(n) {
+  if (!FS.sound) return;
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { return; }
+  for (var i = 0; i < (n || 3); i++) { var o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i * 0.28; o.frequency.value = 880; o.type = 'sine'; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22); o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + 0.24); }
+}
+function notify(msg) { try { if (window.Notification && Notification.permission === 'granted' && document.hidden) new Notification('Daily', { body: msg }); } catch (e) {} }
+function logWork(sec) { var m = Math.round(sec / 60); if (m < 1) return; D.sessions.push({ d: key(new Date()), m: m, l: TS.label.slice(0, 80) }); save(); }
+function finishPhase(auto) {
+  var was = TS.phase;
+  if (was === 'work') { logWork(TS.startedLeft); TS.round++; TS.phase = TS.round % FS.every === 0 ? 'long' : 'short'; }
+  else TS.phase = 'work';
+  TS.left = TS.startedLeft = dur(TS.phase); TS.running = false;
+  if (auto) { beep(3); notify(was === 'work' ? 'Focus session done – time for a break.' : 'Break is over – ready to focus?'); toast(was === 'work' ? 'Session done. Take a break.' : 'Break over.'); }
+  if (FS.auto && auto) { TS.running = true; TS.endAt = Date.now() + TS.left * 1000; }
+  saveT();
+}
+function start() { if (TS.running) return; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {} TS.running = true; TS.endAt = Date.now() + TS.left * 1000; saveT(); paintTimer(); }
+function pause() { if (!TS.running) return; TS.left = leftNow(); TS.running = false; saveT(); paintTimer(); }
+function reset() { var spent = TS.startedLeft - leftNow(); if (TS.phase === 'work' && spent >= 60) { logWork(spent); toast('Logged ' + Math.round(spent / 60) + ' min of focus.'); } TS.running = false; TS.left = TS.startedLeft = dur(TS.phase); saveT(); paint(); }
+function setPhase(p) { if (TS.running && !confirm('Stop the running timer?')) return; var spent = TS.startedLeft - leftNow(); if (TS.phase === 'work' && spent >= 60) logWork(spent); TS.phase = p; TS.running = false; TS.left = TS.startedLeft = dur(p); saveT(); paint(); }
+var tick = null;
+function loop() {
+  if (TS.running && leftNow() <= 0) { finishPhase(true); if (view === 'focus') paint(); }
+  var l = leftNow();
+  document.title = TS.running ? mmss(l) + ' · ' + (TS.phase === 'work' ? 'Focus' : 'Break') + ' – Daily' : 'Daily';
+  if (view === 'focus') paintTimer();
+}
+var ui = {};
+function paintFocus(m) {
+  var phases = h('div', { class: 'phases' }); [['work', 'Focus'], ['short', 'Short break'], ['long', 'Long break']].forEach(function (p) { phases.appendChild(h('button', { type: 'button', text: p[1], 'aria-pressed': TS.phase === p[0], onclick: function () { if (TS.phase !== p[0]) setPhase(p[0]); } })); });
+  var C = 2 * Math.PI * 46, sv = s('svg', { viewBox: '0 0 100 100' });
+  sv.appendChild(s('circle', { cx: 50, cy: 50, r: 46, fill: 'none', stroke: 'var(--cell)', 'stroke-width': 4 }));
+  ui.arc = s('circle', { cx: 50, cy: 50, r: 46, fill: 'none', stroke: 'var(--on)', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-dasharray': C + ' ' + C }); ui.C = C; sv.appendChild(ui.arc);
+  ui.time = h('b', { text: mmss(leftNow()) }); ui.ph = h('span', { text: TS.phase === 'work' ? 'Focus' : TS.phase === 'short' ? 'Short break' : 'Long break' });
+  var ring = h('div', { class: 'ring' }, [sv, h('div', { class: 't' }, [ui.time, ui.ph])]);
+  ui.go = h('button', { class: 'btn pri', type: 'button', style: 'min-width:120px', onclick: function () { if (TS.running) pause(); else start(); } });
+  var dots = h('div', { class: 'dots', title: 'Sessions until the long break' }); for (var i = 0; i < FS.every; i++) dots.appendChild(h('i', { class: i < TS.round % FS.every ? 'd' : '' }));
+  var what = h('input', { class: 'what', type: 'text', maxlength: 80, placeholder: 'What are you working on? (optional)', value: TS.label });
+  what.oninput = function () { TS.label = what.value; saveT(); };
+  m.appendChild(h('div', { class: 'timer' }, [phases, ring, dots, what, h('div', { class: 'row' }, [ui.go, h('button', { class: 'btn', type: 'button', text: 'Reset', onclick: reset }), h('button', { class: 'btn', type: 'button', text: 'Skip', onclick: function () { if (TS.phase === 'work') { var spent = TS.startedLeft - leftNow(); TS.startedLeft = spent; } finishPhase(false); paint(); } })])]));
+  paintTimer();
+  /* today + chart */
+  var tk = key(today()), todayS = D.sessions.filter(function (x) { return x.d === tk; });
+  m.appendChild(h('div', { class: 'stats' }, [
+    h('div', { class: 'stat' }, [h('b', { text: fmtMin(focusMinutes(tk)) }), h('span', { text: 'today (' + todayS.length + ' session' + (todayS.length === 1 ? '' : 's') + ')' })]),
+    h('div', { class: 'stat' }, [h('b', { text: fmtMin(focusRange(7)) }), h('span', { text: 'last 7 days' })]),
+    h('div', { class: 'stat' }, [h('b', { text: fmtMin(focusRange(30)) }), h('span', { text: 'last 30 days' })])
+  ]));
+  m.appendChild(h('div', { class: 'sub', text: 'Last 14 days' })); m.appendChild(chart());
+  if (todayS.length) { m.appendChild(h('div', { class: 'sub', text: 'Today' })); var ul = h('div', { class: 'hint' }); todayS.slice().reverse().forEach(function (x) { ul.appendChild(h('div', { text: x.m + ' min' + (x.l ? ' – ' + x.l : '') })); }); m.appendChild(ul); }
+  /* settings */
+  function num(lbl, k, min, max) { var i = h('input', { type: 'number', min: min, max: max, value: FS[k] }); i.onchange = function () { FS[k] = Math.max(min, Math.min(max, parseInt(i.value, 10) || FS[k])); i.value = FS[k]; store.set('focus', FS); if (!TS.running && TS.left === TS.startedLeft) { TS.left = TS.startedLeft = dur(TS.phase); saveT(); } paint(); }; return h('label', {}, [h('span', { class: 'hint', text: lbl }), i]); }
+  function chk(lbl, k) { var i = h('input', { type: 'checkbox' }); i.checked = !!FS[k]; i.onchange = function () { FS[k] = i.checked; store.set('focus', FS); }; return h('label', { style: 'display:flex;gap:8px;align-items:center' }, [i, lbl]); }
+  var setBox = h('div', { class: 'card' }, [h('h3', { text: 'Timer settings' }), h('div', { class: 'grid2' }, [num('Focus (min)', 'work', 1, 180), num('Short break (min)', 'short', 1, 60), num('Long break (min)', 'long', 1, 90), num('Long break after … sessions', 'every', 1, 12)]),
+    h('div', { style: 'margin-top:10px;display:flex;flex-direction:column;gap:6px' }, [chk('Start the next phase automatically', 'auto'), chk('Sound at the end', 'sound')]),
+    window.Notification && Notification.permission === 'default' ? h('button', { class: 'btn', type: 'button', style: 'margin-top:10px', text: 'Allow notifications (when this tab is in the background)', onclick: function () { Notification.requestPermission().then(function () { paint(); }); } }) : null,
+    h('p', { class: 'hint', text: 'Keep this tab open; the timer keeps counting in the background and catches up when you come back.' })]);
+  setBox.querySelectorAll('.grid2 input').forEach(function (i) { i.style.width = '100%'; i.style.minHeight = '38px'; i.style.border = '1px solid var(--line)'; i.style.borderRadius = '9px'; i.style.background = 'var(--bg)'; i.style.padding = '0 10px'; });
+  m.appendChild(setBox);
+}
+function paintTimer() {
+  if (!ui.time || !document.body.contains(ui.time)) return;
+  var l = leftNow(), fr = TS.startedLeft ? l / TS.startedLeft : 0;
+  ui.time.textContent = mmss(l); ui.arc.setAttribute('stroke-dashoffset', ui.C * (1 - fr)); ui.arc.setAttribute('stroke', TS.phase === 'work' ? 'var(--on)' : 'var(--mut)');
+  ui.go.textContent = TS.running ? 'Pause' : (l < TS.startedLeft ? 'Resume' : 'Start');
+}
+function chart() {
+  var t = today(), W = 700, H = 160, pad = 24, days = [], max = 30;
+  for (var i = 13; i >= 0; i--) { var d = add(t, -i), mm = focusMinutes(key(d)); days.push([d, mm]); max = Math.max(max, mm); }
+  max = Math.ceil(max / 30) * 30;
+  var sv = s('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Focus minutes per day' }), bw = (W - pad) / 14;
+  [0, 0.5, 1].forEach(function (f) { var y = H - 20 - (H - 34) * f; sv.appendChild(s('line', { x1: pad, x2: W, y1: y, y2: y, stroke: 'var(--line)' })); var tx = s('text', { x: 0, y: y + 4, 'font-size': 11, fill: 'var(--mut)' }); tx.textContent = Math.round(max * f); sv.appendChild(tx); });
+  days.forEach(function (x, i) {
+    var bh = (H - 34) * x[1] / max, xx = pad + i * bw + 4;
+    var r = s('rect', { x: xx, y: H - 20 - bh, width: bw - 8, height: Math.max(0, bh), rx: 3, fill: 'var(--on)' }); var tt = s('title', {}); tt.textContent = nice(x[0]) + ': ' + x[1] + ' min'; r.appendChild(tt); sv.appendChild(r);
+    var lb = s('text', { x: xx + (bw - 8) / 2, y: H - 5, 'font-size': 11, 'text-anchor': 'middle', fill: 'var(--mut)' }); lb.textContent = i === 13 ? 'today' : WD[dow(x[0])].slice(0, 2); sv.appendChild(lb);
+  });
+  return sv;
+}
+
+/* ---------- theme + start ---------- */
+function paintTheme() { $('bTheme').textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀' : '☾'; }
+$('bTheme').onclick = function () { var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('plain.theme', t); } catch (e) {} paintTheme(); };
+window.addEventListener('hashchange', function () { var v = location.hash.slice(1); if (['today', 'habits', 'focus'].indexOf(v) >= 0 && v !== view) { view = v; paint(); } });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); if (view === 'focus' && e.key === ' ' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); if (TS.running) pause(); else start(); } });
+var lastDay = key(today());
+setInterval(function () { var k = key(today()); if (k !== lastDay) { if (key(cursor) === lastDay) cursor = today(); lastDay = k; paint(); } }, 30000);
+window.DAILY_TEST = { D: function () { return D; }, streaks: streaks, rate: rate, key: key, add: add, today: today, TS: function () { return TS; }, finishPhase: finishPhase, validate: validate, paint: paint, setData: function (d) { D = d; save(); paint(); } };
+paintTheme(); paint(); loop(); tick = setInterval(loop, 250);
+})();
+</script>
+</body>
+</html>

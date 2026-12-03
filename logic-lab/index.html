@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Logic Lab: build digital circuits from logic gates in your browser, see truth tables and solve challenges. Nothing is uploaded.">
+<title>Logic Lab</title>
+<script>(function () { var t = null; try { t = localStorage.getItem('plain.theme'); } catch (e) {} if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', t); })();</script>
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#666;--line:#e3e3e3;--soft:#f6f6f6;--hover:#eee;--btn:#111;--btnfg:#fff;--board:#fafafa;--dot:#d4d4d4;--on:#16a34a;--off:#9e9e9e;--sel:#2563eb;--part:#fff}
+[data-theme=dark]{--bg:#0b0b0b;--fg:#eee;--mut:#999;--line:#2b2b2b;--soft:#151515;--hover:#1f1f1f;--btn:#eee;--btnfg:#000;--board:#111;--dot:#262626;--on:#22c55e;--off:#5c5c5c;--sel:#60a5fa;--part:#1a1a1a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:17px;margin:0 8px 0 0;font-weight:800}
+.sp{flex:1}
+.btn{min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--hover)}.btn.pri{background:var(--btn);color:var(--btnfg);border-color:var(--btn)}
+.btn[disabled]{opacity:.4;cursor:default}.icon{width:38px;padding:0;justify-content:center}
+.app{flex:1;display:flex;min-height:0}
+.parts{width:150px;border-right:1px solid var(--line);overflow:auto;padding:8px;display:flex;flex-direction:column;gap:4px}
+.parts h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:8px 2px 2px}
+.parts button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 8px;cursor:pointer;text-align:left;min-height:38px}
+.parts button:hover{background:var(--hover)}.parts button svg{width:34px;height:22px;flex:none}
+.board{flex:1;position:relative;min-width:0;background:var(--board);touch-action:none;overflow:hidden}
+#svg{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+.side{width:280px;border-left:1px solid var(--line);overflow:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+.side h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 4px}
+.chal{display:flex;flex-direction:column;gap:4px}
+.chal button{text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 9px;cursor:pointer}
+.chal button:hover{background:var(--hover)}.chal button.done::after{content:" ✓";color:var(--on);font-weight:700}
+.task{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--soft)}
+.task p{margin:4px 0}
+.hint{color:var(--mut);font-size:12.5px}
+.part rect.body,.part path.body{fill:var(--part);stroke:var(--fg);stroke-width:2}
+.part text{fill:var(--fg);font:12px system-ui,sans-serif;pointer-events:none}
+.part.sel rect.body,.part.sel path.body{stroke:var(--sel);stroke-width:3}
+.port{fill:var(--bg);stroke:var(--fg);stroke-width:1.5;cursor:crosshair}
+.port.on{fill:var(--on);stroke:var(--on)}
+@media (pointer:coarse){.port{r:10px}}
+.port:hover{stroke:var(--sel);stroke-width:3}
+.wire{fill:none;stroke:var(--off);stroke-width:3;cursor:pointer}
+.wire.on{stroke:var(--on)}.wire.sel{stroke:var(--sel);stroke-dasharray:6 4}
+.wirehit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
+.ghost{fill:none;stroke:var(--sel);stroke-width:2.5;stroke-dasharray:5 4;pointer-events:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.dlg{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(560px,100%);max-height:88vh;overflow:auto}
+.dlg h2{margin:0 0 10px;font-size:18px}.dlg .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap}
+table.tt{border-collapse:collapse;font:14px ui-monospace,Consolas,monospace;margin:0 auto}
+table.tt th,table.tt td{border:1px solid var(--line);padding:4px 10px;text-align:center}
+table.tt th.o,table.tt td.o{background:var(--soft)}table.tt td.bad{background:rgba(229,57,53,.25)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--btn);color:var(--btnfg);padding:8px 14px;border-radius:8px;z-index:60}
+.zoombar{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+@media (max-width:860px){
+  body{overflow:auto;height:auto}
+  .app{flex-direction:column}
+  .parts{width:auto;flex-direction:row;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}
+  .parts h3{display:none}.parts button{flex:none}
+  .board{flex:none;height:62vh;min-height:320px}
+  .side{width:auto;border-left:0;border-top:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Logic Lab</h1>
+  <button class="btn" id="bNew" type="button">New</button>
+  <button class="btn" id="bExamples" type="button">Examples</button>
+  <button class="btn" id="bTable" type="button">Truth table</button>
+  <button class="btn" id="bShare" type="button">Share link</button>
+  <button class="btn" id="bSave" type="button">Save</button>
+  <button class="btn" id="bOpen" type="button">Open</button>
+  <span class="sp"></span>
+  <button class="btn icon" id="bDel" type="button" title="Delete selected (Del)" aria-label="Delete selected">🗑</button>
+  <button class="btn icon" id="bTheme" type="button" aria-label="Switch light or dark"></button>
+</header>
+<div class="app">
+  <nav class="parts" id="parts" aria-label="Parts"></nav>
+  <div class="board" id="board"><svg id="svg" role="application" aria-label="Circuit board"></svg>
+    <div class="zoombar"><button class="btn icon" id="zOut" type="button" aria-label="Zoom out">−</button><button class="btn" id="zFit" type="button">Fit</button><button class="btn icon" id="zIn" type="button" aria-label="Zoom in">+</button></div></div>
+  <aside class="side">
+    <section id="taskBox"></section>
+    <section><h3>Clock</h3><label>Speed <select id="hz"><option value="0.5">0.5 Hz</option><option value="1" selected>1 Hz</option><option value="2">2 Hz</option><option value="5">5 Hz</option><option value="10">10 Hz</option></select></label>
+      <button class="btn" id="bPause" type="button" style="margin-left:6px">Pause</button></section>
+    <section><h3>Challenges</h3><div class="chal" id="chal"></div></section>
+    <section class="hint">Tap a part to add it. Drag from a small circle (an output) to another circle (an input) to connect a wire. Tap a switch to flip it. Drag the empty board to move around, pinch or use +/− to zoom. Double-tap a switch or lamp to rename it. Select a part or wire and press Delete to remove it. Your circuit is saved in this browser.</section>
+  </aside>
+</div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var NS = 'http://www.w3.org/2000/svg';
+function se(tag, a) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); return e; }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function toast(m) { var t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2400); }
+var store = { get: function (k, d) { try { var v = localStorage.getItem('logiclab.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem('logiclab.' + k, JSON.stringify(v)); } catch (e) {} } };
+
+/* ---------- part types: inputs / outputs and logic ---------- */
+var T = {
+  IN: { n: 'Switch', ins: 0, outs: 1, w: 50, h: 40 },
+  BTN: { n: 'Button', ins: 0, outs: 1, w: 50, h: 40 },
+  CLK: { n: 'Clock', ins: 0, outs: 1, w: 56, h: 40 },
+  OUT: { n: 'Lamp', ins: 1, outs: 0, w: 46, h: 40 },
+  HEX: { n: 'Hex display', ins: 4, outs: 0, w: 64, h: 92 },
+  AND: { n: 'AND', ins: 2, outs: 1, w: 70, h: 50, f: function (a) { return a[0] & a[1]; } },
+  OR: { n: 'OR', ins: 2, outs: 1, w: 70, h: 50, f: function (a) { return a[0] | a[1]; } },
+  NOT: { n: 'NOT', ins: 1, outs: 1, w: 70, h: 40, f: function (a) { return 1 - a[0]; } },
+  NAND: { n: 'NAND', ins: 2, outs: 1, w: 70, h: 50, f: function (a) { return 1 - (a[0] & a[1]); } },
+  NOR: { n: 'NOR', ins: 2, outs: 1, w: 70, h: 50, f: function (a) { return 1 - (a[0] | a[1]); } },
+  XOR: { n: 'XOR', ins: 2, outs: 1, w: 70, h: 50, f: function (a) { return a[0] ^ a[1]; } },
+  XNOR: { n: 'XNOR', ins: 2, outs: 1, w: 70, h: 50, f: function (a) { return 1 - (a[0] ^ a[1]); } },
+  BUF: { n: 'Buffer', ins: 1, outs: 1, w: 70, h: 40, f: function (a) { return a[0]; } },
+  DFF: { n: 'D flip-flop', ins: 2, outs: 2, w: 74, h: 70 }
+};
+var GROUPS = [['In & out', ['IN', 'BTN', 'CLK', 'OUT', 'HEX']], ['Gates', ['AND', 'OR', 'NOT', 'NAND', 'NOR', 'XOR', 'XNOR', 'BUF']], ['Memory', ['DFF']]];
+
+/* ---------- circuit ---------- */
+var C = { parts: [], wires: [], next: 1 }, view = { x: 0, y: 0, k: 1 }, sel = null, task = null;
+function partById(id) { for (var i = 0; i < C.parts.length; i++) if (C.parts[i].id === id) return C.parts[i]; return null; }
+function inPos(p, i) { var t = T[p.t], n = t.ins; return [p.x, p.y + (t.h / (n + 1)) * (i + 1)]; }
+function outPos(p, i) { var t = T[p.t], n = t.outs; return [p.x + t.w, p.y + (t.h / (n + 1)) * (i + 1)]; }
+function nextLabel(kind) {
+  var used = C.parts.filter(function (p) { return p.t === kind; }).map(function (p) { return p.label; });
+  var pool = kind === 'OUT' ? 'YZWVUTSRQP' : 'ABCDEFGHJK';
+  for (var i = 0; i < pool.length; i++) if (used.indexOf(pool[i]) < 0) return pool[i];
+  return (kind === 'OUT' ? 'Y' : 'X') + (used.length + 1);
+}
+function addPart(t, x, y, label) {
+  var p = { id: C.next++, t: t, x: Math.round(x / 10) * 10, y: Math.round(y / 10) * 10, v: 0 };
+  if (t === 'IN' || t === 'OUT' || t === 'BTN') p.label = label || nextLabel(t === 'OUT' ? 'OUT' : 'IN');
+  if (t === 'DFF') p.q = 0;
+  C.parts.push(p); return p;
+}
+
+/* ---------- simulation: repeat until nothing changes (handles latches); flip-flops on rising clock edges ---------- */
+var unstable = false;
+function inputsOf(p) {
+  var n = T[p.t].ins, a = new Array(n).fill(0);
+  C.wires.forEach(function (w) { if (w.to[0] === p.id) { var src = partById(w.from[0]); if (src) a[w.to[1]] = outVal(src, w.from[1]); } });
+  return a;
+}
+function outVal(p, i) { if (p.t === 'DFF') return i === 0 ? p.q : 1 - p.q; return p.v || 0; }
+function simulate() {
+  unstable = false;
+  for (var it = 0; it < 64; it++) {
+    var changed = false;
+    C.parts.forEach(function (p) {
+      var t = T[p.t];
+      if (t.f) { var v = t.f(inputsOf(p)); if (v !== p.v) { p.v = v; changed = true; } }
+      else if (p.t === 'OUT' || p.t === 'HEX') { var a = inputsOf(p), v2 = p.t === 'OUT' ? a[0] : a[0] + 2 * a[1] + 4 * a[2] + 8 * a[3]; if (v2 !== p.v) { p.v = v2; changed = true; } }
+      else if (p.t === 'DFF') { var ins = inputsOf(p), clk = ins[1]; if (clk && !p.lc) { if (p.q !== ins[0]) { p.q = ins[0]; changed = true; } } p.lc = clk; }
+    });
+    if (!changed) return;
+  }
+  unstable = true;
+}
+
+/* ---------- drawing ---------- */
+var svg = $('svg'), gWorld = null;
+function shape(t, g) { // symbol bodies in a w×h box
+  var d = T[t], w = d.w, h = d.h;
+  var bubble = /^(NAND|NOR|XNOR|NOT)$/.test(t);
+  var bw = bubble ? w - 10 : w;
+  if (t === 'AND' || t === 'NAND') g.appendChild(se('path', { class: 'body', d: 'M10,2 H' + (bw - 26) + ' A' + (h / 2 - 2) + ',' + (h / 2 - 2) + ' 0 0 1 ' + (bw - 26) + ',' + (h - 2) + ' H10 Z' }));
+  else if (t === 'OR' || t === 'NOR' || t === 'XOR' || t === 'XNOR') {
+    g.appendChild(se('path', { class: 'body', d: 'M8,2 Q' + (bw * 0.55) + ',2 ' + (bw - 2) + ',' + (h / 2) + ' Q' + (bw * 0.55) + ',' + (h - 2) + ' 8,' + (h - 2) + ' Q22,' + (h / 2) + ' 8,2 Z' }));
+    if (t === 'XOR' || t === 'XNOR') g.appendChild(se('path', { d: 'M2,2 Q16,' + (h / 2) + ' 2,' + (h - 2), fill: 'none', stroke: 'var(--fg)', 'stroke-width': 2 }));
+  } else if (t === 'NOT' || t === 'BUF') g.appendChild(se('path', { class: 'body', d: 'M12,2 L' + (bw - 2) + ',' + (h / 2) + ' L12,' + (h - 2) + ' Z' }));
+  if (bubble) g.appendChild(se('circle', { cx: bw + 3, cy: h / 2, r: 4.5, fill: 'var(--part)', stroke: 'var(--fg)', 'stroke-width': 2 }));
+}
+function render() {
+  svg.innerHTML = '';
+  var defs = se('defs', {}), pat = se('pattern', { id: 'dots', width: 20, height: 20, patternUnits: 'userSpaceOnUse' }); pat.appendChild(se('circle', { cx: 1, cy: 1, r: 1, fill: 'var(--dot)' })); defs.appendChild(pat); svg.appendChild(defs);
+  gWorld = se('g', { transform: 'translate(' + view.x + ',' + view.y + ') scale(' + view.k + ')' });
+  gWorld.appendChild(se('rect', { x: -5000, y: -5000, width: 10000, height: 10000, fill: 'url(#dots)', 'data-bg': 1 }));
+  C.wires.forEach(function (w, wi) {
+    var a = partById(w.from[0]), b = partById(w.to[0]); if (!a || !b) return;
+    var p1 = outPos(a, w.from[1]), p2 = inPos(b, w.to[1]), dx = Math.max(40, Math.abs(p2[0] - p1[0]) / 2);
+    var d = 'M' + p1[0] + ',' + p1[1] + ' C' + (p1[0] + dx) + ',' + p1[1] + ' ' + (p2[0] - dx) + ',' + p2[1] + ' ' + p2[0] + ',' + p2[1];
+    var on = outVal(a, w.from[1]);
+    gWorld.appendChild(se('path', { class: 'wire' + (on ? ' on' : '') + (sel && sel.w === wi ? ' sel' : ''), d: d }));
+    gWorld.appendChild(se('path', { class: 'wirehit', d: d, 'data-w': wi }));
+  });
+  C.parts.forEach(function (p) {
+    var t = T[p.t], g = se('g', { class: 'part' + (sel && sel.p === p.id ? ' sel' : ''), transform: 'translate(' + p.x + ',' + p.y + ')', 'data-p': p.id });
+    if (t.f) { g.appendChild(se('rect', { x: 0, y: 0, width: t.w, height: t.h, fill: 'transparent' })); shape(p.t, g); var tx = se('text', { x: t.w / 2 - 6, y: t.h / 2 + 4, 'text-anchor': 'middle', 'font-size': 10 }); tx.textContent = p.t === 'BUF' ? '' : p.t; g.appendChild(tx); }
+    else {
+      g.appendChild(se('rect', { class: 'body', x: 0, y: 0, width: t.w, height: t.h, rx: 8 }));
+      if (p.t === 'IN' || p.t === 'BTN') {
+        g.appendChild(se('rect', { x: 10, y: 11, width: 26, height: 18, rx: p.t === 'BTN' ? 9 : 4, fill: p.v ? 'var(--on)' : 'var(--off)' }));
+        g.appendChild(se('circle', { cx: p.v ? 27 : 19, cy: 20, r: 6, fill: '#fff' }));
+        var l = se('text', { x: t.w / 2, y: -6, 'text-anchor': 'middle', 'font-weight': 700 }); l.textContent = p.label; g.appendChild(l);
+      } else if (p.t === 'CLK') {
+        g.appendChild(se('path', { d: 'M10,26 h8 v-12 h10 v12 h10 v-12 h8', fill: 'none', stroke: p.v ? 'var(--on)' : 'var(--fg)', 'stroke-width': 2.5 }));
+      } else if (p.t === 'OUT') {
+        g.appendChild(se('circle', { cx: 25, cy: 20, r: 13, fill: p.v ? '#facc15' : 'var(--off)', stroke: p.v ? '#ca8a04' : 'none', 'stroke-width': 2 }));
+        if (p.v) g.appendChild(se('circle', { cx: 25, cy: 20, r: 19, fill: 'none', stroke: '#facc15', 'stroke-width': 2, opacity: 0.45 }));
+        var l2 = se('text', { x: t.w / 2, y: -6, 'text-anchor': 'middle', 'font-weight': 700 }); l2.textContent = p.label; g.appendChild(l2);
+      } else if (p.t === 'HEX') {
+        var segs = [0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F, 0x77, 0x7C, 0x39, 0x5E, 0x79, 0x71][p.v || 0];
+        var S = [[20, 14, 44, 14], [46, 16, 46, 42], [46, 48, 46, 74], [20, 76, 44, 76], [18, 48, 18, 74], [18, 16, 18, 42], [20, 45, 44, 45]];
+        S.forEach(function (s, i) { g.appendChild(se('line', { x1: s[0], y1: s[1], x2: s[2], y2: s[3], stroke: segs & (1 << i) ? '#ef4444' : 'var(--line)', 'stroke-width': 6, 'stroke-linecap': 'round' })); });
+        ['1', '2', '4', '8'].forEach(function (b, i) { var tl = se('text', { x: 4, y: inPos(p, i)[1] - p.y - 5, 'font-size': 8 }); tl.textContent = b; g.appendChild(tl); });
+      } else if (p.t === 'DFF') {
+        var tl1 = se('text', { x: 8, y: inPos(p, 0)[1] - p.y + 4 }); tl1.textContent = 'D'; g.appendChild(tl1);
+        g.appendChild(se('path', { d: 'M0,' + (inPos(p, 1)[1] - p.y - 6) + ' l8,6 l-8,6', fill: 'none', stroke: 'var(--fg)', 'stroke-width': 1.5 }));
+        var tq = se('text', { x: t.w - 18, y: outPos(p, 0)[1] - p.y + 4 }); tq.textContent = 'Q'; g.appendChild(tq);
+        var tq2 = se('text', { x: t.w - 18, y: outPos(p, 1)[1] - p.y + 4 }); tq2.textContent = 'Q̄'; g.appendChild(tq2);
+      }
+    }
+    for (var i = 0; i < t.ins; i++) { var ip = inPos(p, i); g.appendChild(se('circle', { class: 'port', cx: ip[0] - p.x, cy: ip[1] - p.y, r: 6, 'data-in': i })); }
+    for (var o = 0; o < t.outs; o++) { var op = outPos(p, o); g.appendChild(se('circle', { class: 'port' + (outVal(p, o) ? ' on' : ''), cx: op[0] - p.x, cy: op[1] - p.y, r: 6, 'data-out': o })); }
+    gWorld.appendChild(g);
+  });
+  svg.appendChild(gWorld);
+  if (ghost) gWorld.appendChild(ghost);
+  $('bDel').disabled = !sel;
+}
+function update() { simulate(); render(); save(); if (unstable && !update.warned) { update.warned = true; toast('This circuit oscillates (a loop with no stable state).'); } if (!unstable) update.warned = false; }
+
+/* ---------- interaction ---------- */
+var drag = null, ghost = null, pointers = new Map(), pinch = null, lastTap = { id: null, t: 0 };
+function world(e) { var r = svg.getBoundingClientRect(); return [(e.clientX - r.left - view.x) / view.k, (e.clientY - r.top - view.y) / view.k]; }
+svg.addEventListener('pointerdown', function (e) {
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pointers.size === 2) { var ps = Array.from(pointers.values()); pinch = { d: Math.hypot(ps[0][0] - ps[1][0], ps[0][1] - ps[1][1]), k: view.k, x: view.x, y: view.y, cx: (ps[0][0] + ps[1][0]) / 2, cy: (ps[0][1] + ps[1][1]) / 2 }; drag = null; return; }
+  var tgt = e.target, g = tgt.closest ? tgt.closest('[data-p]') : null, w = world(e);
+  try { svg.setPointerCapture(e.pointerId); } catch (x) {}
+  if (tgt.getAttribute('data-out') != null && g) { var p = partById(+g.getAttribute('data-p')); drag = { kind: 'wire', from: [p.id, +tgt.getAttribute('data-out')], start: outPos(p, +tgt.getAttribute('data-out')) }; return; }
+  if (tgt.getAttribute('data-in') != null && g) { var q = partById(+g.getAttribute('data-p')); drag = { kind: 'wireBack', to: [q.id, +tgt.getAttribute('data-in')], start: inPos(q, +tgt.getAttribute('data-in')) }; return; }
+  if (tgt.getAttribute('data-w') != null) { sel = { w: +tgt.getAttribute('data-w') }; render(); return; }
+  if (g) {
+    var part = partById(+g.getAttribute('data-p'));
+    sel = { p: part.id };
+    drag = { kind: 'move', p: part, dx: w[0] - part.x, dy: w[1] - part.y, sx: e.clientX, sy: e.clientY, moved: false };
+    if (part.t === 'BTN') { part.v = 1; update(); }
+    render(); return;
+  }
+  sel = null; drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y }; render();
+});
+svg.addEventListener('pointermove', function (e) {
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pinch && pointers.size === 2) {
+    var ps = Array.from(pointers.values()), d = Math.hypot(ps[0][0] - ps[1][0], ps[0][1] - ps[1][1]), k = Math.max(0.3, Math.min(3, pinch.k * d / pinch.d)), r = svg.getBoundingClientRect();
+    var cx = pinch.cx - r.left, cy = pinch.cy - r.top; view.x = cx - (cx - pinch.x) * k / pinch.k; view.y = cy - (cy - pinch.y) * k / pinch.k; view.k = k; render(); return;
+  }
+  if (!drag) return;
+  if (drag.kind === 'pan') { view.x = drag.vx + e.clientX - drag.sx; view.y = drag.vy + e.clientY - drag.sy; render(); return; }
+  if (drag.kind === 'move') {
+    if (!drag.moved && Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) < 6) return;
+    drag.moved = true; var w = world(e); drag.p.x = Math.round((w[0] - drag.dx) / 10) * 10; drag.p.y = Math.round((w[1] - drag.dy) / 10) * 10; render(); return;
+  }
+  var w2 = world(e), s = drag.start;
+  ghost = se('path', { class: 'ghost', d: 'M' + s[0] + ',' + s[1] + ' L' + w2[0] + ',' + w2[1] }); render();
+});
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) pinch = null;
+  if (!drag) return;
+  var d = drag; drag = null;
+  if (d.kind === 'move') {
+    if (d.p.t === 'BTN') d.p.v = 0;
+    if (!d.moved) {
+      var now = Date.now(), dbl = lastTap.id === d.p.id && now - lastTap.t < 350; lastTap = { id: d.p.id, t: now };
+      if (dbl && (d.p.t === 'IN' || d.p.t === 'OUT' || d.p.t === 'BTN')) { if (d.p.t === 'IN') d.p.v = 1 - d.p.v; rename(d.p); }
+      else if (d.p.t === 'IN') d.p.v = 1 - d.p.v;
+    }
+    update(); return;
+  }
+  if (d.kind === 'wire' || d.kind === 'wireBack') {
+    ghost = null;
+    var t = document.elementFromPoint(e.clientX, e.clientY), g = t && t.closest ? t.closest('[data-p]') : null;
+    if (g && t.getAttribute) {
+      var pid = +g.getAttribute('data-p');
+      if (d.kind === 'wire' && t.getAttribute('data-in') != null) connect(d.from, [pid, +t.getAttribute('data-in')]);
+      else if (d.kind === 'wireBack' && t.getAttribute('data-out') != null) connect([pid, +t.getAttribute('data-out')], d.to);
+    }
+    update();
+  }
+}
+svg.addEventListener('pointerup', endPointer); svg.addEventListener('pointercancel', endPointer);
+function connect(from, to) {
+  if (from[0] === to[0] && !T[partById(from[0]).t].f) return;
+  C.wires = C.wires.filter(function (w) { return !(w.to[0] === to[0] && w.to[1] === to[1]); }); // an input takes one wire
+  C.wires.push({ from: from, to: to });
+}
+svg.addEventListener('wheel', function (e) { e.preventDefault(); var r = svg.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.12 : 1 / 1.12); }, { passive: false });
+function zoomAt(cx, cy, f) { var k = Math.max(0.3, Math.min(3, view.k * f)); view.x = cx - (cx - view.x) * k / view.k; view.y = cy - (cy - view.y) * k / view.k; view.k = k; render(); }
+$('zIn').onclick = function () { var r = svg.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1.25); };
+$('zOut').onclick = function () { var r = svg.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 0.8); };
+$('zFit').onclick = fit;
+function fit() {
+  var r = svg.getBoundingClientRect(); if (!C.parts.length) { view = { x: 40, y: 40, k: 1 }; render(); return; }
+  var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  C.parts.forEach(function (p) { x0 = Math.min(x0, p.x - 20); y0 = Math.min(y0, p.y - 30); x1 = Math.max(x1, p.x + T[p.t].w + 20); y1 = Math.max(y1, p.y + T[p.t].h + 20); });
+  var k = Math.max(0.3, Math.min(1.6, Math.min(r.width / (x1 - x0), r.height / (y1 - y0))));
+  view = { k: k, x: (r.width - (x1 - x0) * k) / 2 - x0 * k, y: (r.height - (y1 - y0) * k) / 2 - y0 * k }; render();
+}
+function rename(p) { var n = prompt('Name for this ' + T[p.t].n.toLowerCase() + ':', p.label); if (n != null && n.trim()) { p.label = n.trim().slice(0, 8); update(); } }
+function del() {
+  if (!sel) return;
+  if (sel.w != null) C.wires.splice(sel.w, 1);
+  else { var p = partById(sel.p); if (p && p.locked) { toast('This part belongs to the challenge.'); return; } C.parts = C.parts.filter(function (x) { return x.id !== sel.p; }); C.wires = C.wires.filter(function (w) { return w.from[0] !== sel.p && w.to[0] !== sel.p; }); }
+  sel = null; update();
+}
+$('bDel').onclick = del;
+document.addEventListener('keydown', function (e) { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || document.querySelector('.modal')) return; if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); del(); } });
+
+function freeSpot(x, y, w, h) { // nearest place around (x, y) that does not cover another part
+  function clear(px, py) { return C.parts.every(function (q) { var d = T[q.t]; return px + w + 30 < q.x || q.x + d.w + 30 < px || py + h + 30 < q.y || q.y + d.h + 30 < py; }); }
+  for (var ring = 0; ring < 30; ring++) for (var a = 0; a < Math.max(1, ring * 8); a++) {
+    var ang = a / Math.max(1, ring * 8) * Math.PI * 2, px = x + Math.cos(ang) * ring * 40, py = y + Math.sin(ang) * ring * 40;
+    if (clear(px, py)) return [px, py];
+  }
+  return [x, y];
+}
+/* ---------- parts palette ---------- */
+function paintParts() {
+  var box = $('parts'); box.innerHTML = '';
+  var allowed = task && task.only ? task.only : null;
+  GROUPS.forEach(function (gr) {
+    var h = document.createElement('h3'); h.textContent = gr[0]; box.appendChild(h);
+    gr[1].forEach(function (t) {
+      if (allowed && allowed.indexOf(t) < 0 && !/^(IN|OUT)$/.test(t)) return;
+      if (task && /^(IN|OUT)$/.test(t)) return;
+      var b = document.createElement('button'); b.type = 'button'; b.title = 'Add ' + T[t].n;
+      var mini = se('svg', { viewBox: '-4 -4 ' + (T[t].w + 8) + ' ' + (T[t].h + 8) });
+      if (T[t].f) { var g = se('g', { class: 'part' }); shape(t, g); mini.appendChild(g); } else mini.appendChild(se('rect', { x: 2, y: 2, width: T[t].w - 4, height: T[t].h - 4, rx: 8, fill: 'none', stroke: 'currentColor', 'stroke-width': 3 }));
+      b.appendChild(mini); b.appendChild(document.createTextNode(T[t].n));
+      b.onclick = function () {
+        var r = svg.getBoundingClientRect(), cx = (r.width / 2 - view.x) / view.k - T[t].w / 2, cy = (r.height / 2 - view.y) / view.k - T[t].h / 2;
+        var spot = freeSpot(cx, cy, T[t].w, T[t].h);
+        var p = addPart(t, spot[0], spot[1]); sel = { p: p.id }; update();
+      };
+      box.appendChild(b);
+    });
+  });
+}
+
+/* ---------- truth table ---------- */
+function snapshot() { return JSON.stringify(C); }
+function restore(s) { var o = JSON.parse(s); C.parts = o.parts; C.wires = o.wires; C.next = o.next; }
+function truth() {
+  var ins = C.parts.filter(function (p) { return p.t === 'IN'; }).sort(function (a, b) { return a.label < b.label ? -1 : 1; });
+  var outs = C.parts.filter(function (p) { return p.t === 'OUT'; }).sort(function (a, b) { return a.label < b.label ? -1 : 1; });
+  if (!ins.length || !outs.length) return null;
+  if (ins.length > 8) return { tooMany: true };
+  var keep = snapshot(), rows = [];
+  for (var m = 0; m < (1 << ins.length); m++) {
+    ins.forEach(function (p, i) { p.v = (m >> (ins.length - 1 - i)) & 1; });
+    simulate();
+    rows.push({ ins: ins.map(function (p) { return p.v; }), outs: outs.map(function (p) { return p.v; }), unstable: unstable });
+  }
+  restore(keep); simulate();
+  return { ins: ins.map(function (p) { return p.label; }), outs: outs.map(function (p) { return p.label; }), rows: rows };
+}
+function modal(html, setup) { var m = document.createElement('div'); m.className = 'modal'; m.setAttribute('role', 'dialog'); m.innerHTML = '<div class="dlg">' + html + '</div>'; m.addEventListener('click', function (e) { if (e.target === m) m.remove(); }); document.body.appendChild(m); if (setup) setup(m); return m; }
+function tableHtml(tt, expect) {
+  var h = '<table class="tt"><tr>' + tt.ins.map(function (n) { return '<th>' + esc(n) + '</th>'; }).join('') + tt.outs.map(function (n) { return '<th class="o">' + esc(n) + '</th>'; }).join('') + (expect ? '<th class="o">expected</th>' : '') + '</tr>';
+  tt.rows.forEach(function (r, ri) {
+    var want = expect ? expect(r.ins) : null, bad = want && want.some(function (v, i) { return v !== r.outs[i]; });
+    h += '<tr>' + r.ins.map(function (v) { return '<td>' + v + '</td>'; }).join('') + r.outs.map(function (v) { return '<td class="o' + (bad ? ' bad' : '') + '">' + (r.unstable ? '~' : v) + '</td>'; }).join('') + (want ? '<td class="o">' + want.join(' ') + '</td>' : '') + '</tr>';
+  });
+  return h + '</table>';
+}
+$('bTable').onclick = function () {
+  var tt = truth();
+  if (!tt) { toast('Add at least one switch and one lamp.'); return; }
+  if (tt.tooMany) { toast('Truth tables work with up to 8 switches.'); return; }
+  modal('<h2>Truth table</h2><p class="hint">Every combination of the switches (sorted by name) and what the lamps show. Clocks, buttons and flip-flops keep their current state.</p>' + tableHtml(tt) + '<div class="acts"><button class="btn pri" type="button" id="ttClose">Close</button></div>', function (m) { m.querySelector('#ttClose').onclick = function () { m.remove(); }; });
+};
+
+/* ---------- challenges ---------- */
+function bitsOf(a) { return a; }
+var CH = [
+  { id: 'not-nand', title: 'NOT from NAND', text: 'Make Y the opposite of A using only NAND gates.', ins: ['A'], outs: ['Y'], only: ['NAND'], f: function (a) { return [1 - a[0]]; }, hint: 'Feed A into both inputs of one NAND.' },
+  { id: 'and-nand', title: 'AND from NAND', text: 'Y = A AND B, using only NAND gates.', ins: ['A', 'B'], outs: ['Y'], only: ['NAND'], f: function (a) { return [a[0] & a[1]]; }, hint: 'NAND, then invert it with a second NAND.' },
+  { id: 'or-nor', title: 'OR from NOR', text: 'Y = A OR B, using only NOR gates.', ins: ['A', 'B'], outs: ['Y'], only: ['NOR'], f: function (a) { return [a[0] | a[1]]; }, hint: 'A NOR followed by a NOR used as an inverter.' },
+  { id: 'xor-nand', title: 'XOR from NAND', text: 'Y = A XOR B, using only NAND gates (it takes four).', ins: ['A', 'B'], outs: ['Y'], only: ['NAND'], f: function (a) { return [a[0] ^ a[1]]; }, hint: 'N = A NAND B. Then (A NAND N) NAND (B NAND N).' },
+  { id: 'half', title: 'Half adder', text: 'Add two bits: S is the sum bit, C the carry.', ins: ['A', 'B'], outs: ['C', 'S'], f: function (a) { return [a[0] & a[1], a[0] ^ a[1]]; }, hint: 'S = A XOR B, C = A AND B.' },
+  { id: 'full', title: 'Full adder', text: 'Add A + B + carry-in (Ci): S is the sum, Co the carry out.', ins: ['A', 'B', 'Ci'], outs: ['Co', 'S'], f: function (a) { var s = a[0] + a[1] + a[2]; return [s >> 1, s & 1]; }, hint: 'Two half adders and an OR for the carries.' },
+  { id: 'mux', title: 'Multiplexer', text: 'Y shows A when S is 0 and B when S is 1.', ins: ['A', 'B', 'S'], outs: ['Y'], f: function (a) { return [a[2] ? a[1] : a[0]]; }, hint: 'Y = (A AND NOT S) OR (B AND S).' },
+  { id: 'major', title: 'Majority vote', text: 'Y is 1 when at least two of A, B, C are 1.', ins: ['A', 'B', 'C'], outs: ['Y'], f: function (a) { return [a[0] + a[1] + a[2] >= 2 ? 1 : 0]; }, hint: '(A AND B) OR (A AND C) OR (B AND C).' },
+  { id: 'eq', title: '2-bit comparator', text: 'E is 1 when the 2-bit number A1 A0 equals B1 B0.', ins: ['A0', 'A1', 'B0', 'B1'], outs: ['E'], f: function (a) { return [a[0] === a[2] && a[1] === a[3] ? 1 : 0]; }, hint: 'XNOR each pair of bits, then AND the results.' },
+  { id: 'dec', title: '2-to-4 decoder', text: 'Exactly one of Y0–Y3 lights up: the one numbered by the bits A1 A0.', ins: ['A0', 'A1'], outs: ['Y0', 'Y1', 'Y2', 'Y3'], f: function (a) { var n = a[0] + 2 * a[1]; return [0, 1, 2, 3].map(function (i) { return i === n ? 1 : 0; }); }, hint: 'Invert A0 and A1, then use one AND per output.' }
+];
+var done = store.get('done', {});
+function paintChallenges() {
+  var box = $('chal'); box.innerHTML = '';
+  CH.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.className = done[c.id] ? 'done' : ''; b.textContent = c.title; b.onclick = function () { startTask(c); }; box.appendChild(b); });
+  var tb = $('taskBox');
+  if (!task) { tb.innerHTML = '<h3>Free building</h3><p class="hint" style="margin:0">Build anything, or pick a challenge below.</p>'; return; }
+  tb.innerHTML = '<div class="task"><b>' + esc(task.title) + '</b><p>' + esc(task.text) + '</p>' + (task.only ? '<p class="hint">Allowed gates: ' + task.only.join(', ') + '</p>' : '') +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn pri" type="button" id="tCheck">Check</button><button class="btn" type="button" id="tHint">Hint</button><button class="btn" type="button" id="tLeave">Leave</button></div></div>';
+  $('tCheck').onclick = checkTask; $('tHint').onclick = function () { toast(task.hint); };
+  $('tLeave').onclick = function () { task = null; C.parts.forEach(function (p) { delete p.locked; }); paintParts(); paintChallenges(); save(); };
+}
+function startTask(c) {
+  if (C.parts.length && !confirm('Start “' + c.title + '”? This clears the board (use Save first to keep your circuit).')) return;
+  task = c; C = { parts: [], wires: [], next: 1 }; sel = null;
+  c.ins.forEach(function (n, i) { var p = addPart('IN', 0, i * 90, n); p.locked = true; });
+  c.outs.forEach(function (n, i) { var p = addPart('OUT', 520, i * 90, n); p.locked = true; });
+  paintParts(); paintChallenges(); update(); fit();
+}
+function checkTask() {
+  var tt = truth(); if (!tt) return;
+  var expect = function (ins) { return task.f(ins); }, ok = tt.rows.every(function (r) { var w = task.f(r.ins); return !r.unstable && w.every(function (v, i) { return v === r.outs[i]; }); });
+  var illegal = task.only ? C.parts.filter(function (p) { return T[p.t].f && task.only.indexOf(p.t) < 0; }) : [];
+  if (ok && illegal.length) ok = false;
+  if (ok) { done[task.id] = true; store.set('done', done); }
+  modal('<h2>' + (ok ? '✓ Solved!' : 'Not yet') + '</h2>' + (illegal.length ? '<p>Use only ' + task.only.join(', ') + ' gates here.</p>' : '<p class="hint">' + (ok ? 'Every row matches. Nicely done.' : 'Red rows do not match yet.') + '</p>') + tableHtml(tt, expect) +
+    '<div class="acts"><button class="btn pri" type="button" id="ckClose">' + (ok ? 'Great' : 'Keep trying') + '</button></div>', function (m) { m.querySelector('#ckClose').onclick = function () { m.remove(); paintChallenges(); }; });
+}
+
+/* ---------- examples ---------- */
+function example(kind) {
+  task = null; C = { parts: [], wires: [], next: 1 }; sel = null;
+  function w(a, ai, b, bi) { C.wires.push({ from: [a.id, ai], to: [b.id, bi] }); }
+  if (kind === 'latch') {
+    var S = addPart('IN', 0, 0, 'S'), R = addPart('IN', 0, 160, 'R'), n1 = addPart('NOR', 160, 10), n2 = addPart('NOR', 160, 140), Q = addPart('OUT', 360, 20, 'Q'), Qn = addPart('OUT', 360, 150, 'Qn');
+    w(R, 0, n1, 0); w(n2, 0, n1, 1); w(S, 0, n2, 1); w(n1, 0, n2, 0); w(n1, 0, Q, 0); w(n2, 0, Qn, 0);
+  } else if (kind === 'counter') {
+    var clk = addPart('CLK', 0, 140), ff = [], hex = addPart('HEX', 560, 80);
+    for (var i = 0; i < 4; i++) ff.push(addPart('DFF', 130 + i * 100, 40 + i * 70));
+    ff.forEach(function (f, i) { w(f, 1, f, 0); w(i === 0 ? clk : ff[i - 1], i === 0 ? 0 : 1, f, 1); w(f, 0, hex, i); });
+  } else if (kind === 'adder') {
+    var A = addPart('IN', 0, 0, 'A'), B = addPart('IN', 0, 100, 'B'), Ci = addPart('IN', 0, 200, 'Ci'), x1 = addPart('XOR', 120, 20), x2 = addPart('XOR', 260, 60), a1 = addPart('AND', 120, 140), a2 = addPart('AND', 260, 180), o1 = addPart('OR', 400, 160), Sm = addPart('OUT', 420, 40, 'S'), Co = addPart('OUT', 540, 160, 'Co');
+    w(A, 0, x1, 0); w(B, 0, x1, 1); w(x1, 0, x2, 0); w(Ci, 0, x2, 1); w(x2, 0, Sm, 0); w(A, 0, a1, 0); w(B, 0, a1, 1); w(x1, 0, a2, 0); w(Ci, 0, a2, 1); w(a1, 0, o1, 0); w(a2, 0, o1, 1); w(o1, 0, Co, 0);
+  } else if (kind === 'blink') {
+    var c = addPart('CLK', 0, 40), l = addPart('OUT', 160, 0, 'Y'), n = addPart('NOT', 140, 90), l2 = addPart('OUT', 280, 90, 'Z');
+    w(c, 0, l, 0); w(c, 0, n, 0); w(n, 0, l2, 0);
+  }
+  paintParts(); paintChallenges(); update(); fit();
+}
+$('bExamples').onclick = function () {
+  modal('<h2>Examples</h2><div class="chal">' + [['latch', 'SR latch (memory from two NOR gates)'], ['adder', 'Full adder'], ['counter', '4-bit counter on a hex display'], ['blink', 'Clock with a NOT gate']].map(function (x) { return '<button type="button" data-k="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><p class="hint">Loading an example replaces the board.</p><div class="acts"><button class="btn" type="button" id="exClose">Cancel</button></div>', function (m) {
+    m.querySelector('#exClose').onclick = function () { m.remove(); };
+    m.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { m.remove(); example(b.getAttribute('data-k')); }; });
+  });
+};
+
+/* ---------- clock ---------- */
+var clockT = null, paused = false;
+function startClock() { clearInterval(clockT); clockT = setInterval(function () { if (paused) return; var any = false; C.parts.forEach(function (p) { if (p.t === 'CLK') { p.v = 1 - p.v; any = true; } }); if (any) { simulate(); render(); } }, 500 / +$('hz').value); }
+$('hz').onchange = startClock;
+$('bPause').onclick = function () { paused = !paused; $('bPause').textContent = paused ? 'Run' : 'Pause'; };
+
+/* ---------- save / share ---------- */
+var saveT = null;
+function save() { clearTimeout(saveT); saveT = setTimeout(function () { store.set('circuit', { c: C, task: task ? task.id : null }); }, 250); }
+function clean(o) {
+  if (!o || !Array.isArray(o.parts) || !Array.isArray(o.wires)) throw new Error('Not a Logic Lab circuit.');
+  var parts = o.parts.filter(function (p) { return p && T[p.t] && isFinite(p.x) && isFinite(p.y); }).map(function (p) { return { id: p.id | 0, t: p.t, x: +p.x, y: +p.y, v: p.t === 'IN' ? (p.v ? 1 : 0) : 0, label: p.label != null ? String(p.label).slice(0, 8) : undefined, q: 0, locked: !!p.locked }; });
+  var ids = parts.map(function (p) { return p.id; });
+  var wires = o.wires.filter(function (w) { return w && w.from && w.to && ids.indexOf(w.from[0]) >= 0 && ids.indexOf(w.to[0]) >= 0; }).map(function (w) { return { from: [w.from[0] | 0, w.from[1] | 0], to: [w.to[0] | 0, w.to[1] | 0] }; });
+  return { parts: parts, wires: wires, next: Math.max.apply(null, [0].concat(ids)) + 1 };
+}
+function loadData(o, taskId) { C = clean(o); task = taskId ? CH.filter(function (c) { return c.id === taskId; })[0] || null : null; sel = null; paintParts(); paintChallenges(); update(); fit(); }
+$('bSave').onclick = function () { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'logic-lab', c: C })], { type: 'application/json' })); a.download = 'circuit.logic.json'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000); };
+$('bOpen').onclick = function () { $('fileIn').click(); };
+$('fileIn').onchange = function () { var f = $('fileIn').files[0]; $('fileIn').value = ''; if (!f) return; f.text().then(function (t) { try { var o = JSON.parse(t); loadData(o.c || o, null); toast('Opened ' + f.name); } catch (e) { alert(e.message); } }); };
+$('bShare').onclick = function () {
+  var s = btoa(unescape(encodeURIComponent(JSON.stringify({ p: C.parts.map(function (p) { return [p.id, p.t, p.x, p.y, p.label || '']; }), w: C.wires.map(function (w) { return [w.from[0], w.from[1], w.to[0], w.to[1]]; }) }))));
+  var url = location.origin + location.pathname + '#c=' + s;
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('Link copied – anyone who opens it sees this circuit.'); }, function () { prompt('Copy this link:', url); });
+};
+function fromHash() {
+  var m = /#c=([A-Za-z0-9+/=]+)/.exec(location.hash); if (!m) return false;
+  try { var o = JSON.parse(decodeURIComponent(escape(atob(m[1])))); loadData({ parts: o.p.map(function (a) { return { id: a[0], t: a[1], x: a[2], y: a[3], label: a[4] || undefined }; }), wires: o.w.map(function (a) { return { from: [a[0], a[1]], to: [a[2], a[3]] }; }) }, null); history.replaceState(null, '', location.pathname); return true; }
+  catch (e) { toast('That link does not contain a valid circuit.'); return false; }
+}
+$('bNew').onclick = function () { if (C.parts.length && !confirm('Clear the board?')) return; task = null; C = { parts: [], wires: [], next: 1 }; sel = null; paintParts(); paintChallenges(); update(); view = { x: 40, y: 40, k: 1 }; render(); };
+function paintTheme() { $('bTheme').textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀' : '☾'; }
+$('bTheme').onclick = function () { var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('plain.theme', t); } catch (e) {} paintTheme(); };
+window.LOGIC_TEST = { C: function () { return C; }, addPart: addPart, connect: connect, truth: truth, simulate: simulate, CH: CH, example: example, startTask: function (c) { task = c; C = { parts: [], wires: [], next: 1 }; c.ins.forEach(function (n, i) { addPart('IN', 0, i * 90, n).locked = true; }); c.outs.forEach(function (n, i) { addPart('OUT', 520, i * 90, n).locked = true; }); } };
+
+/* ---------- start ---------- */
+paintTheme(); startClock();
+if (!fromHash()) {
+  var s = store.get('circuit', null);
+  try { if (s && s.c && s.c.parts && s.c.parts.length) loadData(s.c, s.task); else example('adder'); } catch (e) { example('adder'); }
+}
+window.addEventListener('resize', function () { render(); });
+})();
+</script>
+</body>
+</html>
