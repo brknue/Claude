@@ -18,7 +18,9 @@ export type Msg =
   | { t: 'takeback-offer'; ply: number } | { t: 'takeback-accept'; ply: number } | { t: 'takeback-decline' }
   | { t: 'resume'; ucis: string[]; reply?: boolean }
   | { t: 'chat'; text: string } | { t: 'busy' } | { t: 'ping' } | { t: 'leave' }
-  | { t: 'away'; on: boolean };
+  | { t: 'away'; on: boolean }
+  /** caps: what this version can do (older versions ignore it). addtime: give the opponent 10 seconds; addtime-ok: received */
+  | { t: 'caps'; addtime?: boolean } | { t: 'addtime'; color: 'white' | 'black'; ms: number } | { t: 'addtime-ok' };
 
 export const PREFIX = 'rookstorm-v1-';
 /** Several STUN servers plus PeerJS's TURN relay, so phones on mobile data / strict Wi-Fi can still connect. */

@@ -13,7 +13,7 @@ Chess website in 20 languages: play Stockfish 17 at any Elo and every chess vari
 - **Time controls:** bullet, blitz, rapid, classical, unlimited or any custom minutes + increment.
 - **Variants:** Standard, Chess960, Crazyhouse, King of the Hill, Three-check, Atomic, Antichess, Horde, Racing Kings — all playable against the computer, a friend or online. Stockfish plays Standard and Chess960; the others use Rookstorm's own variant engine (`src/vsearch.ts`, approximate strength).
 - **Same device:** pass-and-play with automatic board flipping.
-- **Friend link:** create a game, send the link (message, AirDrop, anything) or a short game code, and play in real time with clocks, chat, draw offers, takeback requests and rematches. If a phone drops the connection (e.g. switching apps), the game reconnects.
+- **Friend link:** create a game, send the link (message, AirDrop, anything) or a short game code, and play in real time with clocks, chat, draw offers, takeback requests and rematches. Tap **+10s** beside your opponent's clock to give them 10 more seconds (also in online games). If a phone drops the connection (e.g. switching apps), the game reconnects.
 - **Online:** get paired with the next player searching the same variant and time control; takeback requests work here too.
 - **Premoves:** queue as many premoves as you like while the opponent thinks; they play one after another, and if one becomes illegal the whole queue is cleared. Right-click or the ✕ button clears them; one switch under the move list turns premoves on or off. In friend games the host can untick "Infinite premoves" to allow only one premove; online games always allow unlimited.
 - **Capture points:** optional (Settings → Game): taking a piece pops up +3 / +5 …, losing one shows −3.

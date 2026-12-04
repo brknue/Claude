@@ -240,6 +240,12 @@ cg-board square.current-premove { background-color: rgba(20, 30, 85, .5); }
 .chat { border-top: 1px solid var(--line); padding-top: 10px; }
 .chat-log { max-height: 120px; overflow-y: auto; font-size: .9rem; margin-bottom: 6px; }
 .chat-form { display: flex; gap: 6px; }
+.chat-form .btn { flex: none; }
+/* iPhone / iPad zoom into text boxes smaller than 16px and stay zoomed in */
+@media (pointer: coarse) { .chat-form .chat-in, .chat-input { font-size: 16px; } }
+/* give the opponent time: a small "+10s" button beside their clock */
+.addtime { flex: none; align-self: stretch; min-height: 0; padding: 0 9px; font-size: .85rem; font-weight: 800; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+.addtime[hidden] { display: none; }
 .linkbox { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
 .link-input { font-family: var(--mono); font-size: .85rem !important; }
 .spinner-row { display: flex; gap: 10px; align-items: center; justify-content: center; color: var(--muted); padding: 10px; }

@@ -406,6 +406,13 @@ export function gamePage(root: HTMLElement): (() => void) | void {
   let oppAway = 0;
   let oppAwayExplicit = false;
   const longGame = !cfg.time || cfg.time >= 15;
+  // giving the opponent time (+10 seconds a tap): only once their version said it understands it
+  const GIFT_MS = 10000;
+  let oppCanAddTime = false;
+  let capsReplied = false;
+  /** time we gave that the opponent has not confirmed yet: a move they sent before getting it does not include it */
+  let giftPending = 0;
+  let giftToastAt = 0;
   const AWAY_LIMIT = 3 * 60000;
 
   const board = new Board({ orientation: cfg.myColor, onMove: (m) => onUserMove(m) });
@@ -424,6 +431,16 @@ export function gamePage(root: HTMLElement): (() => void) | void {
   const coachEl = h('div.coach');
   const awayNote = h('div.away-note');
   const chatLog = h('div.chat-log');
+  // in-game chat. The send button really submits the form (a plain button did nothing when tapped on iPads and phones)
+  const chatInput = h('input.chat-in', { type: 'text', placeholder: t('Say something nice…'), maxLength: 140, 'aria-label': t('Chat message'), enterkeyhint: 'send', autocomplete: 'off' }) as HTMLInputElement;
+  const chatSend = btn(t('Send'), () => {}, 'small');
+  chatSend.type = 'submit';
+  const chatBox = net ? h('div.chat', null, chatLog, h('form.chat-form', { onsubmit: (e: Event) => {
+    e.preventDefault();
+    const text = chatInput.value.trim().slice(0, 140);
+    if (!text) return;
+    cfg.link!.send({ t: 'chat', text }); addChat(t('You'), text); chatInput.value = '';
+  } }, chatInput, chatSend)) : null;
   const headInfo = h('span.muted');
   const nav = h('div.navrow', null,
     iconBtn('first', t('First move'), () => view(0)), iconBtn('prev', t('Previous move'), () => view((viewPly ?? game.ply) - 1)),
@@ -433,8 +450,7 @@ export function gamePage(root: HTMLElement): (() => void) | void {
   const side = h('aside.side.card', null,
     h('div.side-head', null, h('div', null, h('b', null, variantName(cfg.variant)), headInfo), status),
     awayNote, coachEl, moveList, nav, endBox, actions, h('div.game-opts', null, premoveToggle(), coachToggle()),
-    net ? h('div.chat', null, chatLog, h('form.chat-form', { onsubmit: (e: Event) => { e.preventDefault(); const inp = (e.target as HTMLFormElement).querySelector('input')!; const text = inp.value.trim().slice(0, 140); if (!text) return; cfg.link!.send({ t: 'chat', text }); addChat(t('You'), text); inp.value = ''; } },
-      h('input', { placeholder: t('Say something nice…'), maxLength: 140, 'aria-label': t('Chat message') }), btn(t('Send'), () => {}, 'small'))) : null);
+    chatBox);
 
   const boardCol = h('div.board-col', null, topStrip, board.el, botStrip);
   root.append(h('div.game-layout', null, boardCol, side));
@@ -513,7 +529,45 @@ export function gamePage(root: HTMLElement): (() => void) | void {
   }
 
   function modeName() { return cfg!.mode === 'bot' ? t('vs computer') : cfg!.mode === 'local' ? t('same device') : cfg!.mode === 'friend' ? t('vs friend') : t('online'); }
-  function addChat(who: string, text: string) { chatLog.append(h('div', null, h('b', null, who + ': '), text)); chatLog.scrollTop = chatLog.scrollHeight; }
+  function addChat(who: string, text: string, theirs = false) {
+    chatLog.append(h('div', null, h('b', null, who + ': '), text)); chatLog.scrollTop = chatLog.scrollHeight;
+    // on phones and iPads the chat sits below the board: show their message as a pop-up when the chat is out of sight
+    if (theirs && !chatInSight()) toast(who + ': ' + text, 4500);
+  }
+  function chatInSight() {
+    if (!chatBox || !chatBox.isConnected) return false;
+    const r = chatLog.getBoundingClientRect(), vv = window.visualViewport;
+    const top = vv ? vv.offsetTop : 0, bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    if (r.height === 0 || r.bottom <= top || r.top >= bottom) return false;
+    // inside the side panel, which scrolls on its own on wide screens
+    const s = side.getBoundingClientRect();
+    return r.bottom > s.top && r.top < s.bottom;
+  }
+  // iPad / phone keyboard: keep the chat box above the keyboard. On wide screens the side panel has a fixed height, so it is
+  // shortened to the space above the keyboard and scrolled down to the chat while you type.
+  let chatFitQueued = false;
+  function fitChat() {
+    chatFitQueued = false;
+    const vv = window.visualViewport;
+    if (!vv || !alive || document.activeElement !== chatInput) return;
+    const keyboard = window.innerHeight - vv.height * vv.scale > 120; // pinch zoom alone is not a keyboard
+    if (!keyboard) { side.style.maxHeight = ''; return; }
+    const visTop = vv.offsetTop, visBottom = vv.offsetTop + vv.height;
+    if (getComputedStyle(side).position === 'sticky') {
+      const top = side.getBoundingClientRect().top;
+      side.style.maxHeight = Math.max(160, Math.round(visBottom - Math.max(top, visTop) - 8)) + 'px';
+      scrollInside(side, chatBox);
+    }
+    const r = chatInput.getBoundingClientRect();
+    if (r.bottom > visBottom - 6) window.scrollBy(0, r.bottom - visBottom + 12);
+    else if (r.top < visTop + 6) window.scrollBy(0, r.top - visTop - 12);
+  }
+  const queueFitChat = () => { if (!chatFitQueued) { chatFitQueued = true; requestAnimationFrame(fitChat); } };
+  if (chatBox) {
+    chatInput.addEventListener('focus', () => { queueFitChat(); setTimeout(queueFitChat, 350); });
+    chatInput.addEventListener('blur', () => { side.style.maxHeight = ''; });
+    window.visualViewport?.addEventListener('resize', queueFitChat);
+  }
 
   function nameOf(c: Color) {
     if (cfg!.mode === 'local') return colorName(c);
@@ -526,14 +580,16 @@ export function gamePage(root: HTMLElement): (() => void) | void {
     return cfg!.oppRating ?? null;
   }
 
-  const stripEls: Record<Color, { clock: HTMLElement; mat: HTMLElement; el: HTMLElement; name: HTMLElement; pocket: HTMLElement }> = {} as any;
+  const stripEls: Record<Color, { clock: HTMLElement; mat: HTMLElement; el: HTMLElement; name: HTMLElement; pocket: HTMLElement; add: HTMLButtonElement | null }> = {} as any;
   function buildStrip(c: Color) {
     const clockEl = h('div.clock', { 'aria-label': c === 'white' ? t('White clock') : t('Black clock') });
     const mat = h('div.mat.cg-wrap.pc');
     const name = h('b');
     const pocket = h('div.pocket.cg-wrap.pc');
-    const el = h('div.pinfo', null, h('span.cdot.' + c), h('div.pname', null, name, mat), clockEl);
-    stripEls[c] = { clock: clockEl, mat, el, name, pocket };
+    const add = net ? btn('+10s', () => giveTime(c), 'addtime', t('Give your opponent 10 seconds')) : null;
+    if (add) add.hidden = true;
+    const el = h('div.pinfo', null, h('span.cdot.' + c), h('div.pname', null, name, mat), add, clockEl);
+    stripEls[c] = { clock: clockEl, mat, el, name, pocket, add };
     return h('div.pwrap', null, el, zh ? pocket : null);
   }
   const wStrip = buildStrip('white'), bStrip = buildStrip('black');
@@ -576,6 +632,8 @@ export function gamePage(root: HTMLElement): (() => void) | void {
   function renderClocks() {
     for (const c of ['white', 'black'] as Color[]) {
       const el = stripEls[c].clock;
+      const add = stripEls[c].add;
+      if (add) { const show = oppCanAddTime && clock.enabled && !game.result && c !== cfg!.myColor; if (add.hidden === show) add.hidden = !show; }
       if (!clock.enabled) { el.style.display = 'none'; continue; }
       const ms = clock.now(c);
       el.textContent = fmtClock(ms);
@@ -588,6 +646,14 @@ export function gamePage(root: HTMLElement): (() => void) | void {
   }
 
   let lowWarned: Record<Color, boolean> = { white: false, black: false };
+  function giveTime(c: Color) {
+    if (!net || !oppCanAddTime || !clock.enabled || game.result || c === cfg!.myColor) return;
+    clock.t[c] += GIFT_MS;
+    giftPending += GIFT_MS;
+    if (clock.now(c) >= 10000) lowWarned[c] = false;
+    cfg!.link!.send({ t: 'addtime', color: c, ms: GIFT_MS });
+    renderClocks();
+  }
   const timer = setInterval(() => {
     if (!alive || !clock.running || game.result) return;
     const c = clock.running;
@@ -956,6 +1022,7 @@ export function gamePage(root: HTMLElement): (() => void) | void {
     game = new Game(cfg!.variant, cfg!.startFen);
     clock = new Clock(cfg!.time * 60000, cfg!.inc * 1000);
     lowWarned = { white: false, black: false };
+    giftPending = 0;
     viewPly = null; drawOffered = false; rematchAsked = false; botBusy = false; takebackPending = false; shown = false;
     closeEndModal?.(); clearOffers(); board.cancelPremove(); board.setPendingDrop(null);
     board.movableColor = cfg!.mode === 'local' ? 'both' : cfg!.myColor;
@@ -994,7 +1061,10 @@ export function gamePage(root: HTMLElement): (() => void) | void {
           if (!mv || !game.play(mv)) return;
           if (viewPly === null) board.showMove(prev, mv, game.pos);
           else sound.move();
-          afterMove(mover, m.clock);
+          // a move they sent before our +10s reached them does not include it yet
+          const remote = typeof m.clock === 'number' ? m.clock + giftPending : undefined;
+          giftPending = 0;
+          afterMove(mover, remote);
           sync();
           tryPremove();
           break;
@@ -1045,7 +1115,25 @@ export function gamePage(root: HTMLElement): (() => void) | void {
           break;
         case 'draw-accept': if (drawOffered) finish({ reason: 'agreement' }); break;
         case 'draw-decline': drawOffered = false; toast(t('Draw declined')); renderActions(); break;
-        case 'chat': addChat(cfg.oppName, String(m.text).slice(0, 140)); break;
+        case 'chat': addChat(cfg.oppName, String(m.text).slice(0, 140), true); break;
+        case 'caps':
+          oppCanAddTime = !!m.addtime;
+          if (!capsReplied) { capsReplied = true; link.send({ t: 'caps', addtime: true }); }
+          renderClocks();
+          break;
+        case 'addtime': {
+          // only the opponent can give time, only to us, and only 10 seconds at a time
+          if (m.color !== cfg.myColor || m.ms !== GIFT_MS) return;
+          link.send({ t: 'addtime-ok' });
+          if (game.result || !clock.enabled) return;
+          clock.t[cfg.myColor] += GIFT_MS;
+          if (clock.now(cfg.myColor) >= 10000) lowWarned[cfg.myColor] = false;
+          renderClocks();
+          // several taps in a row: one pop-up is enough
+          if (Date.now() - giftToastAt > 3000) { giftToastAt = Date.now(); toast(t('{0} gave you 10 seconds', cfg.oppName)); }
+          break;
+        }
+        case 'addtime-ok': giftPending = Math.max(0, giftPending - GIFT_MS); break;
         case 'rematch':
           if (!game.result) return;
           if (rematchAsked) { doRematch(); link.send({ t: 'rematch-accept' }); }
@@ -1066,6 +1154,7 @@ export function gamePage(root: HTMLElement): (() => void) | void {
       }
     };
     link.onReopen = () => { if (alive) link.send({ t: 'resume', ucis: game.ucis.slice() }); };
+    link.send({ t: 'caps', addtime: true });
     link.onClose = () => {
       if (!alive || game.result) return;
       if (cfg.mode === 'friend') {
@@ -1159,6 +1248,7 @@ export function gamePage(root: HTMLElement): (() => void) | void {
     clearInterval(timer);
     engine.stop(); variantStop();
     document.removeEventListener('keydown', keys);
+    window.visualViewport?.removeEventListener('resize', queueFitChat);
     guard(null);
     clearOffers(); closeEndModal?.();
     // leaving an unfinished game counts as a loss on the account
