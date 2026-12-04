@@ -292,6 +292,22 @@
       D.text(c, String(p.props.text || '').slice(0, 8), 0.5, 0, 0.5, L.real ? '#6b4f00' : L.th.ink, L, 'center', 700);
     }, label: () => '' });
 
+  const MATS = { copper: [0.01, 'Copper'], aluminium: [0.02, 'Aluminium foil'], steel: [0.2, 'Steel nail'], graphite: [400, 'Pencil graphite'], salt: [3000, 'Salt water'], water: [150000, 'Tap water'], skin: [1e6, 'Skin'], wood: [1e10, 'Dry wood'], plastic: [1e13, 'Plastic'], glass: [1e14, 'Glass'], air: [1e15, 'Air gap'] };
+  SL.MATS = MATS;
+  def('material', { name: 'Material sample', cat: 'misc', pins: [{ n: '1', x: -2, y: 0 }, { n: '2', x: 2, y: 0 }], box: [-2, -1, 4, 2], keys: 'material conductor insulator test sample copper plastic wood',
+    props: [sel('mat', 'Material', 'copper', Object.keys(MATS).map(k => [k, MATS[k][1]]))],
+    tap: p => { const k = Object.keys(MATS); p.props.mat = k[(k.indexOf(p.props.mat) + 1) % k.length]; return true; },
+    model(p, n, E) { const r = E.R(n[0], n[1], () => MATS[p.props.mat][0]); return { publish(sim, rt) { rt.I = r.cur(sim.x, sim); } }; },
+    draw(c, p, rt, L) {
+      const m = p.props.mat;
+      D.lead(c, -2, 0, -1.3, 0, L); D.lead(c, 1.3, 0, 2, 0, L);
+      const col = { copper: '#c77b3a', aluminium: '#c9ced4', steel: '#7d8691', graphite: '#3a3f46', salt: '#bfe3ff', water: '#9fd0ff', skin: '#e8b49a', wood: '#b07a45', plastic: '#e85d75', glass: 'rgba(200,230,255,.6)', air: 'rgba(0,0,0,0)' }[m];
+      if (!L.real) { D.rr(c, -1.3, -0.5, 2.6, 1, 0.1); D.fs(c, L.th.paper, L.th.ink, 0.07); D.text(c, MATS[m][1].split(' ')[0], 0, 0, 0.42, L.th.ink, L); return; }
+      D.circle(c, -1.3, 0, 0.25); D.fs(c, '#d33', '#700', 0.03); D.circle(c, 1.3, 0, 0.25); D.fs(c, '#222', '#000', 0.03);
+      D.rr(c, -1.1, -0.45, 2.2, 0.9, 0.12); D.fs(c, col, m === 'air' ? 'rgba(120,120,120,.5)' : 'rgba(0,0,0,.3)', 0.04);
+      D.text(c, MATS[m][1], 0, -0.95, 0.4, L.th.muted, L, 'center', 650);
+    }, label: () => '' });
+
   def('note', { name: 'Text note', cat: 'misc', pins: [], box: [-3, -1, 6, 2], keys: 'note text label comment annotation sticky',
     props: [{ k: 'text', l: 'Text', t: 'text', def: 'Note' }],
     draw(c, p, rt, L) {
