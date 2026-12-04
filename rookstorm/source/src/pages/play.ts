@@ -1,6 +1,6 @@
 import { badges } from '../badges';
 import { newDailyDialog } from './daily';
-import { h, icon, btn, iconBtn, settings, saveSettings, toast, modal, sound, fmtClock, copyText, loadRaw, save, offerBar, clearOffers, markLiveGame, askConfirm, scrollInside } from '../ui';
+import { h, icon, btn, iconBtn, settings, saveSettings, toast, modal, sound, fmtClock, copyText, loadRaw, save, offerBar, clearOffers, markLiveGame, askConfirm, scrollInside, keepAwake, titleNote, celebrate, downloadText, reducedMotion } from '../ui';
 import { t } from '../i18n';
 import { VARIANTS, VariantKey, variantInfo, variantName, variantDesc, startFenFor, materialDiff, outcomeText, reasonText, Color, Outcome, uciToMove, fenOf, moveSquares, Role, pvToSan } from '../chess';
 import type { Position } from 'chessops/chess';
@@ -435,20 +435,29 @@ export function gamePage(root: HTMLElement): (() => void) | void {
   const chatInput = h('input.chat-in', { type: 'text', placeholder: t('Say something nice…'), maxLength: 140, 'aria-label': t('Chat message'), enterkeyhint: 'send', autocomplete: 'off' }) as HTMLInputElement;
   const chatSend = btn(t('Send'), () => {}, 'small');
   chatSend.type = 'submit';
-  const chatBox = net ? h('div.chat', null, chatLog, h('form.chat-form', { onsubmit: (e: Event) => {
+  const sendChat = (text: string) => {
+    text = text.trim().slice(0, 140);
+    if (!text || !net) return false;
+    cfg.link!.send({ t: 'chat', text }); addChat(t('You'), text);
+    return true;
+  };
+  // one tap for the usual words (no typing on a phone in the middle of a game)
+  const quickChat = h('div.quick-chat', null, ['Hi!', 'Good luck!', 'Good game!', 'Thanks!'].map(k =>
+    h('button.chip', { type: 'button', onclick: () => sendChat(t(k)) }, t(k))));
+  const chatBox = net ? h('div.chat', null, chatLog, quickChat, h('form.chat-form', { onsubmit: (e: Event) => {
     e.preventDefault();
-    const text = chatInput.value.trim().slice(0, 140);
-    if (!text) return;
-    cfg.link!.send({ t: 'chat', text }); addChat(t('You'), text); chatInput.value = '';
+    if (sendChat(chatInput.value)) chatInput.value = '';
   } }, chatInput, chatSend)) : null;
   const headInfo = h('span.muted');
+  /** the name of the opening being played (standard chess from the normal start) */
+  const openingEl = h('div.opening-name.muted.small');
   const nav = h('div.navrow', null,
     iconBtn('first', t('First move'), () => view(0)), iconBtn('prev', t('Previous move'), () => view((viewPly ?? game.ply) - 1)),
     iconBtn('next', t('Next move'), () => view((viewPly ?? game.ply) + 1)), iconBtn('last', t('Latest move'), () => view(game.ply)),
     iconBtn('flip', t('Flip board'), () => { board.flip(); renderStrips(); }));
 
   const side = h('aside.side.card', null,
-    h('div.side-head', null, h('div', null, h('b', null, variantName(cfg.variant)), headInfo), status),
+    h('div.side-head', null, h('div', null, h('b', null, variantName(cfg.variant)), headInfo), openingEl, status),
     awayNote, coachEl, moveList, nav, endBox, actions, h('div.game-opts', null, premoveToggle(), coachToggle()),
     chatBox);
 
@@ -532,7 +541,11 @@ export function gamePage(root: HTMLElement): (() => void) | void {
   function addChat(who: string, text: string, theirs = false) {
     chatLog.append(h('div', null, h('b', null, who + ': '), text)); chatLog.scrollTop = chatLog.scrollHeight;
     // on phones and iPads the chat sits below the board: show their message as a pop-up when the chat is out of sight
-    if (theirs && !chatInSight()) toast(who + ': ' + text, 4500);
+    if (theirs) {
+      sound.msg();
+      if (!chatInSight()) toast(who + ': ' + text, 4500);
+      if (document.visibilityState !== 'visible') { unreadChat++; updateTitle(); }
+    }
   }
   function chatInSight() {
     if (!chatBox || !chatBox.isConnected) return false;
@@ -711,7 +724,36 @@ export function gamePage(root: HTMLElement): (() => void) | void {
     board.premoveColor = cfg!.mode !== 'local' && settings.premove && !game.result && viewPly === null && !zh ? cfg!.myColor : null;
     if (!interactive() && board.pendingDrop) board.setPendingDrop(null);
     board.setPosition(pos, last, interactive());
-    renderStrips(); renderMoves(); renderStatus(); renderActions();
+    renderStrips(); renderMoves(); renderStatus(); renderActions(); renderOpening();
+  }
+
+  /** browser tab: "Your move" in games against a person, and unread chat while the tab is in the background */
+  let unreadChat = 0;
+  function updateTitle() {
+    if (!alive || parkedNow) return;
+    const myTurn = net && !game.result && game.pos.turn === cfg!.myColor;
+    titleNote(unreadChat ? `(${unreadChat}) ` + (myTurn ? t('Your move') : t('Chat message')) : myTurn ? '● ' + t('Your move') : null);
+  }
+  const onVisTitle = () => { if (document.visibilityState === 'visible' && unreadChat) { unreadChat = 0; updateTitle(); } };
+  document.addEventListener('visibilitychange', onVisTitle);
+
+  /** the opening name under the game title, looked up in the opening book (first 30 moves) */
+  let openingToken = 0;
+  const standardStart = cfg.variant === 'standard' && cfg.startFen.split(' ')[0] === 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
+  function renderOpening() {
+    if (!standardStart) return;
+    const upto = Math.min(viewPly ?? game.ply, 30);
+    if (upto < 1) { openingEl.textContent = ''; return; }
+    const tok = ++openingToken;
+    const positions = game.positions.slice(1, upto + 1);
+    openingIndex().then(idx => {
+      if (tok !== openingToken || !alive) return;
+      for (let i = positions.length - 1; i >= 0; i--) {
+        const o = idx.get(repKey(positions[i]));
+        if (o) { openingEl.textContent = (o.eco ? o.eco + ' · ' : '') + o.name; openingEl.title = o.name; return; }
+      }
+      openingEl.textContent = '';
+    }).catch(() => {});
   }
 
   function view(i: number) {
@@ -721,9 +763,11 @@ export function gamePage(root: HTMLElement): (() => void) | void {
   }
 
   function renderStatus() {
+    updateTitle();
     if (game.result) { status.textContent = outcomeText(game.result); status.className = 'status over'; return; }
-    status.className = 'status';
     const turn = game.pos.turn;
+    // your turn: highlighted; the opponent's turn: a small pulsing dot
+    status.className = 'status' + (cfg!.mode !== 'local' && turn === cfg!.myColor ? ' mine' : cfg!.mode !== 'local' ? ' waiting' : '');
     if (cfg!.mode === 'local') status.textContent = turn === 'white' ? t('White to move') : t('Black to move');
     else if (turn === cfg!.myColor) status.textContent = t('Your move');
     else status.textContent = cfg!.mode === 'bot' ? (sf ? t('Stockfish is thinking…') : t('The computer is thinking…')) : t('Waiting for {0}…', cfg!.oppName);
@@ -771,9 +815,15 @@ export function gamePage(root: HTMLElement): (() => void) | void {
         game.ply ? btn(h('span', null, icon('chart'), sf ? t('Game review') : t('Analysis board')), review, 'primary') : null,
         btn(h('span', null, icon('retry'), net ? (rematchAsked ? t('Rematch sent…') : t('Rematch')) : t('Play again')), rematch),
         btn(h('span', null, icon('copy'), t('Copy PGN')), () => copyText(game.pgn(pgnHeaders()))),
+        btn(h('span', null, icon('download'), t('Download PGN')), downloadPgn),
         h('a.btn', { href: '#/play' }, t('New game'))));
   }
 
+  function downloadPgn() {
+    const d = new Date(), date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const safe = (s: string) => s.replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 24) || 'player';
+    downloadText(`rookstorm-${date}-${safe(nameOf('white'))}-vs-${safe(nameOf('black'))}.pgn`, 'application/x-chess-pgn', game.pgn(pgnHeaders()) + '\n');
+  }
   function pgnHeaders() {
     return { White: nameOf('white'), Black: nameOf('black'), TimeControl: cfg!.time ? `${cfg!.time * 60}+${cfg!.inc}` : '-' };
   }
@@ -798,7 +848,9 @@ export function gamePage(root: HTMLElement): (() => void) | void {
     renderEnd();
     saveHistory();
     clearOffers();
+    keepAwake(false);
     if (parkedNow) endModalLater = true; else showEndModal();
+    if (cfg!.mode !== 'local' && o.winner === cfg!.myColor && !parkedNow) setTimeout(() => { if (alive) celebrate(); }, reducedMotion() ? 0 : 250);
     if (rec) {
       const r = game.result!;
       const thisRec = rec;
@@ -1030,6 +1082,7 @@ export function gamePage(root: HTMLElement): (() => void) | void {
     board.arrows([]);
     endBox.replaceChildren();
     setupRecorder();
+    keepAwake(true);
     sync();
     if (cfg!.mode === 'bot' && game.pos.turn !== cfg!.myColor) botTurn();
   }
@@ -1200,9 +1253,10 @@ export function gamePage(root: HTMLElement): (() => void) | void {
       const mine = clock.enabled ? ' · ' + t('your clock {0}', fmtClock(clock.now(cfg!.myColor))) : '';
       return t('Your game vs {0} is still running', opp) + ' · ' + (game.pos.turn === cfg!.myColor ? t('Your move') : t('Their move')) + mine + (longGame ? ' · ' + t('come back within 3 minutes') : '');
     },
-    onPark: () => { parkedNow = true; cfg!.link?.send({ t: 'away', on: true }); },
+    onPark: () => { parkedNow = true; keepAwake(false); titleNote(null); cfg!.link?.send({ t: 'away', on: true }); },
     onResume: () => {
       parkedNow = false;
+      keepAwake(!game.result);
       cfg!.link?.send({ t: 'away', on: false });
       cfg!.link?.send({ t: 'resume', ucis: game.ucis.slice() });
       guard(game.ply >= 1 && !game.result ? () => true : null);
@@ -1230,12 +1284,15 @@ export function gamePage(root: HTMLElement): (() => void) | void {
     if ((e.target as HTMLElement).tagName === 'INPUT' || parkedNow) return;
     if (e.key === 'ArrowLeft') view((viewPly ?? game.ply) - 1);
     else if (e.key === 'ArrowRight') view((viewPly ?? game.ply) + 1);
+    else if (e.key === 'ArrowUp' || e.key === 'Home') { e.preventDefault(); view(0); }
+    else if (e.key === 'ArrowDown' || e.key === 'End') { e.preventDefault(); view(game.ply); }
     else if (e.key === 'f') { board.flip(); renderStrips(); }
     else if (e.key === 'Escape') board.setPendingDrop(null);
   };
   document.addEventListener('keydown', keys);
 
   setupRecorder();
+  keepAwake(true);
   sync();
   engine.newGame();
   if (cfg.mode === 'bot') { if (sf) engine.ready().catch(() => toast(t('Engine could not start in this browser.'))); if (game.pos.turn !== cfg.myColor) botTurn(); }
@@ -1248,6 +1305,8 @@ export function gamePage(root: HTMLElement): (() => void) | void {
     clearInterval(timer);
     engine.stop(); variantStop();
     document.removeEventListener('keydown', keys);
+    document.removeEventListener('visibilitychange', onVisTitle);
+    keepAwake(false);
     window.visualViewport?.removeEventListener('resize', queueFitChat);
     guard(null);
     clearOffers(); closeEndModal?.();

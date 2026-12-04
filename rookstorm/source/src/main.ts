@@ -2,7 +2,7 @@ import 'chessground/assets/chessground.base.css';
 import 'chessground/assets/chessground.cburnett.css';
 import './style.css';
 import './simple.css';
-import { h, icon, settings, saveSettings, applyTheme, modal, closeModals, btn, offerBar, clearOffers, toast, appBridge, inApp, isIOS, isAndroid, installed, loadRaw, save, askConfirm } from './ui';
+import { h, icon, settings, saveSettings, applyTheme, modal, closeModals, btn, offerBar, clearOffers, toast, appBridge, inApp, isIOS, isAndroid, installed, loadRaw, save, askConfirm, pageTitle, Settings } from './ui';
 import { t, LANGS, setLang, detectLang } from './i18n';
 import { accountPage, profilePage, friendsPage, watchPage, legalPage } from './pages/social';
 import { me, initAccount, onAccount, onChallenges, accountsEnabled, rpc, niceError, Challenge } from './account';
@@ -103,6 +103,17 @@ function parkBar() {
 }
 setInterval(parkBar, 1000);
 
+/** the browser tab title of a page (already translated words only) */
+function titleFor(name: string, arg?: string): string | undefined {
+  const map: Record<string, string> = {
+    play: 'Play', game: 'Play', join: 'Play', table: 'Play', daily: 'Play', puzzles: 'Puzzles', dpuzzle: 'Puzzles', wpuzzle: 'Puzzles', pcalendar: 'Puzzles',
+    learn: 'Learn', lesson: 'Learn', course: 'Learn', openings: 'Openings', analysis: 'Analysis', editor: 'Editor', news: 'What\'s new',
+    chat: 'Messages', friends: 'Friends',
+  };
+  if (name === 'profile' && arg) { try { return decodeURIComponent(arg).slice(0, 30); } catch { return undefined; } }
+  return map[name] ? t(map[name]) : undefined;
+}
+
 function route() {
   const canPark = !!parkHook && !parkHook.over();
   if (leaveGuard && !canPark && location.hash !== lastHash) {
@@ -133,6 +144,7 @@ function route() {
     document.querySelectorAll('.nav a, .tabbar a, .top-actions a').forEach(a => a.classList.toggle('active', a.getAttribute('data-r') === 'play'));
     document.body.classList.remove('nav-open');
     window.scrollTo(0, 0);
+    pageTitle(t('Play'));
     const p = parked; parked = null;
     while (p.el.firstChild) main.appendChild(p.el.firstChild);
     cleanup = p.cleanup; parkHook = p.hook;
@@ -150,6 +162,7 @@ function route() {
   document.querySelectorAll('.nav a, .tabbar a, .top-actions a').forEach(a => a.classList.toggle('active', a.getAttribute('data-r') === navName));
   document.body.classList.remove('nav-open');
   window.scrollTo(0, 0);
+  pageTitle(titleFor(name, arg));
   cleanup = fn(main, arg ? decodeURIComponent(arg) : undefined);
   parkBar();
 }
@@ -287,6 +300,24 @@ export function logo() {
   return d;
 }
 
+/** Settings → board colours as little boards you tap (the colours are the same as on the real board) */
+const BOARDS: [Settings['board'], string, string, string][] = [
+  ['wood', 'Wood', '#f0d9b5', '#b58863'], ['blue', 'Ice blue', '#dee3e6', '#8ca2ad'], ['green', 'Tournament green', '#eeeed2', '#769656'], ['slate', 'Slate', '#c9ccd3', '#6f7684'],
+  ['purple', 'Purple', '#ece4f3', '#9a7fb6'], ['rose', 'Rose', '#f6e5e2', '#c98479'], ['walnut', 'Walnut', '#d8b48b', '#8a5a35'], ['midnight', 'Midnight', '#a9b3c8', '#4b5675'],
+];
+function boardSwatches() {
+  const row = h('div.board-swatches', { role: 'radiogroup', 'aria-label': t('Board colors') });
+  const paint = () => row.replaceChildren(...BOARDS.map(([key, name, l, d]) => {
+    const on = (settings.board || 'wood') === key;
+    const sq = h('i');
+    sq.style.setProperty('--l', l); sq.style.setProperty('--d', d);
+    return h('button.swatch', { type: 'button', role: 'radio', 'aria-checked': String(on), class: on ? 'on' : '', title: t(name), onclick: () => { settings.board = key; saveSettings(); paint(); } },
+      sq, h('span', null, t(name)));
+  }));
+  paint();
+  return h('div.field', null, h('span', null, t('Board colors')), row);
+}
+
 function openSettings() {
   const sel = (label: string, key: keyof typeof settings, opts: [string, string][], after?: () => void) =>
     h('label.field', null, h('span', null, label),
@@ -301,7 +332,7 @@ function openSettings() {
     sel(t('Language'), 'lang', [['', t('Match my device')], ...LANGS], async () => { await setLang(detectLang(settings.lang)); close(); rebuild(); }),
     chk(t('Simple look'), 'simple', t('Plain white, black and grey without effects, like Simple Chess.')),
     sel(t('Theme'), 'theme', [['system', t('Match my device')], ['light', t('Light')], ['dark', t('Dark')]]),
-    sel(t('Board colors'), 'board', [['wood', t('Wood')], ['blue', t('Ice blue')], ['green', t('Tournament green')], ['slate', t('Slate')]]),
+    boardSwatches(),
     chk(t('Board coordinates'), 'coords'), chk(t('Piece animation'), 'animation'),
     h('h3.set-h', null, t('Game')),
     chk(t('Sounds'), 'sound'),
@@ -468,6 +499,14 @@ async function init() {
   document.body.append(main);
   buildChrome();
   window.addEventListener('hashchange', route);
+  // no internet: say what still works; back online: say so once
+  const offline = () => {
+    if (document.querySelector('.offline-pill')) return;
+    document.body.append(h('div.offline-pill', { role: 'status' }, t('Offline: the computer, puzzles and analysis still work.')));
+  };
+  window.addEventListener('offline', offline);
+  window.addEventListener('online', () => { const p = document.querySelector('.offline-pill'); if (p) { p.remove(); toast(t('Back online')); } });
+  if (navigator.onLine === false) offline();
   window.addEventListener('beforeunload', (e) => { if ((leaveGuard && leaveGuard()) || gameParked()) { e.preventDefault(); e.returnValue = ''; } });
   onChallenges(showChallenges);
   if (embedded) document.documentElement.classList.add('embedded');

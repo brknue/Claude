@@ -31,7 +31,7 @@ export const $ = (sel: string, root: ParentNode = document) => root.querySelecto
 
 // ---------- Settings ----------
 export interface Settings {
-  theme: 'system' | 'light' | 'dark'; coach?: boolean; simple: boolean; board: 'wood' | 'blue' | 'green' | 'slate'; sound: boolean; coords: boolean;
+  theme: 'system' | 'light' | 'dark'; coach?: boolean; simple: boolean; board: 'wood' | 'blue' | 'green' | 'slate' | 'purple' | 'rose' | 'walnut' | 'midnight'; sound: boolean; coords: boolean;
   name: string; lastElo: number; animation: boolean; premove: boolean; points: boolean; lang: string;
   /** notifications for messages, challenges and daily games (undefined = not decided yet) */
   notify?: boolean;
@@ -175,7 +175,68 @@ export const sound = {
   good: () => { tone(660, 0.12, 'sine', 0.1); tone(990, 0.2, 'sine', 0.1, 0.08); },
   bad: () => { tone(220, 0.25, 'sawtooth', 0.05); },
   low: () => tone(1200, 0.06, 'square', 0.04),
+  /** a soft two-note blip for a chat message */
+  msg: () => { tone(740, 0.09, 'sine', 0.06); tone(1110, 0.12, 'sine', 0.05, 0.07); },
 };
+
+/** Save a text file: Android app → Downloads; browsers → a normal download (iPad/iPhone: saved to Files). */
+export function downloadText(name: string, mime: string, content: string) {
+  if (appBridge?.saveFile(name, mime, content)) { toast(t('Saved to Downloads')); return; }
+  const url = URL.createObjectURL(new Blob([content], { type: mime }));
+  const a = h('a', { href: url, download: name }) as HTMLAnchorElement;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+// ---------- Page title ----------
+let titleBase = 'Rookstorm Chess';
+/** the browser tab / history title of the current page */
+export function pageTitle(label?: string) { titleBase = label ? label + ' – Rookstorm' : 'Rookstorm Chess'; document.title = titleBase; }
+/** a temporary title on top of the page title (e.g. "Your move"); null puts the page title back */
+export function titleNote(note: string | null) { document.title = note ? note + ' – Rookstorm' : titleBase; }
+
+// ---------- Keep the screen on during games (iPad / phone screens otherwise dim and lock) ----------
+let wakeWanted = false;
+let wakeLock: any = null;
+async function requestWake() {
+  if (!wakeWanted || wakeLock || document.visibilityState !== 'visible') return;
+  try {
+    const wl = (navigator as any).wakeLock;
+    if (!wl) return;
+    const lock = await wl.request('screen');
+    if (!wakeWanted) { lock.release().catch(() => {}); return; }
+    wakeLock = lock;
+    lock.addEventListener?.('release', () => { if (wakeLock === lock) wakeLock = null; });
+  } catch { /* not allowed (battery saver, iframe …): the screen may dim as usual */ }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') requestWake(); });
+export function keepAwake(on: boolean) {
+  wakeWanted = on;
+  if (on) requestWake();
+  else if (wakeLock) { const l = wakeLock; wakeLock = null; l.release().catch(() => {}); }
+}
+
+// ---------- Celebration ----------
+export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** a short burst of confetti, e.g. after winning a game (not with reduced motion or the Simple look) */
+export function celebrate() {
+  if (reducedMotion() || settings.simple || document.querySelector('.confetti')) return;
+  const box = h('div.confetti', { 'aria-hidden': 'true' });
+  const colors = ['#e2531f', '#f5b83d', '#4f9a2c', '#1baca6', '#7b5cff', '#ff6a9a'];
+  for (let i = 0; i < 70; i++) {
+    const p = h('i');
+    p.style.left = (Math.random() * 100) + '%';
+    p.style.background = colors[i % colors.length];
+    p.style.setProperty('--dx', (Math.random() * 160 - 80).toFixed(0) + 'px');
+    p.style.setProperty('--rot', (Math.random() * 720 - 360).toFixed(0) + 'deg');
+    p.style.animationDelay = (Math.random() * 0.5).toFixed(2) + 's';
+    p.style.animationDuration = (2 + Math.random() * 1.4).toFixed(2) + 's';
+    if (i % 3 === 0) p.style.borderRadius = '50%';
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 4200);
+}
 
 export const debounce = (fn: () => void, ms: number) => { let t: any; return () => { clearTimeout(t); t = setTimeout(fn, ms); }; };
 
@@ -251,7 +312,7 @@ export const icon = (name: string) => {
     globe: 'M12 2a10 10 0 100 20 10 10 0 000-20zM2 12h20M12 2c3 3 4 6 4 10s-1 7-4 10c-3-3-4-6-4-10s1-7 4-10z',
     puzzle: 'M10 3h4v3a2 2 0 104 0V3h3v7h-3a2 2 0 100 4h3v7h-7v-3a2 2 0 10-4 0v3H3v-7h3a2 2 0 100-4H3V3h7z',
     book: 'M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4zM20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z', chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
-    edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4', home: 'M3 11l9-8 9 8M5 9v11h14V9', share: 'M12 3v12M7 8l5-5 5 5M5 14v6h14v-6',
+    edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4', home: 'M3 11l9-8 9 8M5 9v11h14V9', share: 'M12 3v12M7 8l5-5 5 5M5 14v6h14v-6', download: 'M12 3v12M7 10l5 5 5-5M5 20h14',
     user: 'M12 3a4 4 0 100 8 4 4 0 000-8zM4 21v-1a7 7 0 0114 0v1',
     party: 'M12 2.5a2 2 0 100 4 2 2 0 000-4zM12 17.5a2 2 0 100 4 2 2 0 000-4zM2.5 12a2 2 0 104 0 2 2 0 00-4 0zM17.5 12a2 2 0 104 0 2 2 0 00-4 0zM8 8h8v8H8z',
     fire: 'M12 22a7 7 0 007-7c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8a7 7 0 007 7z', check: 'M5 12l5 5L20 7',

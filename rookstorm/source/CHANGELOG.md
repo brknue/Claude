@@ -4,6 +4,25 @@ Big updates raise the first number (3.0 → 4.0). Small updates add to the big o
 
 ---
 
+## 9.0 – A fresher look and 30 improvements
+- **New look:** pages fade in, pop-ups open smoothly, buttons glow, the home page has a soft glow and a floating board, and cards lift when you point at them.
+- **8 board colours:** new Purple, Rose, Walnut and Midnight boards. Settings now shows every board as a little preview you tap.
+- **Your screen stays on** during games and at party tables, so your iPad or phone no longer dims or locks in the middle of a game.
+- **Pop-ups never cover your clock:** in games they appear at the top on phones and upright iPads, and in the corner on wide screens.
+- **Whose turn:** a coloured bar marks the player to move, "Your move" turns green, and a dot pulses while your opponent thinks.
+- **Low time:** your clock pulses red under 10 seconds.
+- **Opening name:** during the game you see which opening is on the board (for example "C50 · Italian Game").
+- **Quick chat:** tap "Hi!", "Good luck!", "Good game!" or "Thanks!" instead of typing. New messages play a soft sound.
+- **Browser tab:** shows "Your move" in games against a person and how many chat messages you missed. Every page now has its own tab title.
+- **Winning:** confetti when you win a game.
+- **Download PGN:** save a finished game as a file (on iPad and iPhone it goes to Files).
+- **Puzzles and lessons:** the board glows green when you are right and shakes red when you are wrong.
+- **Keyboard:** Home / End and the up / down arrows jump to the first and last move in a game.
+- **Offline:** a note tells you when the internet is gone and what still works, and another one when you are back online.
+- **iPad and iPhone:** tapping a button twice quickly (for example +10s) no longer zooms the page.
+- Slimmer scroll bars, a coloured text selection, a highlighted tab in the bottom bar, shadows under the boards and green progress bars for finished lessons.
+- If your device is set to reduce motion, all animations are turned off.
+
 ## 8.1 – Chat on iPad, +10 seconds and check for both players
 - **Chat in games works on iPad and phones:** tapping Send now sends your message, the page no longer zooms in when you tap the chat box, and the chat box stays above the keyboard. When the chat is out of sight, new messages pop up at the bottom of the screen.
 - **Give your opponent time:** in games against a person, tap **+10s** next to your opponent's clock to give them 10 more seconds. Tap again for more.

@@ -1021,3 +1021,117 @@ h1 .title-badge, h2 .title-badge { height: 22px; font-size: .82rem; }
   .page-game .board-col { max-width: min(100%, calc(100vh - 214px)); max-width: min(100%, calc(100dvh - 214px)); }
   .page-table .game-layout.party .board-col, .page-table .game-layout.party.four .board-col { max-width: min(100%, calc(100vh - 100px)); max-width: min(100%, calc(100dvh - 100px)); }
 }
+
+/* ---------- 8.2: polish ---------- */
+/* more board colours */
+:root[data-board="purple"] { --sq-light: #ece4f3; --sq-dark: #9a7fb6; }
+:root[data-board="rose"] { --sq-light: #f6e5e2; --sq-dark: #c98479; }
+:root[data-board="walnut"] { --sq-light: #d8b48b; --sq-dark: #8a5a35; }
+:root[data-board="midnight"] { --sq-light: #a9b3c8; --sq-dark: #4b5675; }
+.board-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 8px; }
+.swatch { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 4px; border-radius: 12px; border: 2px solid transparent; background: var(--card2); cursor: pointer; color: var(--muted); font-size: .72rem; font-weight: 700; line-height: 1.15; text-align: center; }
+.swatch i { width: 40px; height: 40px; border-radius: 8px; background: conic-gradient(var(--d) 0 25%, var(--l) 0 50%, var(--d) 0 75%, var(--l) 0); background-size: 50% 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+.swatch:hover { border-color: var(--accent-line); }
+.swatch.on { border-color: var(--accent); color: var(--text); }
+
+/* double-tapping a button (e.g. +10s twice) must not zoom the page on iPad / iPhone */
+button, .btn, .chip, .tc, .mv, .seg button, a, label, input, select { touch-action: manipulation; }
+
+/* text you select */
+::selection { background: var(--accent-soft); }
+html:not(.simple-look) ::selection { background: rgba(226, 83, 31, .28); }
+
+/* slim scrollbars in lists and panels */
+.movelist, .side, .chat-log, .modal, .chat-msgs, .admin-list { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.movelist::-webkit-scrollbar, .side::-webkit-scrollbar, .chat-log::-webkit-scrollbar, .modal::-webkit-scrollbar { width: 8px; height: 8px; }
+.movelist::-webkit-scrollbar-thumb, .side::-webkit-scrollbar-thumb, .chat-log::-webkit-scrollbar-thumb, .modal::-webkit-scrollbar-thumb { background: var(--line); border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+.movelist::-webkit-scrollbar-track, .side::-webkit-scrollbar-track, .chat-log::-webkit-scrollbar-track, .modal::-webkit-scrollbar-track { background: transparent; }
+
+/* pages fade in */
+html:not(.simple-look) main > * { animation: pagein .28s ease-out; }
+@keyframes pagein { from { opacity: 0; transform: translateY(6px); } }
+/* pop-ups open with a small zoom */
+html:not(.simple-look) .modal { animation: modalin .2s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes modalin { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+
+/* toasts: rounded, a little glassy */
+html:not(.simple-look) .toast { border-radius: 14px; padding: 11px 18px; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+/* in a game the toasts never cover the clocks: wide screens show them in the corner under the side panel,
+   phones and upright tablets (board on top of the panel) at the top of the screen */
+@media (min-width: 861px) {
+  body:has(main.page-game) #toasts, body:has(main.page-table) #toasts { left: auto; transform: none; right: max(20px, calc((100vw - 1320px) / 2 + 20px)); align-items: flex-end; max-width: min(380px, calc(100vw - 40px)); }
+}
+@media (max-width: 860px) {
+  body:has(main.page-game) #toasts, body:has(main.page-table) #toasts { top: calc(70px + env(safe-area-inset-top)); bottom: auto !important; }
+  body:has(main.page-game) .toast.out, body:has(main.page-table) .toast.out { transform: translateY(-8px); }
+  /* a draw / takeback / rematch offer is shown at the top too: the toasts go below it */
+  body:has(main.page-game):has(#offers .offer) #toasts, body:has(main.page-table):has(#offers .offer) #toasts { top: calc(150px + env(safe-area-inset-top)); }
+}
+@media (orientation: landscape) and (max-height: 540px) { body:has(main.page-game) #toasts, body:has(main.page-table) #toasts { top: 10px; bottom: auto !important; } }
+
+/* primary buttons: a warm gradient and a soft glow */
+html:not(.simple-look) .btn.primary { background: linear-gradient(180deg, #ef6a34, var(--accent)); box-shadow: 0 4px 14px rgba(226, 83, 31, .28); }
+html:not(.simple-look) .btn.primary:hover { background: linear-gradient(180deg, #f27645, var(--accent2)); box-shadow: 0 6px 18px rgba(226, 83, 31, .36); }
+
+/* home: a soft glow behind the title and a floating board */
+html:not(.simple-look) .hero { position: relative; isolation: isolate; }
+html:not(.simple-look) .hero::before { content: ""; position: absolute; z-index: -1; inset: -40px -20px; background: radial-gradient(40% 55% at 22% 45%, rgba(226, 83, 31, .14), transparent 70%), radial-gradient(35% 50% at 80% 45%, rgba(217, 154, 30, .16), transparent 70%); pointer-events: none; }
+html:not(.simple-look) .hero-board { animation: floaty 7s ease-in-out infinite; }
+@keyframes floaty { 0%, 100% { transform: rotate(-3deg) translateY(0); } 50% { transform: rotate(-2deg) translateY(-8px); } }
+html:not(.simple-look) .feature:hover { box-shadow: 0 12px 32px rgba(226, 83, 31, .14), var(--shadow); }
+html:not(.simple-look) .feature:hover .f-ic { background: var(--accent); color: #fff; }
+.f-ic { transition: background .2s, color .2s; }
+
+/* lessons and courses: lift on hover, green when done */
+.learn-card { transition: transform .15s, border-color .15s, box-shadow .15s; }
+html:not(.simple-look) .learn-card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0, 0, 0, .1); }
+html:not(.simple-look) .learn-card.done .progress div { background: linear-gradient(90deg, var(--good), #8fd16a); }
+
+/* bottom tab bar: the active tab sits on a soft pill */
+@media (max-width: 1080px) {
+  html:not(.simple-look) .tabbar a { transition: color .15s, background .15s; }
+  html:not(.simple-look) .tabbar a.active { background: var(--accent-soft); }
+}
+
+/* game: boards get a soft shadow */
+html:not(.simple-look) .board-col .board-wrap, html:not(.simple-look) .board-eval .board-wrap { box-shadow: 0 10px 30px rgba(0, 0, 0, .16); border-radius: 6px; }
+/* whose turn: an accent bar on the player strip */
+html:not(.simple-look) .pinfo { transition: background .2s, box-shadow .2s; }
+html:not(.simple-look) .pinfo.turn { box-shadow: inset 3px 0 0 var(--accent); }
+html[dir=rtl]:not(.simple-look) .pinfo.turn { box-shadow: inset -3px 0 0 var(--accent); }
+/* little time left: the running clock pulses */
+html:not(.simple-look) .clock.low.run { animation: lowpulse 1s ease-in-out infinite; }
+@keyframes lowpulse { 50% { box-shadow: 0 0 0 5px rgba(200, 50, 44, .25); } }
+/* status: your move stands out; while the opponent thinks a dot pulses */
+html:not(.simple-look) .status.mine { background: var(--good-soft); color: var(--text); }
+.status.waiting::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-inline-end: 8px; vertical-align: middle; animation: blink 1.2s ease-in-out infinite; }
+.opening-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 0; }
+.opening-name:empty { display: none; }
+/* chat: one-tap phrases */
+.quick-chat { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.quick-chat .chip { padding: 4px 10px; font-size: .8rem; }
+@media (pointer: coarse) { .quick-chat .chip { padding: 7px 12px; } }
+
+/* puzzles and lessons: right = green glow, wrong = red glow and a small shake */
+.board-wrap.flash-good { animation: flashgood .9s ease-out; }
+.board-wrap.flash-bad { animation: flashbad .6s ease-out; }
+@keyframes flashgood { 0% { box-shadow: 0 0 0 0 rgba(79, 154, 44, .9); } 100% { box-shadow: 0 0 0 14px rgba(79, 154, 44, 0); } }
+@keyframes flashbad { 0% { box-shadow: 0 0 0 0 rgba(200, 50, 44, .9); transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } 100% { box-shadow: 0 0 0 14px rgba(200, 50, 44, 0); transform: translateX(0); } }
+html.simple-look .board-wrap.flash-good { animation: none; outline: 3px solid #000; }
+html.simple-look .board-wrap.flash-bad { animation: none; outline: 3px dashed #000; }
+
+/* winning: confetti */
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 300; overflow: hidden; }
+.confetti i { position: absolute; top: -16px; width: 9px; height: 14px; border-radius: 2px; opacity: .95; animation: confall 2.6s cubic-bezier(.25, .6, .4, 1) forwards; }
+@keyframes confall { to { transform: translate(var(--dx), 105vh) rotate(var(--rot)); opacity: .9; } }
+
+/* offline note */
+.offline-pill { position: fixed; z-index: 140; left: 50%; transform: translateX(-50%); top: calc(64px + env(safe-area-inset-top)); max-width: calc(100vw - 24px); display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 99px; background: var(--card); border: 1px solid var(--warn); color: var(--text); font-size: .85rem; font-weight: 650; box-shadow: var(--shadow); }
+.offline-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); flex: none; }
+
+/* people who asked their device for less motion get none */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .hero-board { animation: none !important; }
+  .confetti { display: none; }
+}

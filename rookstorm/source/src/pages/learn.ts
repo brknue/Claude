@@ -180,7 +180,7 @@ export function lessonPage(root: HTMLElement, key?: string) {
     if (!((exp && fenOf(exp) === fenOf(played)) || played.isCheckmate())) {
       mistakes++;
       board.showMove(pos, m, played, false);
-      sound.bad();
+      sound.bad(); board.flash('bad');
       feedback.replaceChildren(h('div.fb.bad', null, h('b', null, t('✕ Not the move')), h('span', null, mistakes >= 2 ? t('Use a hint if you are stuck.') : t('Try again.'))));
       setTimeout(() => { if (alive) { sync(); render(); } }, 650);
       return;
@@ -194,7 +194,7 @@ export function lessonPage(root: HTMLElement, key?: string) {
   }
 
   function finish() {
-    done = true; sound.good();
+    done = true; sound.good(); board.flash('good');
     if (!helped) {
       const s = solvedSet(); s.add(pz!.id);
       prog.lessons[lesson!.key] = [...s].filter(id => list.some(p => p.id === id)); persist();
@@ -337,7 +337,7 @@ export function coursePage(root: HTMLElement, key?: string) {
     if (!exp || fenOf(exp) !== fenOf(played)) {
       mistakes++;
       board.showMove(pos, m, played, false);
-      sound.bad();
+      sound.bad(); board.flash('bad');
       feedback.replaceChildren(h('div.fb.bad', null, h('b', null, t('✕ Not the move in this line')), h('span', null, t('The line continues with {0}.', '…'))));
       feedback.querySelector('span')!.textContent = mistakes >= 2 || mode === 'learn' ? t('The line continues with {0}.', l.sans[ply]) : t('Try again.');
       if (mistakes >= 2 || mode === 'learn') showArrow();
@@ -352,7 +352,7 @@ export function coursePage(root: HTMLElement, key?: string) {
   }
 
   function complete() {
-    done = true; sound.good();
+    done = true; sound.good(); board.flash('good');
     if (mode === 'practice' && mistakes === 0) {
       const s = doneSet(); s.add(li);
       prog.courses[course!.key] = [...s].sort(); persist();

@@ -1,5 +1,5 @@
 /** Party variants: setup inside Play, the table lobby (pick a seat) and the game itself. */
-import { h, icon, btn, toast, copyText, settings, loadRaw, save, sound, askConfirm } from '../ui';
+import { h, icon, btn, toast, copyText, settings, loadRaw, save, sound, askConfirm, keepAwake } from '../ui';
 import { t } from '../i18n';
 import { PARTY_VARIANTS, partyVariant, SPEEDS, Variant, State, inCheck, VALUE, PT } from '../arcade/rules';
 import { PartyBoard, seatColor, pieceEl } from '../arcade/view';
@@ -208,7 +208,9 @@ export function tablePage(root: HTMLElement, code?: string) {
 
   client.onChange = () => render();
   render();
+  keepAwake(true); // the screen stays on at the table
   return () => {
+    keepAwake(false);
     board?.destroy();
     setLeaveGuard(null);
     if (client.isHost) { client.leave(); if (currentHost === client) currentHost = null; } else client.leave();

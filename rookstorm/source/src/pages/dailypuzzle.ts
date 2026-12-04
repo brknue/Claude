@@ -170,7 +170,7 @@ export function puzzleDayPage(k: Kind, root: HTMLElement, arg?: string) {
     const correct = (exp && fenOf(exp) === fenOf(played)) || played.isCheckmate();
     if (!correct) {
       board.showMove(pos, m, played, false);
-      sound.bad();
+      sound.bad(); board.flash('bad');
       const first = !failed && !prior();
       failed = true;
       if (first) record(false);
@@ -186,7 +186,7 @@ export function puzzleDayPage(k: Kind, root: HTMLElement, arg?: string) {
     setTimeout(() => { if (!alive || !pz || done) return; playSolutionMove(); sync(); render(); }, 380);
   }
   function solvedNow() {
-    done = true; sound.good();
+    done = true; sound.good(); board.flash('good');
     if (live) { if (!failed) record(true); }
     else if (!solutionShown) { const p = practice(); p[rkey(k, d)] = true; save('pdaysPractice', p); }
     sync(); render();

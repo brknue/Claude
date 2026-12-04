@@ -153,7 +153,7 @@ export function puzzlesPage(root: HTMLElement) {
     const correct = (exp && fenOf(exp) === fenOf(played)) || played.isCheckmate();
     if (!correct) {
       board.showMove(pos, m, played, false);
-      sound.bad();
+      sound.bad(); board.flash('bad');
       if (!failed) { failed = true; finishRating(false); }
       feedback.replaceChildren(h('div.fb.bad', null, h('b', null, t('✕ Not the move')), h('span', null, state.mode === 'streak' ? t('Streak over!') : t('Try again, or view the solution.'))));
       if (state.mode === 'streak') { streakOver = true; done = true; }
@@ -173,7 +173,7 @@ export function puzzlesPage(root: HTMLElement) {
 
   function solved() {
     done = true;
-    sound.good();
+    sound.good(); board.flash('good');
     if (!failed) {
       finishRating(true);
       if (state.mode === 'streak') { streakRun++; state.bestRun = Math.max(state.bestRun, streakRun); persist(); }

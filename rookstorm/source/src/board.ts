@@ -247,6 +247,16 @@ export class Board {
     setTimeout(() => el.remove(), 1300);
   }
 
+  /** A short green (right) or red (wrong) glow around the board, for puzzles and lessons. */
+  flash(kind: 'good' | 'bad') {
+    const el = this.el;
+    el.classList.remove('flash-good', 'flash-bad');
+    void el.offsetWidth; // restart the animation
+    el.classList.add('flash-' + kind);
+    clearTimeout((el as any)._flashT);
+    (el as any)._flashT = setTimeout(() => el.classList.remove('flash-' + kind), 900);
+  }
+
   /** Play a move visually + sound; caller supplies new position. */
   showMove(prev: Position, m: Move, next: Position, interactive = true) {
     const sqs = moveSquares(prev, m);
