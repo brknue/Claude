@@ -124,7 +124,9 @@ export class Board {
       const custom = new Map<any, string>();
       this.queue.slice(0, applied).forEach(q => { custom.set(q.orig, 'premove-sq'); custom.set(q.dest, 'premove-sq'); });
       this.cg.set({
-        fen: fenOf(v), turnColor: this.premoveColor!, check: false,
+        fen: fenOf(v), turnColor: this.premoveColor!,
+        // the opponent is to move: if you just gave check, you see their king in check too
+        check: pos.isCheck() ? turn : false,
         lastMove: (applied ? undefined : this.lastSq || undefined) as any,
         highlight: { custom },
         movable: { color: this.premoveColor!, dests: premoveDests(v, this.premoveColor!, this.chess960) },

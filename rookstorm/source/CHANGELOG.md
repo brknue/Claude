@@ -4,9 +4,10 @@ Big updates raise the first number (3.0 → 4.0). Small updates add to the big o
 
 ---
 
-## 8.1 – Chat on iPad and +10 seconds
+## 8.1 – Chat on iPad, +10 seconds and check for both players
 - **Chat in games works on iPad and phones:** tapping Send now sends your message, the page no longer zooms in when you tap the chat box, and the chat box stays above the keyboard. When the chat is out of sight, new messages pop up at the bottom of the screen.
 - **Give your opponent time:** in games against a person, tap **+10s** next to your opponent's clock to give them 10 more seconds. Tap again for more.
+- **Check is shown to both players:** the player who gives check now also sees the opponent's king glow red.
 
 ## 8.0 – Learn, Play Coach and Advanced Stats
 - **Lessons:** a new **Learn** tab with 17 short lessons on checkmates, tactics and endgames. Each lesson explains the idea and gives you 5 exercises on the board, from easy to harder. Your progress is saved.
