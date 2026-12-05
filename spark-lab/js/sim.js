@@ -346,6 +346,13 @@
           for (const [a, b] of l) if (onSeg(e[0], e[1], a[0], a[1], b[0], b[1])) uf.union(key(e[0], e[1]), key(a[0], a[1]));
         }
       }
+      // a pin that a wire runs over is connected to it (what you see is what you get)
+      for (const e of pins) {
+        for (const k of ['h' + e[1], 'v' + e[0]]) {
+          const l = segs.get(k); if (!l) continue;
+          for (const [a, b] of l) if (onSeg(e[0], e[1], a[0], a[1], b[0], b[1])) uf.union(key(e[0], e[1]), key(a[0], a[1]));
+        }
+      }
     }
     // pins join the point they sit on; internal links (breadboard strips, switches' shared pins…)
     for (const part of circuit.parts) {

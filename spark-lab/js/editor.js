@@ -575,7 +575,7 @@
         e.v = v; if (v) active = true;
       }
       this.flowEdges = edges; this.flowActive = active;
-      for (const w of wires) { w._ph = ((w._ph || 0) + dt) % 1000; }
+      for (const w of this.circuit.wires) { w._ph = ((w._ph || 0) + dt) % 1000; }
     }
 
     buildGraph() {
@@ -591,7 +591,7 @@
           // split points: wire ends lying inside this segment
           const cuts = [a];
           const n = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]));
-          if (n > 1 && n < 400) for (let s = 1; s < n; s++) { const q = [a[0] + Math.sign(b[0] - a[0]) * s, a[1] + Math.sign(b[1] - a[1]) * s]; if (ends.has(key(q[0], q[1]))) cuts.push(q); }
+          if (n > 1 && n < 400) for (let s = 1; s < n; s++) { const q = [a[0] + Math.sign(b[0] - a[0]) * s, a[1] + Math.sign(b[1] - a[1]) * s]; const kq = key(q[0], q[1]); if (ends.has(kq) || used.has(kq)) cuts.push(q); }
           cuts.push(b);
           for (let j = 1; j < cuts.length; j++) {
             const e = { a: key(...cuts[j - 1]), b: key(...cuts[j]), I: 0, w, p0: cuts[j - 1], p1: cuts[j], len: Math.abs(cuts[j][0] - cuts[j - 1][0]) + Math.abs(cuts[j][1] - cuts[j - 1][1]) };
@@ -614,7 +614,7 @@
       // junction dots: three or more ends meet, or an end lands on another wire's middle
       const cnt = new Map(); this.junctions = [];
       for (const w of wires) for (const k of [0, w.pts.length - 1]) { const q = key(...w.pts[k]); cnt.set(q, (cnt.get(q) || 0) + 1); }
-      for (const [q, l] of adj) { const n = l.filter(e => !e.hidden).length; if (n >= 3 || (cnt.get(q) && n >= 3)) this.junctions.push(q.split(',').map(Number)); }
+      for (const [q, l] of adj) { const n = l.filter(e => !e.hidden).length + (used.has(q) && !cnt.get(q) ? 1 : 0); if (n >= 3) this.junctions.push(q.split(',').map(Number)); }
       this.graph = { adj, edges };
       return this.graph;
     }

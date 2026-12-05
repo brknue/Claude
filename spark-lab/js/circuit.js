@@ -38,7 +38,11 @@
   // Orthogonal route between two grid points: straight, L-shaped, or through given via points.
   SL.route = function (a, b, mode) {
     const pts = [a.slice()];
-    if (Array.isArray(mode)) { for (const v of mode) pts.push(v.slice()); }
+    if (Array.isArray(mode)) for (const v of mode) {
+      const q = pts[pts.length - 1];
+      if (q[0] !== v[0] && q[1] !== v[1]) pts.push([v[0], q[1]]); // never a diagonal: turn the corner first
+      pts.push(v.slice());
+    }
     const last = pts[pts.length - 1];
     if (last[0] !== b[0] && last[1] !== b[1]) pts.push(mode === 'v' ? [last[0], b[1]] : [b[0], last[1]]);
     pts.push(b.slice());
@@ -89,7 +93,9 @@
       const [a, b, mode, color] = w;
       const A = pt(a), B = pt(b);
       let pts = SL.route(A, B, mode);
-      if (!mode && !clear(pts)) {
+      // a straight run between two free points is a bus the author drew on purpose: keep it straight
+      const bus = a[0] === '@' && b[0] === '@' && (A[0] === B[0] || A[1] === B[1]);
+      if (!mode && !bus && !clear(pts)) {
         const alt = SL.route(A, B, 'v');
         if (clear(alt)) pts = alt;
         else {

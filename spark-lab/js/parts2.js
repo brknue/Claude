@@ -36,7 +36,7 @@
     model: diodeModel({ is: 2.6e-7, n: 1.1 }), draw: diodeDraw('schottky'), label: () => '0.3 V' });
   def('zener', { name: 'Zener diode', cat: 'semis', pins: DPINS, box: [-2, -0.8, 4, 1.6], keys: 'zener diode voltage reference regulator breakdown',
     props: [num('vz', 'Zener voltage', 'V', 5.1, 1.8, 30, [3.3, 4.7, 5.1, 6.2, 9.1, 12])],
-    model(p, n, E) { const d = E.D(n[0], n[1], { is: 3e-9, n: 1.8, bv: p.props.vz }); return { publish(sim, rt) { rt.I = d.cur(sim.x); } }; },
+    model(p, n, E) { const d = E.D(n[0], n[1], { is: 3e-9, n: 1.8, bv: p.props.vz - 0.665 }) /* reads vz at about 5 mA */; return { publish(sim, rt) { rt.I = d.cur(sim.x); } }; },
     draw: diodeDraw('zener'), label: p => fmt(p.props.vz, 'V') });
 
   const LEDC = {
@@ -221,7 +221,8 @@
   def('buzzer', { name: 'Buzzer', cat: 'outputs', pins: [{ n: '+', x: -2, y: 0 }, { n: '−', x: 2, y: 0 }], box: [-2, -1.3, 4, 2.6], keys: 'buzzer beeper alarm sound piezo active',
     props: [range('f', 'Tone', 'Hz', 2400, 200, 5000, 10)],
     model(p, n, E) {
-      const d = E.D(n[0], n[1], { is: 1e-12, n: 2.5 });
+      const m = E.node(); E.R(n[0], m, 220); // the sounder's own resistance: about 35 mA at 9 V
+      const d = E.D(m, n[1], { is: 1e-12, n: 2.5 });
       return { publish(sim, rt) { rt.I = d.cur(sim.x); const v = rt.v[0] - rt.v[1]; rt.on = v > 1.5 && rt.I > 0.0005; rt.sound = rt.on ? { f: p.props.f, vol: Math.min(1, v / 9) * 0.5, kind: 'square' } : null; } };
     },
     draw(c, p, rt, L) {

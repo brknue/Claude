@@ -69,8 +69,9 @@
     model: opModel(true), draw: opDraw('comp'), label: () => '' });
 
   /* ======================= 555 TIMER ======================= */
-  const P555 = [{ n: 'GND', x: -3, y: 3 }, { n: 'TRIG', x: -1, y: 3 }, { n: 'OUT', x: 1, y: 3 }, { n: 'RESET', x: 3, y: 3 }, { n: 'CTRL', x: 3, y: -3 }, { n: 'THR', x: 1, y: -3 }, { n: 'DIS', x: -1, y: -3 }, { n: 'VCC', x: -3, y: -3 }];
-  def('timer555', { name: '555 timer', cat: 'ics', pins: P555, box: [-3.6, -3, 7.2, 6], keys: '555 timer ne555 astable monostable oscillator flasher pwm',
+  // block-diagram layout (not the DIP order): inputs on the left, output on the right, power top and bottom
+  const P555 = [{ n: 'GND', x: 0, y: 5 }, { n: 'TRIG', x: -4, y: 2 }, { n: 'OUT', x: 4, y: 0 }, { n: 'RESET', x: 1, y: -5 }, { n: 'CTRL', x: 4, y: 2 }, { n: 'THR', x: -4, y: 0 }, { n: 'DIS', x: -4, y: -2 }, { n: 'VCC', x: -1, y: -5 }];
+  def('timer555', { name: '555 timer', cat: 'ics', pins: P555, box: [-4, -5, 8, 10], keys: '555 timer ne555 astable monostable oscillator flasher pwm',
     model(p, n, E, rt) {
       const [gnd, trg, out, rst, ctl, thr, dis, vcc] = n;
       const x = E.node();
@@ -95,10 +96,11 @@
       return { publish(sim, rt) { rt.f = st.period && sim.t - st.lastT < st.period * 3 + 0.2 ? 1 / st.period : 0; } };
     },
     draw(c, p, rt, L) {
-      for (const pn of P555) D.lead(c, pn.x, pn.y, pn.x, pn.y > 0 ? 1.9 : -1.9, L);
-      chip(c, L, -3.6, -2, 7.2, 4, '555', 'TIMER');
-      pinLabels(c, L, P555.map(q => ({ n: q.n, x: q.x, y: q.y > 0 ? 1.45 : -1.45, side: 'v' })), 0, 0.3);
-      if (rt && rt.q && L.real) D.glow(c, 1, 2.6, 0.8, '255,200,60', 0.7);
+      for (const pn of P555) D.lead(c, pn.x, pn.y, Math.abs(pn.x) === 4 ? Math.sign(pn.x) * 2.6 : pn.x, Math.abs(pn.y) === 5 ? Math.sign(pn.y) * 3.2 : pn.y, L);
+      chip(c, L, -2.6, -3.2, 5.2, 6.4, '555', 'TIMER');
+      pinLabels(c, L, P555.filter(q => Math.abs(q.x) === 4), 2.15, 0.34);
+      pinLabels(c, L, P555.filter(q => Math.abs(q.y) === 5), 2.35, 0.34);
+      if (rt && rt.q && L.real) D.glow(c, 3.3, 0, 0.8, '255,200,60', 0.7);
     }, label: () => '' });
 
   /* ======================= REGULATOR ======================= */

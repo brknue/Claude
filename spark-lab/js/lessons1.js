@@ -61,7 +61,7 @@
     maths: ['Voltage is always <i>between</i> two points, like a height difference. “The top of the battery is 6 V above the bottom.”'],
     tasks: [{ t: 'Change the battery pack to 2 cells (3 V). Watch the meter and the bulb.', c: q => q.prop('B1', 'cells') === 2, do: set('B1', 'cells', 2) },
       { t: 'Now use 6 cells (9 V). Is the bulb brighter?', c: q => q.prop('B1', 'cells') === 6 && q.read('V1') > 8.5, do: set('B1', 'cells', 6) }],
-    circuit: loop(['batpack', 'B1', { cells: 4 }], [['switch', 'S1', { on: true }], ['lamp', 'LP1', { v: 6, w: 0.5 }]], { parts: [['voltmeter', 'V1', -2, 4, 0]], wires: [['V1.+', '@-1,-2', [[-1, -2]]], ['@-1,-2', '@-10,-2'], ['V1.−', '@-3,10', 'v'], ['@-3,10', '@-10,10']] }) });
+    circuit: loop(['batpack', 'B1', { cells: 4 }], [['switch', 'S1', { on: true }], ['lamp', 'LP1', { v: 6, w: 0.5 }]], { parts: [['voltmeter', 'V1', -15, 0, 3]], wires: [['V1.+', 'B1.+', 'v'], ['V1.−', 'B1.−', 'v']] }) });
 
   les({ id: 'basics-amps', t: 'Current: the flow', s: 'Current is how much charge flows each second, measured in amps.',
     body: ['Current is how much electric charge passes a point each second — like litres of water per second in a pipe. It is measured in <b>amps</b> (A). Small currents are in milliamps: 1 mA = 0.001 A.',
@@ -193,7 +193,8 @@
     maths: ['<div class="formula">R = R1 + R2 + …</div>1 kΩ + 2.2 kΩ = 3.2 kΩ, so I = 9 ÷ 3200 ≈ 2.8 mA.'],
     tasks: [{ t: 'Check the ammeter: about 2.8 mA.', c: q => Math.abs(q.read('A1') - 0.0028) < 0.0002, do: () => {} },
       { t: 'Make R2 equal to R1 (1 kΩ): now the voltage splits half and half (4.5 V on V1).', c: q => Math.abs(q.prop('R2', 'r') - 1000) < 1 && Math.abs(q.read('V1') - 4.5) < 0.1, do: set('R2', 'r', 1000) }],
-    circuit: loop(B9, [R('R1', 1000), R('R2', 2200), ['ammeter', 'A1', {}, '+', '−']], { parts: [['voltmeter', 'V1', 7, 0, 0]], wires: [['V1.+', '@3,-6', 'v'], ['V1.−', '@9,-6', [[6, 4], [9, 4]]]] }) });
+    circuit: { parts: [['battery9', 'B1', -10, 0, 3], ['resistor', 'R1', -5, -6, 0, { r: 1000 }], ['resistor', 'R2', 1, -6, 0, { r: 2200 }], ['ammeter', 'A1', 0, 0, 0], ['voltmeter', 'V1', 1, -10, 2]],
+      wires: [['B1.+', 'R1.1', [[-10, -6]]], ['R1.2', 'R2.1'], ['R2.2', 'A1.+', [[3, 2]]], ['A1.−', 'B1.−'], ['V1.+', 'R2.1', [[-1, -12]]], ['V1.−', 'R2.2', [[3, -12]]]] } });
 
   les({ id: 'res-parallel', t: 'Resistors in parallel', s: 'Side by side they give the current more paths: less total resistance.',
     body: ['Two resistors side by side give the current two paths, so more current flows in total: the combined resistance is <i>less</i> than either one.',
@@ -211,7 +212,7 @@
     tasks: [{ t: 'Read 4.5 V in the middle.', c: q => Math.abs(q.read('V1') - 4.5) < 0.1, do: () => {} },
       { t: 'Choose R2 so the middle is 3 V (hint: R2 = R1 ÷ 2).', c: q => Math.abs(q.read('V1') - 3) < 0.15, do: set('R2', 'r', 5000) }],
     circuit: { parts: [['battery9', 'B1', -10, 0, 3], ['resistor', 'R1', 0, -4, 1, { r: 10000 }], ['resistor', 'R2', 0, 4, 1, { r: 10000 }], ['voltmeter', 'V1', 6, 2, 0]],
-      wires: [['B1.+', 'R1.1', [[-10, -6]]], ['R1.2', 'R2.1'], ['R2.2', 'B1.−', [[0, 8], [-10, 8]]], ['V1.+', '@0,0', [[7, 0]]], ['V1.−', '@5,8', 'v']] } });
+      wires: [['B1.+', 'R1.1', [[-10, -6]]], ['R1.2', 'R2.1'], ['R2.2', 'B1.−', [[0, 8], [-10, 8]]], ['V1.+', '@0,0', [[7, 0]]], ['V1.−', '@0,8', [[5, 8]]]] } });
 
   les({ id: 'res-pot', t: 'The potentiometer', s: 'A knob that slides along a resistor: an adjustable divider.',
     body: ['A potentiometer has three legs: the two ends of a resistance track, and a <b>wiper</b> that slides along it when you turn the knob.',
@@ -259,10 +260,10 @@
     body: ['Put two voltage dividers next to each other and connect a voltmeter between their middles. When both dividers have the same ratio, the middles are at the same voltage and the meter reads 0 — the bridge is <b>balanced</b>.',
       'Change one resistor even slightly and the meter swings. This makes the bridge very sensitive, so it is used in scales and strain gauges.'],
     maths: ['Balanced when R1 ÷ R2 = R3 ÷ R4.'],
-    tasks: [{ t: 'Turn the trimmer until the meter reads (almost) 0 V.', c: q => Math.abs(q.read('V1')) < 0.05, do: set('VR1', 'pos', 50) },
+    tasks: [{ t: 'Turn the trimmer until the meter reads (almost) 0 V.', c: q => Math.abs(q.read('V1')) < 0.05, do: set('VR1', 'pos', 25) },
       { t: 'Now change R1 to 1.2 kΩ: the bridge is out of balance.', c: q => q.prop('R1', 'r') !== 1000 && Math.abs(q.read('V1')) > 0.1, do: set('R1', 'r', 1200) }],
     circuit: { parts: [['battery9', 'B1', -12, 0, 3], ['resistor', 'R1', -4, -4, 1, { r: 1000 }], ['resistor', 'R2', -4, 4, 1, { r: 1000 }], ['resistor', 'R3', 8, -4, 1, { r: 1000 }], ['trimmer', 'VR1', 8, 4, 1, { r: 2000, pos: 80 }], ['voltmeter', 'V1', 2, 3, 0]],
-      wires: [['B1.+', 'R1.1', [[-12, -8]]], ['R1.1', 'R3.1', [[-4, -9], [8, -9]]], ['R1.2', 'R2.1'], ['R3.2', 'VR1.1'], ['R2.2', 'VR1.3', [[-4, 10], [8, 10]]], ['VR1.3', 'B1.−', [[8, 11], [-12, 11]]], ['VR1.W', '@10,4'], ['V1.−', '@-4,0', [[1, 0]]], ['V1.+', '@10,4', [[3, 1], [10, 1]]]] } });
+      wires: [['B1.+', 'R1.1', [[-12, -8]]], ['R1.1', 'R3.1', [[-4, -9], [8, -9]]], ['R1.2', 'R2.1'], ['R3.2', 'VR1.1'], ['R2.2', 'VR1.3', [[-4, 10], [8, 10]]], ['VR1.3', 'B1.−', [[8, 11], [-12, 11]]], ['V1.−', '@-4,0', [[1, 0]]], ['V1.+', '@10,4', [[3, 1], [10, 1]]]] } });
 
   /* ============================== 3. DIODES & LEDS ============================== */
   ch('diodes', 'Diodes & LEDs', 'One-way valves, light, forward voltages, rectifiers, RGB.');
@@ -288,7 +289,7 @@
     maths: ['The voltmeter across the LED shows its forward voltage.'],
     tasks: [{ t: 'Read the red LED’s voltage (about 1.9 V).', c: q => q.read('V1') > 1.7 && q.read('V1') < 2.1 && q.prop('LED1', 'color') === 'red', do: () => {} },
       { t: 'Change the LED colour to blue (properties) and read again.', c: q => q.prop('LED1', 'color') === 'blue' && q.read('V1') > 2.8, do: set('LED1', 'color', 'blue') }],
-    circuit: loop(B9, [R('R1', 470), LED('LED1', 'red')], { parts: [['voltmeter', 'V1', 7, 1, 0]], wires: [['V1.+', '@-1,-6', [[8, -3], [-1, -3]]], ['V1.−', '@6,6', 'v']] }) });
+    circuit: loop(B9, [R('R1', 470), LED('LED1', 'red')], { parts: [['voltmeter', 'V1', 7, 1, 0]], wires: [['V1.+', '@-1,-6', [[8, -3], [-1, -3]]], ['V1.−', '@3,2', [[6, 2]]]] }) });
 
   les({ id: 'led-diode', t: 'The plain diode', s: 'A one-way valve that protects against batteries put in backwards.',
     body: ['A plain silicon diode is an LED without the light. It conducts forwards with a drop of about 0.7 V and blocks backwards.',
@@ -332,10 +333,11 @@
 
   les({ id: 'led-rgb', t: 'RGB colour mixing', s: 'Red, green and blue light add up to any colour.',
     body: ['An RGB LED holds three LEDs under one lens. Your eye mixes their light: red + green looks yellow, green + blue cyan, all three white.',
-      'Each colour has its own potentiometer here, acting as a dimmer.'],
+      'Each colour has its own switch and resistor here. (Its common leg, −, goes to ground — the ⏚ symbols are all joined.)'],
     maths: ['Screens work the same way: every pixel is a tiny red, green and blue light.'],
-    tasks: [{ t: 'Mix pure red: turn green and blue all the way down.', c: q => q.rt('LED1').r > 0.2 && q.rt('LED1').g < 0.03 && q.rt('LED1').bl < 0.03, do: q => { q.set('VR2', 'pos', 0); q.set('VR3', 'pos', 0); q.set('VR1', 'pos', 90); } },
-      { t: 'Make yellow: red and green on, blue off.', c: q => q.rt('LED1').r > 0.2 && q.rt('LED1').g > 0.2 && q.rt('LED1').bl < 0.05, do: q => { q.set('VR2', 'pos', 90); } }],
+    tasks: [{ t: 'Make pure red: only the red switch (S1) on.', c: q => q.rt('LED1').r > 0.2 && q.rt('LED1').g < 0.03 && q.rt('LED1').bl < 0.03, do: q => { q.set('S2', 'on', false); q.set('S3', 'on', false); q.set('S1', 'on', true); } },
+      { t: 'Make yellow: red and green on, blue off.', c: q => q.rt('LED1').r > 0.2 && q.rt('LED1').g > 0.2 && q.rt('LED1').bl < 0.03, do: q => { q.set('S2', 'on', true); } },
+      { t: 'All three on: white.', c: q => q.rt('LED1').r > 0.2 && q.rt('LED1').g > 0.2 && q.rt('LED1').bl > 0.2, do: q => { q.set('S3', 'on', true); } }],
     circuit: SL.INFO.rgbled.demo() });
 
   /* ============================== 4. CAPACITORS ============================== */
@@ -371,11 +373,11 @@
   les({ id: 'cap-flash', t: 'Only while charging', s: 'In series, a capacitor passes current only while it fills.',
     body: ['Put the capacitor in line with the LED. When you switch on, current flows while it charges and the LED flashes — then goes dark, though the switch is still on.',
       'This is why capacitors pass changes (like audio signals) but block steady DC.'],
-    maths: ['The flash lasts about R × C. Discharge resistor R2 empties it again when switched off.'],
-    tasks: [{ t: 'Switch on: one flash, then dark.', c: q => q.prop('S1', 'on') && q.ever('LED1') && !q.lit('LED1'), do: set('S1', 'on', true), wait: 2 },
-      { t: 'Switch off, wait a second, and on again for another flash.', c: q => q.done(0) && q.count2('S1') >= 2, do: q => { q.set('S1', 'on', false); q.wait(1.5); q.set('S1', 'on', true); } }],
-    circuit: { parts: [['battery9', 'B1', -12, 0, 3], ['spdt', 'S1', -6, -6, 0, { pos: 'B' }], ['elcap', 'C1', 2, -7, 0, { c: 470e-6 }], ['resistor', 'R1', 8, -7, 0, { r: 470 }], ['led', 'LED1', 12, -1, 1, { color: 'green' }], ['resistor', 'R2', 0, 0, 1, { r: 1000 }]],
-      wires: [['B1.+', 'S1.COM'], ['S1.A', 'C1.+'], ['C1.−', 'R1.1'], ['R1.2', 'LED1.A', [[12, -7]]], ['LED1.K', 'B1.−', [[12, 5], [-12, 5]]], ['S1.B', 'R2.1', [[0, -5]]], ['R2.2', '@0,5', 'v']] } });
+    maths: ['The flash lasts about R × C. In position B, resistor R2 empties the capacitor again.'],
+    tasks: [{ t: 'Tap the switch to A: one flash, then dark.', c: q => q.prop('S1', 'pos') === 'A' && q.ever('LED1') && !q.lit('LED1'), do: set('S1', 'pos', 'A'), wait: 2 },
+      { t: 'Tap it to B (R2 empties the capacitor), wait a second, then back to A for another flash.', c: q => q.done(0) && q.count2('S1') >= 2 && q.ever('LED1'), do: q => { q.set('S1', 'pos', 'B'); q.wait(1.5); q.set('S1', 'pos', 'A'); }, wait: 0.3 }],
+    circuit: { parts: [['battery9', 'B1', -12, 0, 3], ['spdt', 'S1', -6, -6, 0, { pos: 'B' }, true], ['elcap', 'C1', 2, -6, 0, { c: 470e-6 }], ['resistor', 'R1', 8, -6, 0, { r: 470 }], ['led', 'LED1', 12, -1, 1, { color: 'green' }], ['resistor', 'R2', -8, 0, 1, { r: 1000 }]],
+      wires: [['B1.+', 'S1.A', [[-12, -7]]], ['S1.COM', 'C1.+'], ['C1.−', 'R1.1'], ['R1.2', 'LED1.A', [[12, -6]]], ['LED1.K', 'B1.−', [[12, 5], [-12, 5]]], ['S1.B', 'R2.1'], ['R2.2', '@-8,5']] } });
 
   les({ id: 'cap-pair', t: 'Capacitors in parallel & series', s: 'In parallel their capacitance adds — the opposite of resistors.',
     body: ['Two capacitors side by side act like one with bigger plates: their capacitances add, so they hold more and take longer to fill.',
@@ -398,11 +400,11 @@
   les({ id: 'cap-delay', t: 'Timed delay', s: 'Press once; the light stays on for a while.',
     body: ['Like a stair light on a timer: a quick press fills the capacitor in an instant. Then it slowly empties into a transistor’s base, keeping the LED on until the voltage gets too low.',
       'A bigger capacitor or base resistor gives a longer delay.'],
-    maths: ['Delay ≈ R × C × (a little). 47 kΩ × 470 µF ≈ 22 s of slow decay.'],
+    maths: ['The decay time is set by R × C: 22 kΩ × 100 µF = 2.2 s. The LED fades out over about 10 s.'],
     tasks: [{ t: 'Give the button a short press.', c: q => q.ever2('SW1') && q.lit('LED1'), do: q => { q.set('SW1', 'pressed', true); q.wait(0.2); q.set('SW1', 'pressed', false); } },
-      { t: 'Wait until the LED goes out by itself.', c: q => q.done(0) && !q.lit('LED1'), do: () => {}, wait: 30 }],
-    circuit: { parts: [['battery9', 'B1', -12, 0, 3], ['button', 'SW1', -6, -8, 0], ['elcap', 'C1', -2, 0, 1, { c: 470e-6 }], ['resistor', 'RB', 3, -4, 0, { r: 47000 }], ['npn', 'Q1', 7, -4, 0], ['resistor', 'RC', 8, -10, 1, { r: 470 }], ['led', 'LED1', 12, -12, 0]],
-      wires: [['B1.+', 'SW1.1', [[-12, -8]]], ['SW1.2', 'C1.+', [[-2, -8]]], ['C1.+', 'RB.1', [[-2, -4]]], ['RB.2', 'Q1.B'], ['Q1.C', 'RC.2'], ['RC.1', 'LED1.K', [[8, -12]]], ['LED1.A', '@14,-12'], ['@14,-12', '@-12,-12', [[14, -14], [-12, -14]]], ['@-12,-12', '@-12,-8'], ['C1.−', '@-2,6', 'v'], ['Q1.E', '@8,6', 'v'], ['@8,6', 'B1.−', [[-12, 6]]]] } });
+      { t: 'Wait until the LED fades out by itself.', c: q => q.done(0) && q.brightness('LED1') < 0.05, do: () => {}, wait: 14 }],
+    circuit: { parts: [['battery9', 'B1', -12, 0, 3], ['button', 'SW1', -6, -8, 0], ['elcap', 'C1', -2, 0, 1, { c: 100e-6 }], ['resistor', 'RB', 3, -4, 0, { r: 22000 }], ['npn', 'Q1', 7, -4, 0], ['resistor', 'RC', 8, -10, 1, { r: 470 }], ['led', 'LED1', 12, -12, 2]],
+      wires: [['B1.+', 'SW1.1', [[-12, -8]]], ['SW1.2', 'C1.+', [[-2, -8]]], ['RB.1', '@-2,-4'], ['RB.2', 'Q1.B'], ['Q1.C', 'RC.2'], ['RC.1', 'LED1.K'], ['LED1.A', '@-12,-8', [[14, -14], [-12, -14]]], ['C1.−', '@-2,6', 'v'], ['Q1.E', '@8,6', 'v'], ['@8,6', 'B1.−', [[-12, 6]]]] } });
 
   les({ id: 'cap-code', t: 'Reading the code', s: 'Two digits and a number of zeros, in picofarads.',
     body: ['Small ceramic capacitors carry a three-digit code: two digits, then how many zeros follow, in picofarads (pF).',
@@ -506,6 +508,6 @@
       'Here a NC button holds a transistor off. Press it (open the loop) and the LED warns you.'],
     maths: [],
     tasks: [{ t: 'Press the NC button to “open a window”.', c: q => q.lit('LED1'), do: set('SW1', 'pressed', true) }],
-    circuit: { parts: [['battery9', 'B1', -12, 0, 3], ['resistor', 'R1', -4, -8, 1, { r: 10000 }], ['buttonnc', 'SW1', -4, 2, 1], ['npn', 'Q1', 4, -2, 0], ['resistor', 'RC', 5, -8, 1, { r: 470 }], ['led', 'LED1', 9, -12, 0, { color: 'red' }]],
-      wires: [['B1.+', 'R1.1', [[-12, -12], [-4, -12]]], ['R1.2', 'SW1.1', 'v'], ['SW1.1', 'Q1.B', [[-4, -2]]], ['SW1.2', '@-4,6', 'v'], ['@-4,6', 'B1.−', [[-12, 6]]], ['Q1.E', '@5,6', 'v'], ['@5,6', '@-4,6'], ['Q1.C', 'RC.2'], ['RC.1', 'LED1.K', [[5, -12]]], ['LED1.A', '@11,-13', [[11, -12]]], ['@11,-13', '@-4,-13'], ['@-4,-13', '@-4,-12']] } });
+    circuit: { parts: [['battery9', 'B1', -12, 0, 3], ['resistor', 'R1', -4, -8, 1, { r: 10000 }], ['buttonnc', 'SW1', -4, 2, 1], ['npn', 'Q1', 4, -2, 0], ['resistor', 'RC', 5, -8, 1, { r: 470 }], ['led', 'LED1', 9, -12, 2, { color: 'red' }]],
+      wires: [['B1.+', 'R1.1', [[-12, -12], [-4, -12]]], ['R1.2', 'SW1.1', 'v'], ['@-4,-2', 'Q1.B'], ['SW1.2', '@-4,6', 'v'], ['@-4,6', 'B1.−', [[-12, 6]]], ['Q1.E', '@5,6', 'v'], ['@5,6', '@-4,6'], ['Q1.C', 'RC.2'], ['RC.1', 'LED1.K', [[5, -12]]], ['LED1.A', '@11,-13', [[11, -12]]], ['@11,-13', '@-4,-13'], ['@-4,-13', '@-4,-12']] } });
 })();

@@ -9,7 +9,7 @@
   ch('transistors', 'Transistors', 'Current switches, gain, NPN and PNP, MOSFETs, touch switches, oscillators.');
 
   // NPN low-side switch used in several lessons
-  const npnSwitch = (rb, extra) => ({ parts: [['battery9', 'B1', -12, 0, 3], ['switch', 'S1', -6, -2, 0], ['resistor', 'RB', 0, -2, 0, { r: rb }], ['npn', 'Q1', 4, -2, 0], ['resistor', 'RC', 5, -8, 1, { r: 470 }], ['led', 'LED1', 9, -10, 0], ['ammeter', 'AB', 0, 4, 0]].concat(extra || []),
+  const npnSwitch = (rb, extra) => ({ parts: [['battery9', 'B1', -12, 0, 3], ['switch', 'S1', -6, -2, 0], ['resistor', 'RB', 0, -2, 0, { r: rb }], ['npn', 'Q1', 4, -2, 0], ['resistor', 'RC', 5, -8, 1, { r: 470 }], ['led', 'LED1', 9, -10, 2], ['ammeter', 'AB', 0, 4, 0]].concat(extra || []),
     wires: [['B1.+', 'S1.1', [[-12, -2]]], ['S1.2', 'RB.1'], ['RB.2', 'Q1.B'], ['Q1.C', 'RC.2'], ['RC.1', 'LED1.K', [[5, -10]]], ['LED1.A', '@13,-10'], ['@13,-10', '@-12,-10', [[13, -12], [-12, -12]]], ['@-12,-10', '@-12,-2'], ['Q1.E', 'AB.+', [[5, 8], [1, 8], [1, 6]]], ['AB.−', 'B1.−', [[-1, 8], [-12, 8]]]] });
 
   les({ id: 'tr-switch', t: 'A current switch', s: 'A small base current lets a big collector current flow.',
@@ -87,16 +87,16 @@
       { t: 'Make it bright (over 85 %).', c: q => q.prop('LDR1', 'light') > 85 && q.lit('LED1'), do: set('LDR1', 'light', 95) }],
     circuit: SL.INFO.ldr.demo() });
 
-  const nightLight = (top, bottom, extra) => ({ parts: [['battery9', 'B1', -14, 0, 3], top, bottom, ['resistor', 'RB', -2, 0, 0, { r: 10000 }], ['npn', 'Q1', 2, 0, 0], ['resistor', 'RC', 3, -8, 1, { r: 470 }], ['led', 'LED1', 7, -12, 0, { color: 'white' }]].concat(extra || []),
+  const nightLight = (top, bottom, extra) => ({ parts: [['battery9', 'B1', -14, 0, 3], top, bottom, ['resistor', 'RB', -2, 0, 0, { r: 10000 }], ['npn', 'Q1', 2, 0, 0], ['resistor', 'RC', 3, -8, 1, { r: 470 }], ['led', 'LED1', 7, -12, 2, { color: 'white' }]].concat(extra || []),
     wires: [['B1.+', top[1] + '.1', [[-14, -12], [-6, -12]]], [top[1] + '.2', bottom[1] + '.1', 'v'], [top[1] + '.2', 'RB.1', [[-6, 0]]], ['RB.2', 'Q1.B'], ['Q1.C', 'RC.2', 'v'], ['RC.1', 'LED1.K', [[3, -12]]], ['LED1.A', '@9,-14', [[9, -12]]], ['@9,-14', '@-14,-14'], ['@-14,-14', '@-14,-12'], [bottom[1] + '.2', '@-6,8', 'v'], ['@-6,8', 'B1.−', [[-14, 8]]], ['Q1.E', '@3,8', 'v'], ['@3,8', '@-6,8']] });
 
   les({ id: 'sen-night', t: 'Night light', s: 'LDR at the bottom of a divider: dark → transistor on.',
     body: ['Put the LDR at the bottom of a voltage divider and feed the middle to a transistor’s base.',
       'In daylight the LDR’s resistance is low, so the middle is near 0 V and the transistor is off. As it gets dark the LDR’s resistance soars, the middle rises above 0.65 V and the LED turns on — all by itself.'],
-    maths: ['Middle voltage = 9 × R(LDR) ÷ (10k + R(LDR)).'],
+    maths: ['Middle voltage = 9 × R(LDR) ÷ (100k + R(LDR)). The transistor needs about 0.65 V.'],
     tasks: [{ t: 'Daylight: LED off.', c: q => q.prop('LDR1', 'light') > 60 && !q.lit('LED1'), do: set('LDR1', 'light', 80) },
       { t: 'Slide the light down until the LED comes on.', c: q => q.prop('LDR1', 'light') < 50 && q.lit('LED1'), do: set('LDR1', 'light', 10) }],
-    circuit: nightLight(['resistor', 'R1', -6, -8, 1, { r: 10000 }], ['ldr', 'LDR1', -6, 4, 1, { light: 80 }]) });
+    circuit: nightLight(['resistor', 'R1', -6, -8, 1, { r: 100000 }], ['ldr', 'LDR1', -6, 4, 1, { light: 80 }]) });
 
   les({ id: 'sen-thermistor', t: 'Temperature sensor', s: 'A thermistor’s resistance falls as it warms.',
     body: ['An NTC thermistor is a resistor that drops in value as it gets hotter: 10 kΩ at 25 °C, about 3.6 kΩ at 50 °C.',
@@ -117,9 +117,9 @@
     body: ['Real sensor circuits need adjusting: every LDR is a little different and every room has different light. Replacing the fixed top resistor with a <b>trimmer</b> lets you set the switching point.',
       'Turn the trimmer so the LED comes on at dusk (around 30 % light) but not before.'],
     maths: ['Bigger top resistance → the middle needs a darker LDR to reach 0.65 V.'],
-    tasks: [{ t: 'With light at 30 %, adjust the trimmer until the LED just turns on.', c: q => Math.abs(q.prop('LDR1', 'light') - 30) <= 5 && q.lit('LED1'), do: q => { q.set('LDR1', 'light', 30); q.set('VR1', 'pos', 20); } },
+    tasks: [{ t: 'With light at 30 %, adjust the trimmer until the LED just turns on.', c: q => Math.abs(q.prop('LDR1', 'light') - 30) <= 5 && q.lit('LED1'), do: q => { q.set('LDR1', 'light', 30); q.set('VR1', 'pos', 25); } },
       { t: 'Check at 60 % light the LED stays off.', c: q => q.done(0) && q.prop('LDR1', 'light') >= 55 && !q.lit('LED1'), do: set('LDR1', 'light', 70) }],
-    circuit: (() => { const c = nightLight(['trimmer', 'VR1', -6, -8, 1, { r: 100000, pos: 50 }], ['ldr', 'LDR1', -6, 4, 1, { light: 30 }]); c.wires[1] = ['VR1.3', 'LDR1.1', 'v']; c.wires[2] = ['VR1.3', 'RB.1', [[-6, 0]]]; c.wires.push(['VR1.W', '@-6,-8']); c.wires.push(['@-6,-8', '@-6,-6']); return c; })() });
+    circuit: (() => { const c = nightLight(['trimmer', 'VR1', -6, -8, 1, { r: 2e6, pos: 80 }], ['ldr', 'LDR1', -6, 4, 1, { light: 30 }]); c.wires[1] = ['VR1.3', 'LDR1.1', 'v']; c.wires[2] = ['VR1.3', 'RB.1', [[-6, 0]]]; c.wires.push(['VR1.W', 'VR1.3', [[-4, -6]]]); return c; })() });
 
   les({ id: 'sen-hall', t: 'Hall-effect sensor', s: 'A chip that feels magnets.',
     body: ['A Hall-effect sensor contains a thin slice of semiconductor. A magnetic field pushes the current in it sideways and makes a tiny voltage, which the chip amplifies and turns into a clean on/off output.',
@@ -142,14 +142,19 @@
   const opBase = (extraParts, extraWires) => ({ parts: [['battery9', 'B1', -14, 0, 3], ['opamp', 'U1', 2, 0, 0]].concat(extraParts),
     wires: [['B1.+', '@-14,-12'], ['@-14,-12', '@2,-12'], ['@2,-12', 'U1.V+'], ['B1.−', '@-14,10'], ['@-14,10', '@2,10'], ['@2,10', 'U1.V−']].concat(extraWires) });
 
+  // op-amp U1 at (2,0): − (-1,-1), + (-1,1), out (5,0), V+ (2,-3), V− (2,3). Rails: + at y = −12, − at y = 10.
+  const potIn = [['pot', 'VR1', -8, 5, 1, { pos: 70 }]];
+  const potInW = [['VR1.1', '@-8,-12'], ['VR1.3', '@-8,10'], ['VR1.W', 'U1.+', [[-6, 1]]]];
+  const ledOutOp = (x) => ({ parts: [['resistor', 'R3', x, 3, 1, { r: 470 }], ['led', 'LED1', x, 8, 1]], wires: [['R3.2', 'LED1.A'], ['LED1.K', '@2,10']] });
+
   les({ id: 'op-compare', t: 'An op-amp compares', s: 'Output high if + is above −, low if not.',
     body: ['An op-amp has two inputs, + and −, and one output. Without anything else connected it is a <b>comparator</b>: if + is higher than −, the output goes to the top rail; if lower, to the bottom rail.',
-      'Here the − input sits at half the supply (4.5 V, from a divider). The knob sets the + input.'],
+      'Here the − input sits at half the supply (4.5 V, from the divider R1–R2). The knob sets the + input.'],
     maths: ['+ > − → output ≈ 9 V. + < − → output ≈ 0 V.'],
     tasks: [{ t: 'Turn the knob until the LED turns on.', c: q => q.lit('LED1'), do: set('VR1', 'pos', 20) },
       { t: 'Turn it back below the middle: LED off.', c: q => q.done(0) && !q.lit('LED1'), do: set('VR1', 'pos', 80) }],
-    circuit: opBase([['pot', 'VR1', -8, 1, 1, { pos: 70 }], ['resistor', 'R1', -4, -5, 1, { r: 10000 }], ['resistor', 'R2', -4, 5, 1, { r: 10000 }], ['resistor', 'R3', 8, 2, 1, { r: 470 }], ['led', 'LED1', 8, 8, 1]],
-      [['VR1.1', '@-8,-12', 'v'], ['VR1.3', '@-8,10', 'v'], ['VR1.W', 'U1.+', [[-10, 1], [-10, 3], [-2, 3], [-2, 1]]], ['R1.1', '@-4,-12', 'v'], ['R2.2', '@-4,10', 'v'], ['R1.2', 'R2.1'], ['R1.2', 'U1.−', [[-4, -1]]], ['U1.out', 'R3.1', [[8, 0]]], ['R3.2', 'LED1.A'], ['LED1.K', '@8,10', 'v'], ['@8,10', '@2,10']]) });
+    circuit: opBase([['resistor', 'R1', -12, -6, 1, { r: 10000 }], ['resistor', 'R2', -12, 4, 1, { r: 10000 }]].concat(potIn, ledOutOp(8).parts),
+      [['R1.1', '@-12,-12'], ['R2.2', '@-12,10'], ['R1.2', 'R2.1'], ['@-12,-1', 'U1.−']].concat(potInW, [['U1.out', 'R3.1', [[8, 0]]]], ledOutOp(8).wires)) });
 
   les({ id: 'op-follower', t: 'Voltage follower', s: 'Output wired to −: the output copies the + input.',
     body: ['Connect the output straight back to the − input. Now the op-amp pushes its output until its two inputs match — so the output simply <b>follows</b> the + input.',
@@ -157,43 +162,46 @@
     maths: ['Vout = V+ (gain = 1).'],
     tasks: [{ t: 'Set the knob so the output is about 3 V.', c: q => Math.abs(q.read('V1') - 3) < 0.25, do: set('VR1', 'pos', 67) },
       { t: 'Set about 6 V.', c: q => Math.abs(q.read('V1') - 6) < 0.25, do: set('VR1', 'pos', 33) }],
-    circuit: opBase([['pot', 'VR1', -8, 1, 1, { pos: 50 }], ['voltmeter', 'V1', 10, 4, 0]],
-      [['VR1.1', '@-8,-12', 'v'], ['VR1.3', '@-8,10', 'v'], ['VR1.W', 'U1.+', [[-10, 1], [-10, 3], [-2, 3], [-2, 1]]], ['U1.out', 'U1.−', [[6, 0], [6, -4], [-2, -4], [-2, -1]]], ['U1.out', 'V1.+', [[11, 0]]], ['V1.−', '@9,10', 'v'], ['@9,10', '@2,10']]) });
+    circuit: opBase(potIn.concat([['voltmeter', 'V1', 10, 4, 0]]),
+      potInW.concat([['U1.out', 'U1.−', [[6, 0], [6, -6], [-3, -6], [-3, -1]]], ['U1.out', 'V1.+', [[11, 0]]], ['V1.−', '@2,10', [[9, 10]]]])) });
 
   les({ id: 'op-gain', t: 'Amplifier with gain', s: 'Feed back only part of the output and it amplifies.',
-    body: ['Feed back only a fraction of the output, through a divider of two resistors. To make its inputs match, the op-amp must push its output higher: it <b>amplifies</b>.',
-      'With R1 = 10 kΩ and R2 = 10 kΩ the gain is 2: 1 V in gives 2 V out.'],
+    body: ['Feed back only a fraction of the output, through a divider of two resistors (R1 and R2). To make its inputs match, the op-amp must push its output higher: it <b>amplifies</b>.',
+      'With R1 = 10 kΩ and R2 = 10 kΩ the gain is 2: 1 V in gives 2 V out. V2 shows the input, V1 the output.'],
     maths: ['<div class="formula">Gain = 1 + R1 ÷ R2</div>'],
     tasks: [{ t: 'Set the input to about 2 V (meter V2) and read the output (V1).', c: q => Math.abs(q.read('V2') - 2) < 0.2 && Math.abs(q.read('V1') - 4) < 0.4, do: set('VR1', 'pos', 78) },
-      { t: 'Make the gain 3: change R1 to 20 kΩ.', c: q => Math.abs(q.prop('R1', 'r') - 20000) < 1, do: set('R1', 'r', 20000) }],
-    circuit: opBase([['pot', 'VR1', -8, 1, 1, { pos: 80 }], ['resistor', 'R1', 4, -6, 0, { r: 10000 }], ['resistor', 'R2', -3, -4, 1, { r: 10000 }], ['voltmeter', 'V1', 12, 4, 0], ['voltmeter', 'V2', -10, 6, 0, {}, false]],
-      [['VR1.1', '@-8,-12', 'v'], ['VR1.3', '@-8,10', 'v'], ['VR1.W', 'U1.+', [[-10, 1], [-10, 3], [-2, 3], [-2, 1]]], ['U1.−', 'R2.2', [[-3, -1]]], ['R2.1', '@-3,-6', 'v'], ['R2.1', 'R1.1', [[-3, -8], [2, -8], [2, -6]]], ['R1.2', '@7,0', [[7, -6]]], ['U1.out', 'V1.+', [[13, 0]]], ['V1.−', '@11,10', 'v'], ['@11,10', '@2,10'], ['V2.+', '@-9,3', 'v'], ['V2.−', '@-11,10', 'v'], ['@-11,10', '@-8,10']].map(w => w)) });
+      { t: 'Make the gain 3: change R1 to 20 kΩ.', c: q => Math.abs(q.prop('R1', 'r') - 20000) < 1 && Math.abs(q.read('V1') - 3 * q.read('V2')) < 0.5, do: set('R1', 'r', 20000) }],
+    circuit: opBase(potIn.concat([['resistor', 'R2', -3, 6, 1, { r: 10000 }], ['resistor', 'R1', 7, -6, 0, { r: 10000 }], ['voltmeter', 'V1', 12, 4, 0], ['voltmeter', 'V2', -11, -4, 0]]),
+      potInW.concat([['U1.−', '@-3,-1'], ['@-3,-1', 'R2.1'], ['R2.2', '@-3,10'], ['@-3,-1', 'R1.1', [[-3, -6]]], ['U1.out', '@9,0'], ['R1.2', '@9,0'], ['V1.+', '@9,0', [[13, 0]]], ['V1.−', '@2,10', [[11, 10]]], ['V2.+', '@-6,1', [[-10, 1]]], ['V2.−', '@-12,10']])) });
 
   les({ id: 'op-nightlight', t: 'Comparator night light', s: 'A sharp switch-over at a level you choose.',
     body: ['The transistor night light switches gradually. A comparator switches cleanly: the LDR divider goes to one input, a reference voltage from a trimmer to the other.',
       'When the light level crosses the reference, the output snaps from one rail to the other.'],
-    maths: [],
+    maths: ['Dark: the LDR’s resistance rises, so + rises above the − reference and the output goes high.'],
     tasks: [{ t: 'Turn the light down until the LED switches on.', c: q => q.lit('LED1'), do: set('LDR1', 'light', 10) },
       { t: 'And up again until it switches off.', c: q => q.done(0) && !q.lit('LED1'), do: set('LDR1', 'light', 80) }],
-    circuit: (() => { const c = opBase([['resistor', 'R1', -8, -5, 1, { r: 10000 }], ['ldr', 'LDR1', -8, 5, 1, { light: 70 }], ['trimmer', 'VR1', -3, 5, 1, { r: 10000, pos: 50 }], ['resistor', 'R3', 8, 2, 1, { r: 470 }], ['led', 'LED1', 8, 8, 1, { color: 'white' }]],
-      [['R1.1', '@-8,-12', 'v'], ['R1.2', 'LDR1.1'], ['LDR1.2', '@-8,10', 'v'], ['R1.2', 'U1.+', [[-6, -1], [-6, 3], [-2, 3], [-2, 1]]], ['VR1.1', '@-3,-12', [[-3, -2], [-4, -2], [-4, -12]]], ['VR1.3', '@-3,10', 'v'], ['VR1.W', 'U1.−', [[-1, 5], [-1, -1]]], ['U1.out', 'R3.1', [[8, 0]]], ['R3.2', 'LED1.A'], ['LED1.K', '@8,10', 'v'], ['@8,10', '@2,10']]); c.parts[1] = ['comparator', 'U1', 2, 0, 0]; return c; })() });
+    circuit: (() => { const o = ledOutOp(8); o.parts[1][5] = { color: 'white' }; const c = opBase([['resistor', 'R1', -12, -6, 1, { r: 10000 }], ['ldr', 'LDR1', -12, 4, 1, { light: 70 }], ['trimmer', 'VR1', -6, -6, 1, { r: 10000, pos: 50 }]].concat(o.parts),
+      [['R1.1', '@-12,-12'], ['LDR1.2', '@-12,10'], ['R1.2', 'LDR1.1'], ['@-12,1', 'U1.+'], ['VR1.1', '@-6,-12'], ['VR1.3', '@-6,10'], ['VR1.W', 'U1.−', [[-4, -1]]], ['U1.out', 'R3.1', [[8, 0]]]].concat(o.wires)); c.parts[1] = ['comparator', 'U1', 2, 0, 0]; return c; })() });
 
   les({ id: 'op-schmitt', t: 'Hysteresis (Schmitt trigger)', s: 'Two thresholds stop the output chattering.',
     body: ['At dusk the light never holds quite still. A plain comparator would flick on and off with every passing cloud.',
-      'Feed a little of the output back to the + input with a big resistor and the threshold moves once the output switches: the switch-on and switch-off levels are now different. That gap is called <b>hysteresis</b>.'],
-    maths: ['The bigger the feedback resistor, the smaller the gap.'],
-    tasks: [{ t: 'Raise the knob until the LED switches on. Note the level.', c: q => q.lit('LED1'), do: set('VR1', 'pos', 30) },
-      { t: 'Lower it slowly: it stays on below the switch-on level, then switches off lower down.', c: q => q.done(0) && !q.lit('LED1'), do: set('VR1', 'pos', 85) }],
-    circuit: opBase([['pot', 'VR1', -10, 1, 1, { pos: 80 }], ['resistor', 'RI', -5, 3, 0, { r: 10000 }], ['resistor', 'RF', 1, 6, 0, { r: 100000 }], ['resistor', 'R1', -2, -6, 1, { r: 10000 }], ['resistor', 'R2', -6, -4, 0, { r: 10000 }], ['resistor', 'R3', 9, 3, 1, { r: 470 }], ['led', 'LED1', 9, 8, 1]],
-      [['VR1.1', '@-10,-12', 'v'], ['VR1.3', '@-10,10', 'v'], ['VR1.W', '@-12,1'], ['@-12,1', '@-12,3'], ['@-12,3', 'RI.1'], ['RI.2', 'U1.+', [[-2, 3], [-2, 1]]], ['RF.1', '@-2,6', 'v'], ['@-2,6', '@-2,3'], ['RF.2', '@6,6'], ['@6,6', '@6,0'], ['R1.1', '@-2,-12', 'v'], ['R1.2', 'U1.−', [[-2, -1]]], ['R2.2', '@-2,-4'], ['R2.1', '@-8,10', [[-8, -4]]], ['U1.out', 'R3.1', [[9, 0]]], ['R3.2', 'LED1.A', [[9, 6]]], ['LED1.K', '@9,10', 'v'], ['@9,10', '@2,10']]) });
+      'Feed a little of the output back to the + input with a big resistor (RF) and the threshold moves once the output switches: the switch-on and switch-off levels are now different. That gap is called <b>hysteresis</b>.'],
+    maths: ['Here it switches on above about 4.9 V in and off below about 4.1 V. The bigger RF, the smaller the gap.'],
+    tasks: [{ t: 'Raise the input with the knob until the LED switches on.', c: q => q.lit('LED1'), do: set('VR1', 'pos', 40) },
+      { t: 'Lower it a little (to about 4.5 V, knob near 50 %): it stays on. Then lower it further until it switches off.', c: q => q.done(0) && !q.lit('LED1'), do: set('VR1', 'pos', 85) }],
+    circuit: opBase([['pot', 'VR1', -10, 5, 1, { pos: 80 }], ['resistor', 'RI', -5, 1, 0, { r: 10000 }], ['resistor', 'RF', 7, 6, 0, { r: 100000 }], ['resistor', 'R1', -12, -8, 1, { r: 10000 }], ['resistor', 'R2', -12, -2, 1, { r: 10000 }], ['resistor', 'R3', 12, 3, 1, { r: 470 }], ['led', 'LED1', 12, 8, 1]],
+      [['VR1.1', '@-10,-12'], ['VR1.3', '@-10,10'], ['VR1.W', 'RI.1', [[-8, 1]]], ['RI.2', 'U1.+'], ['@-2,1', 'RF.1', [[-2, 6]]], ['U1.out', '@9,0'], ['RF.2', '@9,0'], ['@9,0', 'R3.1', [[12, 0]]], ['R3.2', 'LED1.A'], ['LED1.K', '@2,10'], ['R1.1', '@-12,-12'], ['R1.2', 'R2.1'], ['R2.2', '@-12,10'], ['@-12,-5', 'U1.−', [[-3, -5], [-3, -1]]]]) });
 
   /* ============================== 10. THE 555 TIMER ============================== */
   ch('t555', 'The 555 timer', 'One-shots, flashers, tones and dimmers with the most famous chip.');
 
-  // 555 wiring shared by the astable lessons
-  const astable = (ra, rb, c, out, extra) => ({ parts: [['battery9', 'B1', -14, 0, 3], ['timer555', 'U1', 0, 0, 0], ['resistor', 'RA', -6, -9, 1, { r: ra }], ['resistor', 'RB', -2, -9, 0, { r: rb }], ['elcap', 'C1', -8, 5, 1, { c }]].concat(out.parts, extra || []),
-    wires: [['B1.+', '@-14,-14'], ['@-14,-14', '@4,-14'], ['U1.VCC', '@-3,-14', 'v'], ['U1.RESET', '@4,-5', [[3, 5], [5, 5], [5, -5], [4, -5]]], ['@4,-5', '@4,-14'], ['RA.1', '@-6,-14', 'v'], ['RA.2', 'U1.DIS', [[-6, -5], [-1, -5]]], ['RB.1', '@-4,-5', 'v'], ['RB.2', 'U1.THR', [[1, -9]]], ['U1.THR', 'U1.TRIG', [[1, -4], [-2, -4], [-2, 4], [-1, 4]]], ['C1.+', '@-2,1', [[-8, 1]]], ['C1.−', '@-8,10', 'v'], ['@-8,10', 'B1.−', [[-14, 10]]], ['U1.GND', '@-3,10', 'v'], ['@-3,10', '@-8,10']].concat(out.wires) });
-  const ledOut = { parts: [['resistor', 'R3', 6, 6, 0, { r: 470 }], ['led', 'LED1', 10, 8, 1]], wires: [['U1.OUT', 'R3.1', [[1, 6]]], ['R3.2', '@10,6'], ['@10,6', 'LED1.A'], ['LED1.K', '@10,10', 'v'], ['@10,10', '@-3,10']] };
+  // 555 U1 at (0,0): DIS (-4,-2), THR (-4,0), TRIG (-4,2) on the left, OUT (4,0) and CTRL (4,2) on the right, VCC (-1,-5) and RESET (1,-5) on top, GND (0,5) below.
+  // Battery on the left, + rail at y = −12, − rail at y = 10.
+  const rails555 = [['B1.+', '@-16,-12'], ['@-16,-12', '@1,-12'], ['B1.−', '@-16,10'], ['@-16,10', '@10,10'], ['U1.VCC', '@-1,-12'], ['U1.RESET', '@1,-12'], ['U1.GND', '@0,10']];
+  const astable = (ra, rb, c, out, extra) => ({ parts: [['battery9', 'B1', -16, 0, 3], ['timer555', 'U1', 0, 0, 0], ['resistor', 'RA', -8, -7, 1, { r: ra }], ['resistor', 'RB', -8, 1, 1, { r: rb }], ['elcap', 'C1', -6, 6, 1, { c }]].concat(out.parts, (extra || {}).parts || []),
+    wires: rails555.concat([['RA.1', '@-8,-12'], ['RA.2', 'U1.DIS', [[-8, -2]]], ['@-8,-2', 'RB.1'], ['RB.2', 'U1.TRIG', [[-4, 3]]], ['U1.THR', 'U1.TRIG'], ['C1.+', '@-6,3'], ['C1.−', '@-6,10']], out.wires, (extra || {}).wires || []) });
+  const ledOut = { parts: [['resistor', 'R3', 7, 0, 0, { r: 470 }], ['led', 'LED1', 10, 4, 1]], wires: [['U1.OUT', 'R3.1'], ['R3.2', 'LED1.A', [[10, 0]]], ['LED1.K', '@10,10']] };
+  const scopeOut = (tb, vd) => ({ parts: [['scope', 'SC1', 14, -5, 0, { tb, vd }]], wires: [['SC1.CH1', 'U1.OUT', [[12, -1], [4, -1]]], ['SC1.GND', '@16,10'], ['@16,10', '@10,10']] });
 
   les({ id: 't555-oneshot', t: 'One-shot timer', s: 'Press once: the output stays high for a set time.',
     body: ['The 555 is a timer on a chip — one of the most used chips ever made. Inside are two comparators, a memory (flip-flop) and a discharge switch.',
@@ -201,16 +209,16 @@
     maths: ['<div class="formula">t = 1.1 × R × C</div>1.1 × 100 kΩ × 22 µF ≈ 2.4 s.'],
     tasks: [{ t: 'Tap the button: the LED stays on for about 2 seconds.', c: q => q.ever('LED1'), do: q => { q.set('SW1', 'pressed', true); q.wait(0.1); q.set('SW1', 'pressed', false); }, wait: 0.5 },
       { t: 'Double the capacitor to 47 µF for a longer pulse.', c: q => q.prop('C1', 'c') >= 4.5e-5, do: set('C1', 'c', 47e-6) }],
-    circuit: { parts: [['battery9', 'B1', -14, 0, 3], ['timer555', 'U1', 0, 0, 0], ['resistor', 'RT', -2, -9, 1, { r: 100000 }], ['elcap', 'C1', -8, 2, 1, { c: 22e-6 }], ['resistor', 'RP', -11, -6, 1, { r: 10000 }], ['button', 'SW1', -11, 6, 1]].concat(ledOut.parts),
-      wires: [['B1.+', '@-14,-14'], ['@-14,-14', '@4,-14'], ['U1.VCC', '@-3,-14', 'v'], ['U1.RESET', '@4,-5', [[3, 5], [5, 5], [5, -5], [4, -5]]], ['@4,-5', '@4,-14'], ['RT.1', '@-2,-14', 'v'], ['RT.2', 'U1.DIS', [[-2, -5], [-1, -5]]], ['U1.DIS', 'U1.THR', [[-1, -4], [1, -4]]], ['C1.+', '@-8,-4', 'v'], ['@-8,-4', '@-1,-4'], ['C1.−', '@-8,10', 'v'], ['RP.1', '@-11,-14', 'v'], ['RP.2', 'SW1.1'], ['RP.2', 'U1.TRIG', [[-11, 3], [-1, 3]]], ['SW1.2', '@-11,10', 'v'], ['@-11,10', 'B1.−', [[-14, 10]]], ['@-8,10', '@-11,10'], ['U1.GND', '@-3,10', 'v'], ['@-3,10', '@-8,10']].concat(ledOut.wires) });
+    circuit: { parts: [['battery9', 'B1', -16, 0, 3], ['timer555', 'U1', 0, 0, 0], ['resistor', 'RT', -8, -7, 1, { r: 100000 }], ['elcap', 'C1', -11, 0, 1, { c: 22e-6 }], ['resistor', 'RP', -6, -8, 1, { r: 10000 }], ['button', 'SW1', -6, 6, 1]].concat(ledOut.parts),
+      wires: rails555.concat([['RT.1', '@-8,-12'], ['RT.2', 'U1.DIS', [[-8, -2]]], ['U1.DIS', 'U1.THR'], ['C1.+', '@-8,-2'], ['C1.−', '@-11,10'], ['RP.1', '@-6,-12'], ['RP.2', 'U1.TRIG', [[-6, 2]]], ['SW1.1', '@-6,2'], ['SW1.2', '@-6,10']], ledOut.wires) } });
 
   les({ id: 't555-flash', t: 'Flasher', s: 'Wired to restart itself, the 555 never stops.',
     body: ['Join TRIG to THR and add a second resistor and the 555 restarts itself every time: it is <b>astable</b>. The capacitor charges through RA + RB to ⅔ VCC, discharges through RB to ⅓ VCC, and repeats.',
-      'The output is a square wave: the LED flashes on its own. The scope shows the capacitor’s saw-tooth.'],
+      'The output is a square wave: the LED flashes on its own, and the scope draws the output switching between 0 V and 9 V.'],
     maths: ['<div class="formula">f ≈ 1.44 ÷ ((RA + 2·RB) × C)</div>1.44 ÷ ((1k + 2 × 47k) × 10 µF) ≈ 1.5 Hz.'],
     tasks: [{ t: 'Watch the LED flash by itself.', c: q => q.ever('LED1') && q.t > 1.5 && q.rt('U1').f > 0.5, do: () => {}, wait: 2 },
       { t: 'Make it flash about twice as fast: halve the capacitor (4.7 µF).', c: q => q.prop('C1', 'c') <= 5e-6, do: set('C1', 'c', 4.7e-6) }],
-    circuit: astable(1000, 47000, 10e-6, ledOut, [['scope', 'SC1', -20, -2, 0, { tb: 5, vd: 2 }]]) });
+    circuit: astable(1000, 47000, 10e-6, ledOut, scopeOut(2, 2)) });
 
   les({ id: 't555-duty', t: 'Duty cycle', s: 'Long on, short off — set by the two resistors.',
     body: ['The output is high while the capacitor charges through RA + RB and low while it discharges through RB alone. So the high part is always a little longer.',
@@ -224,15 +232,15 @@
       'Turn on sound (speaker icon) and change RB to play different notes. A 555 like this is the heart of many sirens and toy keyboards.'],
     maths: ['10 nF, 1 kΩ, 68 kΩ: f ≈ 1.44 ÷ (137 kΩ × 10 nF) ≈ 1 kHz.'],
     tasks: [{ t: 'Turn sound on and listen. Then change RB to 33 kΩ: a higher note.', c: q => q.prop('RB', 'r') <= 34000 && q.rt('U1').f > 1000, do: set('RB', 'r', 33000), wait: 0.3 }],
-    circuit: astable(1000, 68000, 10e-9, { parts: [['elcap', 'C2', 6, 6, 0, { c: 100e-6 }], ['speaker', 'SPK1', 10, 8, 1]], wires: [['U1.OUT', 'C2.+', [[1, 6]]], ['C2.−', '@10,6'], ['@10,6', 'SPK1.1'], ['SPK1.2', '@10,10', 'v'], ['@10,10', '@-3,10']] }) });
+    circuit: astable(1000, 68000, 10e-9, { parts: [['elcap', 'C2', 7, 0, 0, { c: 100e-6 }], ['speaker', 'SPK1', 10, 4, 1]], wires: [['U1.OUT', 'C2.+'], ['C2.−', 'SPK1.1', [[10, 0]]], ['SPK1.2', '@10,10']] }) });
 
   les({ id: 't555-pwm', t: 'PWM dimmer', s: 'Switch fast; vary the on-time to dim.',
     body: ['A resistor dims an LED by wasting power as heat. <b>Pulse-width modulation</b> (PWM) switches the LED fully on and off hundreds of times a second; your eye sees the average.',
       'Two diodes let the potentiometer set the charge and discharge times separately: turn it and the on-time changes while the frequency stays about the same.'],
     maths: ['Brightness ≈ duty cycle. 25 % on = a quarter brightness.'],
     tasks: [{ t: 'Turn the knob to one end, then the other: watch the LED dim and brighten.', c: q => q.prop('VR1', 'pos') < 15 || q.prop('VR1', 'pos') > 85, do: set('VR1', 'pos', 95), wait: 0.3 }],
-    circuit: { parts: [['battery9', 'B1', -14, 0, 3], ['timer555', 'U1', 0, 0, 0], ['resistor', 'RA', -4, -11, 0, { r: 1000 }], ['pot', 'VR1', -6, -6, 1, { r: 100000, pos: 50 }], ['diode', 'D1', -10, -2, 3], ['diode', 'D2', -6, 0, 1], ['capacitor', 'C1', -8, 7, 1, { c: 100e-9 }], ['scope', 'SC1', 16, -2, 0, { tb: 0.01, vd: 5 }]].concat(ledOut.parts),
-      wires: [['B1.+', '@-14,-14'], ['@-14,-14', '@4,-14'], ['U1.VCC', '@-3,-14', 'v'], ['U1.RESET', '@4,-5', [[3, 5], [5, 5], [5, -5], [4, -5]]], ['@4,-5', '@4,-14'], ['RA.1', '@-6,-14', [[-6, -11]]], ['RA.2', 'U1.DIS', [[-1, -11]]], ['VR1.W', '@-1,-6'], ['VR1.1', 'D1.K', [[-10, -8]]], ['VR1.3', 'D2.A'], ['D1.A', '@-10,3', 'v'], ['D2.K', '@-6,3', 'v'], ['@-10,3', '@-6,3'], ['@-6,3', 'U1.TRIG', [[-1, 3]]], ['U1.TRIG', 'U1.THR', [[-2, 3], [-2, -4], [1, -4]]], ['C1.1', '@-8,3', 'v'], ['C1.2', '@-8,10', 'v'], ['@-8,10', 'B1.−', [[-14, 10]]], ['U1.GND', '@-3,10', 'v'], ['@-3,10', '@-8,10'], ['SC1.CH1', '@14,6', [[14, 1]]], ['@14,6', '@10,6'], ['SC1.GND', '@18,10', 'v'], ['@18,10', '@10,10']].concat(ledOut.wires) });
+    circuit: { parts: [['battery9', 'B1', -16, 0, 3], ['timer555', 'U1', 0, 0, 0], ['resistor', 'RA', -6, -8, 1, { r: 1000 }], ['pot', 'VR1', -10, -4, 0, { r: 100000, pos: 50 }], ['diode', 'D1', -12, 0, 1], ['diode', 'D2', -8, 0, 3], ['capacitor', 'C1', -10, 6, 1, { c: 100e-9 }]].concat(ledOut.parts, scopeOut(0.01, 5).parts),
+      wires: rails555.concat([['RA.1', '@-6,-12'], ['VR1.W', 'RA.2'], ['RA.2', 'U1.DIS', [[-6, -2]]], ['VR1.1', 'D1.A'], ['VR1.3', 'D2.K'], ['D1.K', 'U1.TRIG', 'v'], ['U1.THR', 'U1.TRIG'], ['C1.1', '@-10,2'], ['C1.2', '@-10,10']], ledOut.wires, scopeOut(0.01, 5).wires) } });
 
   /* ============================== 11. LOGIC ============================== */
   ch('logic', 'Logic & digital', 'Gates, NAND, latches, flip-flops, counters, displays, adding.');
@@ -287,9 +295,9 @@
     body: ['A D flip-flop is a latch with a gate on it: it only listens at the moment its clock input rises from 0 to 1. Then Q takes the value of D and holds it.',
       'Set D with the switch, then press the clock button. Change D without clocking: Q does not change.'],
     maths: ['Q(next) = D at the rising clock edge.'],
-    tasks: [{ t: 'Set D = 1, then press the clock.', c: q => q.prop('S1', 'on') && q.lit('LED1'), do: q => { q.set('S1', 'on', true); q.set('SW1', 'pressed', true); q.wait(0.1); q.set('SW1', 'pressed', false); } },
-      { t: 'Set D = 0 without clocking: Q stays 1. Then clock to clear it.', c: q => q.done(0) && !q.prop('S1', 'on') && !q.lit('LED1'), do: q => { q.set('S1', 'on', false); q.set('SW1', 'pressed', true); q.wait(0.1); q.set('SW1', 'pressed', false); } }],
-    circuit: (() => { const d = SL.INFO.dff.demo(); d.parts.push(['resistor', 'RD', -4, 4, 1, { r: 10000 }]); return d; })() });
+    tasks: [{ t: 'Set D = 1, then press the clock.', c: q => q.prop('S1', 'on') && q.lit('LED1'), do: q => { q.set('S1', 'on', true); q.wait(0.3); q.set('SW1', 'pressed', true); q.wait(0.1); q.set('SW1', 'pressed', false); } },
+      { t: 'Set D = 0 without clocking: Q stays 1. Then clock to clear it.', c: q => q.done(0) && !q.prop('S1', 'on') && !q.lit('LED1'), do: q => { q.set('S1', 'on', false); q.wait(0.3); q.set('SW1', 'pressed', true); q.wait(0.1); q.set('SW1', 'pressed', false); } }],
+    circuit: SL.INFO.dff.demo() });
 
   les({ id: 'logic-counter', t: 'Binary counter', s: 'Each clock pulse adds one, in binary.',
     body: ['Chain flip-flops and you get a counter. Each clock pulse adds one to the number stored on its outputs, in binary: Q0 is worth 1, Q1 2, Q2 4 and Q3 8.',
@@ -305,9 +313,10 @@
       'A decoder chip does the translation: give it a number in binary on A–D and it lights the right segments. Fed by a counter, it shows the count. (Each real segment would need its own resistor; this demo leaves them out to keep the drawing clear — the decoder’s outputs are current-limited.)'],
     maths: ['Segments for each digit are stored inside the decoder as a little table.'],
     tasks: [{ t: 'Watch the display count up. Wait until it shows 9.', c: q => q.rt('U2').q && (q.rt('U1').q || []).join('') === '1001', do: () => {}, wait: 10 }],
-    circuit: { parts: [['clock', 'CLK1', -12, -4, 0, { f: 1 }], ['counter', 'U1', -4, -2, 0], ['decoder7', 'U2', 6, 0, 0], ['seg7', 'DIS1', 16, 0, 0], ['ground', 'GND1', 16, 8, 0]],
+    circuit: { parts: [['clock', 'CLK1', -12, -4, 0, { f: 1 }], ['counter', 'U1', -4, -2, 0], ['decoder7', 'U2', 6, 0, 0], ['seg7', 'DIS1', 22, 0, 0], ['ground', 'GND1', 22, 6, 0]],
       wires: [['CLK1.OUT', 'U1.CLK', [[-9, -4], [-9, -3]]], ['U1.Q0', 'U2.A', [[0, -5], [2, -5], [2, -3]]], ['U1.Q1', 'U2.B', [[0, -3], [1, -3], [1, -1]]], ['U1.Q2', 'U2.C', [[0, -1], [0, 0], [3, 0], [3, 1]]], ['U1.Q3', 'U2.D', [[-1, 1], [-1, 3]]],
-        ['U2.a', 'DIS1.a', [[17, -6]]], ['U2.b', 'DIS1.b', [[11, -4], [11, -7], [18, -7]]], ['U2.c', 'DIS1.c', [[12, -2], [12, 7], [17, 7]]], ['U2.d', 'DIS1.d', [[11, 0], [11, 6], [15, 6]]], ['U2.e', 'DIS1.e', [[10, 2], [10, 5], [14, 5]]], ['U2.f', 'DIS1.f', [[13, 4], [13, -5], [15, -5]]], ['U2.g', 'DIS1.g', [[14, 6], [14, 9], [12, 9], [12, -8], [14, -8]]], ['DIS1.−', 'GND1.GND', [['16', 4].map(Number)]]] } });
+        ['U2.a', 'DIS1.a', [[23, -6]]], ['U2.b', 'DIS1.b', [[11, -4], [11, -8], [24, -8]]], ['U2.c', 'DIS1.c', [[15, -2], [15, 7], [23, 7]]], ['U2.d', 'DIS1.d', [[16, 0], [16, 6], [21, 6]]], ['U2.e', 'DIS1.e', [[17, 2], [17, 5], [20, 5]]],
+        ['U2.f', 'DIS1.f', [[12, 4], [12, 9], [27, 9], [27, -10], [21, -10]]], ['U2.g', 'DIS1.g', [[13, 6], [13, 10], [26, 10], [26, -9], [20, -9]]], ['DIS1.8', 'GND1.GND']] } });
 
   les({ id: 'logic-adder', t: 'Adding in binary: half adder', s: 'XOR gives the sum, AND the carry.',
     body: ['Add two one-bit numbers: 0 + 0 = 0, 0 + 1 = 1, 1 + 1 = 10 in binary (0, carry 1).',
@@ -353,7 +362,7 @@
     tasks: [{ t: 'Watch a full cycle: see red, amber and green each light.', c: q => q.ever('LR') && q.ever('LA') && q.ever('LG'), do: () => {}, wait: 4 },
       { t: 'Slow the clock to 0.5 Hz.', c: q => q.prop('CLK1', 'f') <= 0.6, do: set('CLK1', 'f', 0.5) }],
     circuit: { parts: [['clock', 'CLK1', -12, -4, 0, { f: 2 }], ['counter', 'U1', -4, -2, 0], ['not', 'G1', 6, -8, 0], ['led', 'LR', 12, -8, 0, { color: 'red' }], ['led', 'LA', 12, -3, 0, { color: 'yellow' }], ['led', 'LG', 12, 2, 0, { color: 'green' }], ['resistor', 'R1', 20, 0, 1, { r: 220 }], ['ground', 'GND1', 20, 6, 0]],
-      wires: [['CLK1.OUT', 'U1.CLK', [[-7, -4], [-7, -3]]], ['U1.Q0', 'LA.A', [[1, -5], [1, -3]]], ['U1.Q1', 'G1.A', [[2, -3], [2, -8]]], ['U1.Q1', 'LG.A', [[2, -3], [2, 2]]], ['G1.Y', 'LR.A'], ['LR.K', '@16,-8'], ['LA.K', '@16,-3'], ['LG.K', '@16,2'], ['@16,-8', '@16,2'], ['@16,-2', '@20,-2']] } });
+      wires: [['CLK1.OUT', 'U1.CLK', [[-7, -4], [-7, -3]]], ['U1.Q0', 'LA.A', [[1, -5], [1, -3]]], ['U1.Q1', 'G1.A', [[2, -3], [2, -8]]], ['U1.Q1', 'LG.A', [[2, -3], [2, 2]]], ['G1.Y', 'LR.A'], ['LR.K', '@16,-8'], ['LA.K', '@16,-3'], ['LG.K', '@16,2'], ['@16,-8', '@16,2'], ['@16,-2', 'R1.1'], ['R1.2', 'GND1.GND'], ['U1.RST', '@-7,6', 'v'], ['@-7,6', 'GND1.GND']] } });
 
   les({ id: 'proj-alarm', t: 'Latching alarm', s: 'Once triggered, it keeps ringing until reset.',
     body: ['A burglar alarm must keep sounding even after the door is closed again. A relay can hold itself on: one of its own contacts feeds its coil.',
@@ -361,17 +370,17 @@
     maths: [],
     tasks: [{ t: 'Open the door (tap the reed switch), then close it again: the buzzer keeps going.', c: q => q.prop('RS1', 'magnet') && q.rt('BZ1').on, do: q => { q.set('RS1', 'magnet', false); q.wait(0.3); q.set('RS1', 'magnet', true); } },
       { t: 'Press reset to silence it.', c: q => q.done(0) && !q.rt('BZ1').on, do: q => { q.set('SW1', 'pressed', true); q.wait(0.2); q.set('SW1', 'pressed', false); } }],
-    circuit: { parts: [['battery9', 'B1', -16, 0, 3], ['resistor', 'R1', -8, -8, 1, { r: 10000 }], ['reed', 'RS1', -8, 2, 1, { magnet: true }], ['npn', 'Q1', 0, -2, 0], ['relay', 'K1', 6, -12, 0], ['buttonnc', 'SW1', 13, -18, 0], ['buzzer', 'BZ1', 14, -6, 1], ['diode', 'D1', 1, -12, 3]],
-      wires: [['B1.+', '@-16,-22'], ['@-16,-22', '@10,-22'], ['R1.1', '@-8,-22', 'v'], ['R1.2', 'RS1.1', 'v'], ['RS1.1', 'Q1.B', [[-8, -2]]], ['RS1.2', '@-8,8', 'v'], ['@-8,8', 'B1.−', [[-16, 8]]], ['Q1.E', '@1,8', 'v'], ['@1,8', '@-8,8'], ['Q1.C', 'K1.coil−', [[1, -10], [3, -10]]], ['K1.coil+', '@3,-20', 'v'], ['@3,-20', '@11,-20'], ['@11,-20', '@11,-18'], ['SW1.2', '@15,-22', 'v'], ['@15,-22', '@10,-22'], ['K1.COM', '@9,-16', [[9, -12]]], ['@9,-16', '@11,-16'], ['@11,-16', '@11,-18'], ['K1.NO', '@9,-10', [[9, -14], [10, -14], [10, -10]]], ['@9,-10', '@3,-10'], ['D1.K', '@1,-14', 'v'], ['@1,-14', '@3,-14'], ['@3,-14', '@3,-20'], ['D1.A', '@1,-10', 'v'], ['BZ1.+', '@14,-22', 'v'], ['BZ1.−', '@14,8', 'v'], ['@14,8', '@1,8']] } });
+    circuit: { parts: [['battery9', 'B1', -16, 0, 3], ['resistor', 'R1', -8, -6, 1, { r: 10000 }], ['reed', 'RS1', -8, 4, 1, { magnet: true }], ['npn', 'Q1', 0, -1, 0], ['buttonnc', 'SW1', 6, -14, 0], ['relay', 'K1', 12, -8, 0], ['diode', 'D1', 6, -8, 3], ['buzzer', 'BZ1', 3, -8, 1]],
+      wires: [['B1.+', '@-16,-14'], ['@-16,-14', 'SW1.1'], ['B1.−', '@-16,8'], ['@-16,8', '@17,8'], ['R1.1', '@-8,-14'], ['R1.2', 'RS1.1'], ['RS1.2', '@-8,8'], ['@-8,-1', 'Q1.B'], ['Q1.E', '@1,8'], ['SW1.2', 'K1.coil+', [[9, -14]]], ['D1.K', 'K1.coil+'], ['D1.A', 'K1.coil−'], ['BZ1.+', 'D1.K'], ['BZ1.−', 'D1.A'], ['K1.coil−', 'Q1.C', [[9, -3]]], ['K1.COM', '@9,-3', [[16, -8], [16, -3]]], ['K1.NO', '@17,8', [[17, -10]]]] } });
 
   les({ id: 'proj-garden', t: 'Solar garden light', s: 'Charges by day, glows by night.',
     body: ['A garden light charges a battery (here a big capacitor) from a small solar panel by day. A diode stops the capacitor flowing back into the panel at night.',
-      'A transistor watches the panel: while it makes voltage, the base is held low and the LED is off. In the dark, the base resistor turns the transistor on and the stored charge lights the LED.'],
+      'Transistor Q2 watches the panel: while the sun shines it turns on and holds Q1’s base low, so the LED is off. In the dark Q2 turns off, RB turns Q1 on, and the stored charge lights the LED.'],
     maths: ['Energy in a capacitor: E = ½ C V².'],
     tasks: [{ t: 'Let the sun charge it (light 100 %) for a few seconds.', c: q => q.prop('PV1', 'light') >= 90 && q.rt('C1').Vc > 2, do: set('PV1', 'light', 100), wait: 4 },
       { t: 'Night: turn the light to 0. The LED glows from the stored charge.', c: q => q.prop('PV1', 'light') < 5 && q.lit('LED1'), do: set('PV1', 'light', 0), wait: 0.2 }],
-    circuit: { parts: [['solar', 'PV1', -14, 0, 3, { light: 20 }], ['schottky', 'D1', -8, -6, 0], ['elcap', 'C1', -2, 0, 1, { c: 0.5, vmax: 6.3 }], ['resistor', 'RB', 4, -4, 1, { r: 47000 }], ['npn', 'Q1', 8, 2, 0], ['resistor', 'R2', 2, 8, 0, { r: 10000 }], ['resistor', 'RC', 9, -4, 1, { r: 47 }], ['led', 'LED1', 13, -6, 0, { color: 'white' }]],
-      wires: [['PV1.+', 'D1.A', [[-14, -6]]], ['D1.K', '@-2,-6'], ['@-2,-6', 'C1.+'], ['@-2,-6', '@4,-8'], ['RB.1', '@4,-8', 'v'], ['RB.2', 'Q1.B', [[4, 2]]], ['PV1.+', 'R2.1', [[-16, -6], [-16, 8]]], ['R2.2', '@5,8'], ['@5,8', '@5,2'], ['Q1.C', 'RC.2'], ['RC.1', 'LED1.K', [[9, -8], [11, -8], [11, -6]]], ['LED1.A', '@15,-8', [[15, -6]]], ['@15,-8', '@11,-9'], ['@11,-9', '@4,-9'], ['@4,-9', '@4,-8'], ['C1.−', '@-2,12', 'v'], ['PV1.−', '@-14,12', 'v'], ['@-14,12', '@9,12'], ['Q1.E', '@9,12', 'v']] } });
+    circuit: { parts: [['solar', 'PV1', -14, 0, 3, { light: 20 }], ['schottky', 'D1', -9, -10, 0], ['elcap', 'C1', -4, -4, 1, { c: 0.1, vmax: 6.3 }], ['resistor', 'RB', 4, -5, 1, { r: 47000 }], ['npn', 'Q1', 8, 3, 0], ['resistor', 'RC', 9, -2, 1, { r: 47 }], ['led', 'LED1', 9, -7, 1], ['npn', 'Q2', 2, 4, 0], ['resistor', 'R2', -10, 4, 0, { r: 10000 }], ['resistor', 'R3', -2, 6, 1, { r: 10000 }]],
+      wires: [['PV1.+', 'D1.A', [[-14, -10]]], ['D1.K', '@9,-10'], ['C1.+', '@-4,-10'], ['@9,-10', 'LED1.A'], ['LED1.K', 'RC.1'], ['RC.2', 'Q1.C'], ['RB.1', '@4,-10'], ['RB.2', 'Q1.B', [[4, 3]]], ['Q2.C', '@4,2'], ['R2.2', 'Q2.B', 'v'], ['R2.1', 'PV1.+', [[-12, -2]]], ['PV1.−', '@-14,8'], ['@-14,8', '@9,8'], ['C1.−', '@-4,8'], ['Q1.E', '@9,8'], ['Q2.E', '@3,8']] } });
 
   SL.lessonDemo = id => { const l = SL.LESSONS.find(x => x.id === id); return l ? JSON.parse(JSON.stringify(l.circuit)) : { parts: [], wires: [] }; };
 })();
