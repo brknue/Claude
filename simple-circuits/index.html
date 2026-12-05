@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple Circuits — electronics basics</title>
+<meta name="description" content="A plain electronics course: short lessons with circuit diagrams, calculators and a simple circuit solver. No sign-up, no tracking.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 8h4l1-3 2 6 2-6 1 3h4' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E">
+<style>
+  :root { --bg: #fff; --fg: #111; --mut: #555; --line: #ccc; --soft: #f3f3f3; }
+  [data-theme=dark] { --bg: #111; --fg: #e8e8e8; --mut: #a0a0a0; --line: #3a3a3a; --soft: #1c1c1c; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: inherit; }
+  header { border-bottom: 1px solid var(--line); }
+  .bar { max-width: 820px; margin: 0 auto; padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; }
+  .bar b { font-size: 18px; margin-right: auto; }
+  .bar b a { text-decoration: none; }
+  nav { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  nav a[aria-current] { font-weight: 700; text-decoration-thickness: 2px; }
+  main { max-width: 820px; margin: 0 auto; padding: 8px 16px 60px; }
+  h1 { font-size: 28px; line-height: 1.25; margin: 22px 0 8px; }
+  h2 { font-size: 21px; margin: 28px 0 8px; }
+  h3 { font-size: 18px; margin: 20px 0 6px; }
+  p, li { max-width: 68ch; }
+  .mut { color: var(--mut); }
+  ol.toc { padding-left: 1.6em; }
+  ol.toc li { margin: 3px 0; }
+  .done::after { content: " (done)"; color: var(--mut); font-size: 14px; }
+  figure { margin: 16px 0; }
+  figure svg { display: block; max-width: 100%; height: auto; color: var(--fg); }
+  figcaption { color: var(--mut); font-size: 14px; }
+  .box { border: 1px solid var(--line); padding: 12px 14px; margin: 16px 0; }
+  .box h3 { margin-top: 0; }
+  button, input, select, textarea { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--fg); border-radius: 0; padding: 6px 10px; }
+  button { cursor: pointer; background: var(--soft); }
+  button:hover { background: var(--line); }
+  input, select { min-width: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 8px 0; }
+  .row label { display: flex; flex-direction: column; font-size: 14px; color: var(--mut); gap: 2px; }
+  .row label input, .row label select { width: 9em; color: var(--fg); }
+  .out { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; white-space: pre-wrap; margin: 8px 0 0; }
+  .pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 30px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .quiz label { display: block; margin: 4px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 5px 6px; text-align: left; vertical-align: middle; }
+  td input, td select { width: 100%; padding: 4px 6px; }
+  .scroll { overflow-x: auto; }
+  .warn { border-left: 3px solid var(--fg); padding-left: 10px; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; }
+  footer { max-width: 820px; margin: 0 auto; padding: 20px 16px 40px; border-top: 1px solid var(--line); color: var(--mut); font-size: 14px; }
+  :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  @media (max-width: 560px) { body { font-size: 16px; } h1 { font-size: 24px; } .row label input, .row label select { width: 7.5em; } }
+  @media (max-width: 640px) {
+    #tbl thead { display: none; }
+    #tbl tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    #tbl td { border: 0; padding: 0; }
+    #tbl td[data-l]::before { content: attr(data-l); display: block; font-size: 13px; color: var(--mut); }
+    #tbl td:last-child { align-self: end; }
+  }
+  @media print { header, footer, .pager, button { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <b><a href="#">Simple Circuits</a></b>
+    <nav>
+      <a href="#lessons">Lessons</a>
+      <a href="#calc">Calculators</a>
+      <a href="#solver">Circuit solver</a>
+      <a href="#" id="theme" role="button">Dark</a>
+    </nav>
+  </div>
+</header>
+<main id="main"></main>
+<footer>Simple Circuits. A plain version of <a href="../spark-lab/">Spark Lab</a>. No cookies, no tracking: your progress and circuits are saved only in this browser.</footer>
+<script>
+(function () {
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('simple-circuits:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('simple-circuits:' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+
+/* ---------- theme ---------- */
+function setTheme(t) { document.documentElement.dataset.theme = t; $('#theme').textContent = t === 'dark' ? 'Light' : 'Dark'; }
+setTheme(store.get('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('#theme').addEventListener('click', e => { e.preventDefault(); const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; setTheme(t); store.set('theme', t); });
+
+/* ---------- numbers ---------- */
+const SI = { p: 1e-12, n: 1e-9, u: 1e-6, 'µ': 1e-6, m: 1e-3, k: 1e3, K: 1e3, M: 1e6, G: 1e9 };
+function num(s) {
+  s = String(s).trim().replace(',', '.').replace(/\s+/g, '').replace(/(ohm|Ω|v|V|a|A|f|F|hz|Hz|w|W|s)$/,'');
+  const m = s.match(/^([-+]?\d*\.?\d+(?:e[-+]?\d+)?)([pnuµmkKMG]?)(\d*)$/);
+  if (!m) return NaN;
+  let v = parseFloat(m[1]); if (m[2]) v *= SI[m[2]];
+  if (m[3]) v += parseFloat('0.' + m[3]) * (SI[m[2]] || 1); // 4k7 = 4.7k
+  return v;
+}
+function fmt(v, u) {
+  if (!isFinite(v)) return '—';
+  const a = Math.abs(v);
+  if (a < 1e-12) return '0 ' + u;
+  const P = [[1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p']];
+  for (const [f, p] of P) if (a >= f * 0.9995) return +(v / f).toPrecision(3) + ' ' + p + u;
+  return v.toExponential(2) + ' ' + u;
+}
+
+/* ---------- schematic drawing (black lines only) ---------- */
+const SYM = {
+  res: 'M-30 0H-18l3-6 6 12 6-12 6 12 6-12 6 12 3-6H30',
+  bat: 'M-30 0H-4M-4-13V13M4-7V7M4 0H30',
+  cap: 'M-30 0H-4M-4-11V11M4-11V11M4 0H30',
+  lamp: 'M-30 0H-10M10 0H30M-7-7L7 7M-7 7L7-7',
+  diode: 'M-30 0H-8M-8-8V8L6 0Z M6-8V8M6 0H30',
+  led: 'M-30 0H-8M-8-8V8L6 0Z M6-8V8M6 0H30M0-11l6-7m-4 0h4v4M7-9l6-7m-4 0h4v4',
+  sw: 'M-30 0H-10M-10 0L9-11M10 0H30',
+  swc: 'M-30 0H30',
+  pot: 'M-30 0H-18l3-6 6 12 6-12 6 12 6-12 6 12 3-6H30M0-22V-9m-4-4 4 4 4-4',
+  ldr: 'M-30 0H-18l3-6 6 12 6-12 6 12 6-12 6 12 3-6H30M-10-24l7 9m-4 0h4v-4M2-24l7 9m-4 0h4v-4',
+  fuse: 'M-30 0H30M-14-6h28v12h-28z',
+  coil: 'M-30 0H-20a5 5 0 0 1 10 0a5 5 0 0 1 10 0a5 5 0 0 1 10 0a5 5 0 0 1 10 0H30',
+  buzz: 'M-30 0H-10M10 0H30M-10 0v-10h20v10',
+  motor: 'M-30 0H-10M10 0H30'
+};
+const CIRC = { lamp: 10, motor: 10, mV: 10, mA: 10 };
+function symbol(t, x, y, rot, label) {
+  let s = `<g transform="translate(${x} ${y}) rotate(${rot || 0})">`;
+  if (t === 'mV' || t === 'mA') s += `<path d="M-30 0H-10M10 0H30"/>`;
+  else if (SYM[t]) s += `<path d="${SYM[t]}"${t === 'diode' || t === 'led' ? ' fill="none"' : ''}/>`;
+  if (CIRC[t]) s += `<circle r="10"/>`;
+  if (t === 'sw' || t === 'swc') s += `<circle cx="-10" r="2" fill="currentColor"/><circle cx="10" r="2" fill="currentColor"/>`;
+  s += '</g>';
+  const inner = t === 'mV' ? 'V' : t === 'mA' ? 'A' : t === 'motor' ? 'M' : '';
+  if (inner) s += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="13" stroke="none" fill="currentColor">${inner}</text>`;
+  if (t === 'bat') { const px = rot ? x + 9 : x - 12, py = rot ? y - 10 : y - 15; s += `<text x="${px}" y="${py}" font-size="12" stroke="none" fill="currentColor">+</text>`; }
+  if (label) {
+    const lx = rot ? x + (t === 'led' || t === 'ldr' || t === 'pot' ? 30 : 18) : x, ly = rot ? y + 4 : y - 16, anc = rot ? 'start' : 'middle';
+    s += `<text x="${lx}" y="${ly}" text-anchor="${anc}" font-size="13" stroke="none" fill="currentColor">${esc(label)}</text>`;
+  }
+  return s;
+}
+function draw(w, h, items, cap) {
+  let s = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${esc(cap || 'circuit diagram')}">`;
+  for (const it of items) {
+    if (it[0] === 'w') { const p = it.slice(1); s += `<polyline points="${p.join(' ')}"/>`; }
+    else if (it[0] === 'dot') s += `<circle cx="${it[1]}" cy="${it[2]}" r="3" fill="currentColor"/>`;
+    else if (it[0] === 'gnd') s += `<path d="M${it[1]} ${it[2]}v8m-10 0h20m-14 5h8m-4 5h0"/>`;
+    else if (it[0] === 'txt') s += `<text x="${it[1]}" y="${it[2]}" font-size="13" stroke="none" fill="currentColor">${esc(it[3])}</text>`;
+    else s += symbol(it[0], it[1], it[2], it[3], it[4]);
+  }
+  return `<figure>${s}</svg>${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
+}
+// a battery on the left and two parts round a rectangle
+function loop(bat, a, b, unused, cap) {
+  return draw(330, 210, [['bat', 40, 110, 90, bat], ['w', 40, 80, 40, 40, 120, 40], [a[0], 150, 40, 0, a[1]], ['w', 180, 40, 250, 40, 250, 70],
+    [b[0], 250, 100, 90, b[1]], ['w', 250, 130, 250, 180, 40, 180, 40, 140]], cap);
+}
+
+/* ---------- lessons ---------- */
+const L = [];
+function lesson(id, part, title, html, quiz) { L.push({ id, part, title, html, quiz }); }
+
+lesson('electricity', 'Basics', 'What electricity is', `
+<p>Everything is made of atoms, and atoms contain tiny charged particles called <b>electrons</b>. In metals, some electrons can move freely from atom to atom. When they all drift the same way, we have an <b>electric current</b>.</p>
+<p>A battery is a pump for charge. It pushes electrons out of one end (the minus, −) and pulls them back in at the other end (the plus, +). It does not create electrons. It only moves the ones already in the wire.</p>
+<p>By tradition, we draw current flowing from + to −. This is called <i>conventional current</i>. Electrons actually move the other way, but for building circuits the direction we choose does not matter, as long as we stick to one.</p>`,
+['Where do the electrons in a wire come from?', ['From the battery', 'They were already in the metal', 'From the air'], 1, 'A battery only pushes charges that are already there.']);
+
+lesson('loop', 'Basics', 'A circuit is a closed loop', `
+<p>Current only flows if there is a complete path from one end of the battery, through the parts, back to the other end. This path is called a <b>circuit</b>.</p>
+${loop('9 V', ['sw', 'switch'], ['lamp', 'lamp'], null, 'Battery, switch and lamp in one loop.')}
+<p>Open the switch and the loop is broken: the current stops everywhere at once, not just after the switch. That is all a switch does: it makes or breaks the loop.</p>`,
+['The switch is open. Which part of the circuit still has current?', ['The part before the switch', 'The part after the switch', 'None of it'], 2, 'A broken loop stops the current everywhere.']);
+
+lesson('voltage', 'Basics', 'Voltage', `
+<p><b>Voltage</b> is the push that drives current. It is measured in <b>volts (V)</b>. A single AA cell gives 1.5 V, a 9 V battery gives 9 V, and USB gives 5 V.</p>
+<p>Voltage is always measured <i>between two points</i>: "the top of the lamp is 9 V higher than the bottom". One point is usually chosen as the reference and called <b>ground</b> (0 V), often the battery's minus.</p>
+<p>A voltmeter is connected <b>across</b> a part, one probe on each side, without breaking the circuit.</p>
+${loop('9 V', ['res', 'R'], ['mV', ''], null, 'A voltmeter across the battery reads its voltage.')}`,
+['How is a voltmeter connected?', ['In series, by breaking the circuit', 'Across the part, one probe on each side', 'To one point only'], 1, 'Voltage is a difference between two points.']);
+
+lesson('current', 'Basics', 'Current', `
+<p><b>Current</b> is how much charge flows past a point each second. It is measured in <b>amperes (A)</b>. Small circuits use milliamps: 1 mA = 0.001 A. A typical LED wants about 10 to 20 mA.</p>
+<p>In a single loop, the current is the <b>same everywhere</b>. It is not used up by the parts. The <i>energy</i> is used up, but the charge comes back to the battery.</p>
+<p>An ammeter is put <b>in series</b>: you break the loop and let the current flow through the meter.</p>
+${loop('9 V', ['mA', 'ammeter'], ['res', '1 kΩ'], null, 'An ammeter in series with a resistor.')}`,
+['In one simple loop, where is the current largest?', ['Right after the battery +', 'Just before the battery −', 'It is the same everywhere'], 2, 'Charge is not used up, so the current is equal all round a single loop.']);
+
+lesson('resistance', 'Basics', 'Resistance and Ohm\'s law', `
+<p><b>Resistance</b> is how hard it is for current to flow. It is measured in <b>ohms (Ω)</b>. Copper wire has almost none. A resistor has a set amount, like 220 Ω or 10 kΩ.</p>
+<p>Voltage, current and resistance are linked by <b>Ohm's law</b>:</p>
+<p class="box"><b>V = I × R</b> &nbsp; so &nbsp; <b>I = V ÷ R</b> &nbsp; and &nbsp; <b>R = V ÷ I</b></p>
+<p>Example: 9 V across 1 kΩ gives I = 9 ÷ 1000 = 0.009 A = 9 mA. Double the resistance and the current halves.</p>`,
+['A 6 V battery is connected to a 2 kΩ resistor. What is the current?', ['3 mA', '12 mA', '0.33 mA'], 0, '6 ÷ 2000 = 0.003 A = 3 mA.']);
+
+lesson('power', 'Basics', 'Power and energy', `
+<p><b>Power</b> is how fast energy is used, measured in <b>watts (W)</b>: <b>P = V × I</b>. Using Ohm's law it is also P = I² × R = V² ÷ R.</p>
+<p>A resistor turns the power into heat. Small resistors are usually rated for ¼ W (0.25 W). If you put more power into them, they get very hot and can burn.</p>
+<p>Example: 5 V across 100 Ω gives 50 mA and 0.25 W. That is already the limit for a small resistor.</p>
+<p><b>Energy</b> is power × time. Batteries are rated in mAh: a 2000 mAh cell can give 20 mA for about 100 hours.</p>`,
+['12 V across 100 Ω. How much power?', ['0.12 W', '1.44 W', '1200 W'], 1, 'P = V² ÷ R = 144 ÷ 100 = 1.44 W, which is too much for a ¼ W resistor.']);
+
+lesson('series', 'Basics', 'Series circuits', `
+<p>Parts in <b>series</b> are in a single line, one after another. The same current flows through all of them.</p>
+${loop('9 V', ['res', 'R1'], ['res', 'R2'], null, 'Two resistors in series.')}
+<p>Resistances in series <b>add up</b>: R = R1 + R2 + … The battery's voltage is <b>shared</b> between them, and the biggest resistor gets the biggest share.</p>
+<p>If one part in series fails (an open circuit), everything stops, like old Christmas lights.</p>`,
+['1 kΩ and 2 kΩ in series on 9 V. What voltage is across the 2 kΩ?', ['3 V', '4.5 V', '6 V'], 2, 'Total 3 kΩ, current 3 mA, 3 mA × 2 kΩ = 6 V.']);
+
+lesson('parallel', 'Basics', 'Parallel circuits', `
+<p>Parts in <b>parallel</b> are connected side by side, between the same two points. Each one gets the <b>full voltage</b>.</p>
+${draw(330, 200, [['bat', 40, 100, 90, '9 V'], ['w', 40, 70, 40, 30, 290, 30], ['w', 40, 130, 40, 170, 290, 170], ['dot', 170, 30], ['dot', 170, 170], ['w', 170, 30, 170, 70], ['res', 170, 100, 90, 'R1'], ['w', 170, 130, 170, 170], ['w', 290, 30, 290, 70], ['res', 290, 100, 90, 'R2'], ['w', 290, 130, 290, 170]], 'Two resistors in parallel.')}
+<p>The currents <b>add up</b>: the battery supplies the sum of the branch currents. The total resistance is <i>smaller</i> than the smallest branch:</p>
+<p class="box">1 ÷ R = 1 ÷ R1 + 1 ÷ R2 &nbsp; (for two: R = R1 × R2 ÷ (R1 + R2))</p>
+<p>Houses are wired in parallel: every socket gets the full mains voltage and each appliance can be turned on and off on its own.</p>`,
+['Two 1 kΩ resistors in parallel. Total resistance?', ['2 kΩ', '1 kΩ', '500 Ω'], 2, '1000 × 1000 ÷ 2000 = 500 Ω.']);
+
+lesson('short', 'Basics', 'Short circuits and fuses', `
+<p>A <b>short circuit</b> is a path with almost no resistance straight across the battery. Ohm's law says the current becomes huge (I = V ÷ almost 0). The wire gets hot, the battery drains fast and can be damaged, and a big battery can start a fire.</p>
+<p>A <b>fuse</b> is a thin wire in series that melts when the current is too high, breaking the circuit before anything worse happens.</p>
+${loop('9 V', ['fuse', 'fuse'], ['lamp', 'lamp'], null, 'A fuse in series protects the circuit.')}
+<p class="warn">Safety: only experiment with small batteries (up to about 12 V). Never touch mains electricity.</p>`,
+['What does a fuse do?', ['Makes the current stronger', 'Breaks the circuit when the current is too high', 'Stores charge'], 1, 'It melts and opens the loop.']);
+
+lesson('resistors', 'Parts', 'Resistors and the colour code', `
+<p>Resistors limit current and divide voltage. Their value is printed as coloured bands. On a 4-band resistor, the first two bands are digits, the third is the multiplier (number of zeros) and the fourth is the tolerance.</p>
+<div class="scroll"><table><tr><th>Colour</th><th>Digit</th><th>Multiplier</th></tr>
+<tr><td>black</td><td>0</td><td>×1</td></tr><tr><td>brown</td><td>1</td><td>×10</td></tr><tr><td>red</td><td>2</td><td>×100</td></tr><tr><td>orange</td><td>3</td><td>×1k</td></tr><tr><td>yellow</td><td>4</td><td>×10k</td></tr><tr><td>green</td><td>5</td><td>×100k</td></tr><tr><td>blue</td><td>6</td><td>×1M</td></tr><tr><td>violet</td><td>7</td><td>×10M</td></tr><tr><td>grey</td><td>8</td><td></td></tr><tr><td>white</td><td>9</td><td></td></tr><tr><td>gold</td><td></td><td>×0.1 (tolerance ±5%)</td></tr></table></div>
+<p>Example: red, red, brown, gold = 2, 2, one zero = 220 Ω ±5%. Brown, black, orange = 10 000 Ω = 10 kΩ.</p>
+<p>Resistors come in standard values (the E12 series): 10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82, and the same × 10, × 100, …</p>`,
+['Yellow, violet, red?', ['4.7 kΩ', '470 Ω', '47 kΩ'], 0, '4, 7, two zeros = 4700 Ω.']);
+
+lesson('divider', 'Parts', 'The voltage divider', `
+<p>Two resistors in series make a <b>voltage divider</b>. The point between them sits at a fraction of the supply:</p>
+<p class="box"><b>Vout = Vin × R2 ÷ (R1 + R2)</b></p>
+${draw(300, 210, [['bat', 40, 105, 90, 'Vin'], ['w', 40, 75, 40, 30, 180, 30, 180, 45], ['res', 180, 75, 90, 'R1'], ['w', 180, 105, 180, 105], ['res', 180, 135, 90, 'R2'], ['w', 180, 165, 180, 185, 40, 185, 40, 135], ['dot', 180, 105], ['w', 180, 105, 250, 105], ['txt', 256, 110, 'Vout']], 'Vout is taken from the middle.')}
+<p>Equal resistors give half the voltage. Sensors use this trick: replace one resistor with a light or temperature sensor and Vout follows the light or heat.</p>
+<p>A <b>potentiometer</b> (a knob) is a divider with a sliding middle contact.</p>`,
+['Vin = 12 V, R1 = 2 kΩ, R2 = 1 kΩ. Vout?', ['8 V', '6 V', '4 V'], 2, '12 × 1 ÷ 3 = 4 V.']);
+
+lesson('capacitor', 'Parts', 'Capacitors', `
+<p>A <b>capacitor</b> is two metal plates separated by an insulator. It stores charge, a bit like a tiny rechargeable battery that fills and empties very quickly. Capacity is measured in <b>farads (F)</b>; real values are µF (millionths) and nF.</p>
+${loop('9 V', ['res', 'R'], ['cap', 'C'], null, 'A resistor charging a capacitor.')}
+<p>Charged through a resistor, a capacitor fills up gradually. The time constant <b>τ = R × C</b> tells you how fast: after 1 τ it is at 63%, after 5 τ it is practically full. Example: 10 kΩ × 100 µF = 1 second.</p>
+<p>Capacitors block steady DC but let changes through. They smooth power supplies, filter noise and make timers. Electrolytic capacitors have a + and a − leg: put them in the wrong way round or over their voltage and they can burst.</p>`,
+['R = 1 kΩ, C = 1000 µF. Roughly how long to charge fully?', ['1 s', '5 s', '0.005 s'], 1, 'τ = 1000 × 0.001 = 1 s, and full is about 5 τ.']);
+
+lesson('inductor', 'Parts', 'Coils, relays and motors', `
+<p>A <b>coil</b> (inductor) is wire wound round and round. Current through it makes a magnetic field. A coil resists <i>changes</i> in current: when you switch it off, the collapsing field makes a high voltage spike.</p>
+<p>A <b>relay</b> is a coil that pulls a switch: a small current switches a big one. A <b>motor</b> uses coils and magnets to turn electricity into spinning.</p>
+<p>Because of the spike, coils (relays, motors) are usually fitted with a <b>diode across them</b>, pointing backwards, so the spike has a safe path.</p>`,
+['Why put a diode across a relay coil?', ['To make it switch faster', 'To absorb the voltage spike at switch-off', 'To light it up'], 1, 'The diode gives the collapsing field\'s current a safe path.']);
+
+lesson('diode', 'Parts', 'Diodes', `
+<p>A <b>diode</b> lets current flow in one direction only, like a one-way valve. The arrow in the symbol points the way current can go. The bar end is the <b>cathode</b>, marked with a stripe on the real part.</p>
+${loop('9 V', ['diode', 'D'], ['res', '1 kΩ'], null, 'A diode in the forward direction: current flows.')}
+<p>A silicon diode needs about <b>0.6–0.7 V</b> across it before it conducts (the forward voltage). Turned round, it blocks.</p>
+<p>Uses: protection against a battery put in backwards, turning AC into DC (a rectifier), and spike protection for coils.</p>`,
+['A diode is in a circuit the wrong way round. What happens?', ['It conducts normally', 'Almost no current flows', 'It doubles the current'], 1, 'Reverse biased, it blocks.']);
+
+lesson('led', 'Parts', 'LEDs and their resistor', `
+<p>An <b>LED</b> (light-emitting diode) is a diode that glows. Its forward voltage depends on the colour: about 1.8–2 V for red, 2–2.2 V for yellow and green, and 3 V for blue and white.</p>
+<p>An LED <b>always needs a series resistor</b>. Without one, the current rises until the LED burns out. Pick the resistor with:</p>
+<p class="box"><b>R = (Vsupply − Vled) ÷ I</b></p>
+${loop('9 V', ['res', 'R'], ['led', 'LED'], null, 'An LED with its current-limiting resistor.')}
+<p>Example: 9 V, red LED (2 V), 15 mA: R = 7 ÷ 0.015 = 467 Ω, so use 470 Ω. The long leg is the anode (+).</p>`,
+['5 V supply, green LED (2 V), 10 mA. Which resistor?', ['300 Ω', '500 Ω', '200 Ω'], 0, '(5 − 2) ÷ 0.01 = 300 Ω (use 330 Ω).']);
+
+lesson('switches', 'Parts', 'Switches and logic with switches', `
+<p>A <b>push button</b> connects only while held. A <b>toggle switch</b> stays where you put it. A <b>changeover</b> (SPDT) switch connects a common contact to one of two others.</p>
+<p>Two switches in <b>series</b> make AND: the lamp lights only if A <i>and</i> B are closed. Two in <b>parallel</b> make OR: either one is enough.</p>
+<p>Two changeover switches can control one lamp from two places, like the light at the top and bottom of a staircase.</p>`,
+['Two switches in parallel control a lamp. When is it on?', ['Only when both are closed', 'When at least one is closed', 'Never'], 1, 'Parallel switches make OR.']);
+
+lesson('transistor', 'Parts', 'The transistor as a switch', `
+<p>A <b>transistor</b> uses a small current to control a big one. An NPN transistor has three legs: <b>base</b>, <b>collector</b> and <b>emitter</b>. A small current into the base (about 0.7 V above the emitter) lets a current up to about 100 times bigger flow from collector to emitter.</p>
+${draw(320, 270, [['bat', 40, 135, 90, '9 V'], ['w', 40, 105, 40, 30, 220, 30, 220, 40], ['dot', 110, 30], ['led', 220, 70, 90, 'LED'], ['w', 220, 100, 220, 110], ['res', 220, 140, 90, '470 Ω'],
+  ['w', 220, 170, 220, 176, 204, 188], ['w', 204, 180, 204, 214], ['w', 204, 206, 220, 218, 220, 245, 40, 245, 40, 165], ['w', 214, 209, 220, 218, 210, 219],
+  ['w', 110, 30, 110, 110], ['res', 110, 140, 90, '10 kΩ'], ['w', 110, 170, 110, 197, 204, 197], ['txt', 232, 204, 'NPN']], 'A small base current switches the LED on.')}
+<p>This is how a tiny sensor signal or a microcontroller pin can switch a motor, a relay or many LEDs. The base always needs its own resistor (like 10 kΩ) to limit the base current.</p>
+<p>A <b>MOSFET</b> does the same with a voltage instead of a current: almost no current flows into its gate.</p>`,
+['What is the base resistor for?', ['To limit the base current', 'To make the LED brighter', 'Nothing'], 0, 'Without it the base–emitter diode would take too much current.']);
+
+lesson('sensors', 'Parts', 'Sensors', `
+<p>Many sensors are resistors whose value changes:</p>
+<ul><li><b>LDR</b> (light-dependent resistor): low resistance in light, high in the dark.</li>
+<li><b>Thermistor</b> (NTC): resistance falls as it warms up.</li>
+<li><b>Reed switch</b>: closes near a magnet.</li></ul>
+${draw(300, 210, [['bat', 40, 105, 90, '5 V'], ['w', 40, 75, 40, 30, 180, 30, 180, 45], ['res', 180, 75, 90, '10 kΩ'], ['ldr', 180, 135, 90, 'LDR'], ['w', 180, 165, 180, 185, 40, 185, 40, 135], ['dot', 180, 105], ['w', 180, 105, 250, 105], ['txt', 256, 110, 'out']], 'An LDR in a voltage divider: the output rises in the dark.')}
+<p>Put the sensor in a voltage divider and its change in resistance becomes a change in voltage, which a transistor, comparator or microcontroller can read.</p>`,
+['An LDR goes into the dark. Its resistance…', ['falls', 'rises', 'stays the same'], 1, 'Less light, fewer free charges, more resistance.']);
+
+lesson('opamp', 'Parts', 'Op-amps and comparators', `
+<p>An <b>op-amp</b> is a chip with two inputs (+ and −) and one output. It amplifies the <i>difference</i> between the inputs enormously.</p>
+<p>Used on its own, it is a <b>comparator</b>: if + is higher than −, the output goes high; otherwise low. Feed in a sensor divider on one input and a reference (a potentiometer) on the other, and you have a light or temperature switch with an adjustable threshold.</p>
+<p>With feedback resistors, it becomes a precise amplifier: a non-inverting amplifier has gain 1 + Rf ÷ Rg.</p>`,
+['+ input 2.1 V, − input 2.0 V. Comparator output?', ['High', 'Low', '0.1 V'], 0, '+ is higher, so the output swings high.']);
+
+lesson('t555', 'Parts', 'The 555 timer', `
+<p>The <b>555</b> is a famous timer chip. With two resistors and a capacitor it becomes a <b>flasher</b> (astable):</p>
+<p class="box">f ≈ 1.44 ÷ ((R1 + 2 × R2) × C)</p>
+<p>Example: R1 = 1 kΩ, R2 = 47 kΩ, C = 10 µF gives about 1.5 flashes per second. Smaller C gives a higher frequency: with nF capacitors it makes audible tones for a buzzer or speaker.</p>
+<p>In <b>monostable</b> mode, a button press gives one pulse of length 1.1 × R × C, which is a simple timer.</p>`,
+['You make C ten times smaller. The flashing becomes…', ['10× slower', '10× faster', 'the same'], 1, 'f is inversely proportional to C.']);
+
+lesson('logic', 'Parts', 'Logic gates', `
+<p>Digital circuits use only two levels: <b>0</b> (low, near 0 V) and <b>1</b> (high, near the supply). Logic gates combine them:</p>
+<div class="scroll"><table><tr><th>A</th><th>B</th><th>AND</th><th>OR</th><th>NAND</th><th>NOR</th><th>XOR</th></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr></table></div>
+<p>NOT simply inverts. NAND alone can build every other gate. A <b>flip-flop</b> remembers one bit; chains of flip-flops make counters. An XOR and an AND together add two bits: this is a half adder, the start of every calculator.</p>`,
+['A = 1, B = 1. XOR output?', ['1', '0'], 1, 'XOR is 1 only when the inputs differ.']);
+
+lesson('ac', 'Power', 'AC, DC and power supplies', `
+<p><b>DC</b> (direct current) flows one way, like from a battery. <b>AC</b> (alternating current) reverses many times per second: mains is AC at 50 or 60 Hz.</p>
+<p>A phone charger turns mains AC into low-voltage DC: a transformer or switching circuit lowers the voltage, <b>diodes</b> rectify it (four in a <b>bridge</b>), a big <b>capacitor</b> smooths it, and a <b>regulator</b> holds it steady (for example a 7805 gives exactly 5 V).</p>
+<p class="warn">Mains voltage can kill. Never open or modify anything that plugs into the wall.</p>`,
+['What does the smoothing capacitor do?', ['Fills in the dips between peaks', 'Raises the voltage', 'Turns DC into AC'], 0, 'It charges at the peaks and supplies current in between.']);
+
+lesson('measure', 'Power', 'Using a multimeter', `
+<p>A multimeter measures volts, amps and ohms.</p>
+<ul><li><b>Volts</b>: set to V, probes <i>across</i> the part. Safe and the most useful.</li>
+<li><b>Amps</b>: move the red lead to the A socket and break the circuit so the current flows <i>through</i> the meter. Never put it across a battery in this mode: it is a short circuit.</li>
+<li><b>Ohms</b>: only on parts with the power <i>off</i>, ideally with one leg taken out of the circuit.</li>
+<li><b>Continuity</b> (beep): checks that a wire or joint connects.</li></ul>`,
+['The meter is set to amps. What must you never do?', ['Put it in series', 'Connect it straight across a battery', 'Switch it off'], 1, 'In amps mode the meter is almost a short circuit.']);
+
+lesson('build', 'Power', 'Building real circuits', `
+<p>A <b>breadboard</b> lets you build circuits without soldering. Its holes are connected in short rows of five, and the long rails along the edges are for + and −.</p>
+<ol><li>Draw the circuit first.</li>
+<li>Connect the power last, and use a small battery.</li>
+<li>Check the direction of LEDs, diodes, electrolytic capacitors and chips.</li>
+<li>If something gets hot, disconnect it at once.</li>
+<li>If it does not work, measure voltages step by step from the battery onwards.</li></ol>
+<p>Then try it here first in the <a href="#solver">circuit solver</a>.</p>`,
+['What should you connect last?', ['The LEDs', 'The power', 'The resistors'], 1, 'Build and check, then power it.']);
+
+/* ---------- pages ---------- */
+const main = $('#main');
+function setNav(h) { document.querySelectorAll('nav a[href^="#"]').forEach(a => { if (a.id === 'theme') return; if (a.getAttribute('href') === '#' + h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
+function title(t) { document.title = (t ? t + ' — ' : '') + 'Simple Circuits'; }
+
+function pageHome() {
+  title(''); setNav('');
+  const done = store.get('done', {});
+  const n = L.filter(l => done[l.id]).length;
+  main.innerHTML = `<h1>Simple Circuits</h1>
+  <p>A plain introduction to electronics: what voltage, current and resistance are, how the common parts work, and how to work out a circuit before you build it.</p>
+  <ul>
+    <li><a href="#lessons">Lessons</a>: ${L.length} short lessons with diagrams and a question each (${n} done).</li>
+    <li><a href="#calc">Calculators</a>: Ohm's law, LED resistor, voltage divider, series and parallel, RC time, 555 timer, colour code.</li>
+    <li><a href="#solver">Circuit solver</a>: type in a circuit, give the parts names, see every voltage and current, and save your circuits.</li>
+  </ul>
+  ${loop('9 V', ['res', '470 Ω'], ['led', 'LED'], null, 'The first circuit everyone builds.')}
+  <p>Want moving parts, 3D and a drag-and-drop workbench? Try <a href="../spark-lab/">Spark Lab</a>.</p>`;
+}
+function pageLessons() {
+  title('Lessons'); setNav('lessons');
+  const done = store.get('done', {});
+  let h = `<h1>Lessons</h1><p class="mut">${L.filter(l => done[l.id]).length} of ${L.length} done.</p>`;
+  let part = '';
+  L.forEach((l, i) => {
+    if (l.part !== part) { if (part) h += '</ol>'; part = l.part; h += `<h2>${esc(part)}</h2><ol class="toc" start="${i + 1}">`; }
+    h += `<li><a href="#lesson/${l.id}"${done[l.id] ? ' class="done"' : ''}>${esc(l.title)}</a></li>`;
+  });
+  main.innerHTML = h + '</ol>';
+}
+function pageLesson(id) {
+  const i = L.findIndex(l => l.id === id); if (i < 0) return pageLessons();
+  const l = L[i], prev = L[i - 1], next = L[i + 1];
+  title(l.title); setNav('lessons');
+  let q = '';
+  if (l.quiz) {
+    const [qq, opts] = l.quiz;
+    q = `<form class="box quiz" id="quiz"><h3>Check yourself</h3><p>${esc(qq)}</p>${opts.map((o, k) => `<label><input type="radio" name="a" value="${k}"> ${esc(o)}</label>`).join('')}<p><button type="submit">Check</button></p><p id="qres" aria-live="polite"></p></form>`;
+  }
+  main.innerHTML = `<p class="mut"><a href="#lessons">Lessons</a> › ${esc(l.part)} › ${i + 1} of ${L.length}</p><h1>${esc(l.title)}</h1>${l.html}${q}
+  <div class="pager">${prev ? `<a href="#lesson/${prev.id}">← ${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a href="#lesson/${next.id}">${esc(next.title)} →</a>` : '<a href="#calc">Calculators →</a>'}</div>`;
+  const f = $('#quiz');
+  if (f) f.addEventListener('submit', e => {
+    e.preventDefault();
+    const a = f.querySelector('input:checked'), r = $('#qres');
+    if (!a) { r.textContent = 'Pick an answer first.'; return; }
+    if (+a.value === l.quiz[2]) { r.innerHTML = '<b>Correct.</b> ' + esc(l.quiz[3]); const d = store.get('done', {}); d[l.id] = 1; store.set('done', d); }
+    else r.innerHTML = '<b>Not quite.</b> Try again.';
+  });
+  window.scrollTo(0, 0);
+}
+
+/* ---------- calculators ---------- */
+const E12 = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82];
+function nearestE12(r, up) {
+  if (!(r > 0)) return NaN;
+  const d = Math.pow(10, Math.floor(Math.log10(r)) - 1);
+  const c = [...E12.map(x => x * d), 100 * d];
+  return up ? c.find(x => x >= r * 0.999) : c.reduce((a, b) => Math.abs(b - r) < Math.abs(a - r) ? b : a);
+}
+const CALCS = [
+  { id: 'ohm', t: "Ohm's law", d: 'Fill in any two of the three; leave the other empty.', f: [['v', 'Voltage (V)', '9'], ['i', 'Current (A)', ''], ['r', 'Resistance (Ω)', '1k']],
+    run(x) { let { v, i, r } = x; const n = [v, i, r].filter(isFinite).length; if (n < 2) return 'Enter two values.'; if (!isFinite(v)) v = i * r; else if (!isFinite(i)) i = v / r; else if (!isFinite(r)) r = v / i; return `V = ${fmt(v, 'V')}\nI = ${fmt(i, 'A')}\nR = ${fmt(r, 'Ω')}\nP = ${fmt(v * i, 'W')}`; } },
+  { id: 'led', t: 'LED resistor', d: 'Typical forward voltage: red 2 V, green 2.1 V, blue or white 3 V.', f: [['vs', 'Supply (V)', '9'], ['vf', 'LED voltage (V)', '2'], ['i', 'LED current', '15m']],
+    run(x) { const r = (x.vs - x.vf) / x.i; if (!(r > 0)) return 'The supply must be higher than the LED voltage.'; const e = nearestE12(r, true), p = x.i * x.i * e; return `Exact: ${fmt(r, 'Ω')}\nUse: ${fmt(e, 'Ω')} (next standard value up)\nCurrent then: ${fmt((x.vs - x.vf) / e, 'A')}\nResistor power: ${fmt(p, 'W')}${p > 0.25 ? '  (more than ¼ W: use a bigger resistor)' : ''}`; } },
+  { id: 'div', t: 'Voltage divider', d: 'Vout = Vin × R2 ÷ (R1 + R2)', f: [['vin', 'Vin (V)', '9'], ['r1', 'R1 top (Ω)', '10k'], ['r2', 'R2 bottom (Ω)', '10k']],
+    run(x) { const vo = x.vin * x.r2 / (x.r1 + x.r2); return `Vout = ${fmt(vo, 'V')}\nCurrent = ${fmt(x.vin / (x.r1 + x.r2), 'A')}`; } },
+  { id: 'sp', t: 'Series and parallel', d: 'Values separated by spaces or commas, e.g. 1k 2.2k 470.', f: [['list', 'Resistors (Ω)', '1k 1k 2.2k', 'text']],
+    run(x) { const v = String(x.list).split(/[\s,;]+/).filter(Boolean).map(num); if (!v.length || v.some(n => !(n > 0))) return 'Enter positive values.'; const s = v.reduce((a, b) => a + b, 0), p = 1 / v.reduce((a, b) => a + 1 / b, 0); return `Series:   ${fmt(s, 'Ω')}\nParallel: ${fmt(p, 'Ω')}`; } },
+  { id: 'rc', t: 'RC time', d: 'Time for a capacitor to charge through a resistor.', f: [['r', 'R (Ω)', '10k'], ['c', 'C (F)', '100u']],
+    run(x) { const tau = x.r * x.c; return `τ = R × C = ${fmt(tau, 's')}\n63% after ${fmt(tau, 's')}\nfull (99%) after about ${fmt(5 * tau, 's')}\nLow-pass cut-off frequency: ${fmt(1 / (2 * Math.PI * tau), 'Hz')}`; } },
+  { id: 't555', t: '555 flasher (astable)', d: 'f ≈ 1.44 ÷ ((R1 + 2·R2)·C)', f: [['r1', 'R1 (Ω)', '1k'], ['r2', 'R2 (Ω)', '47k'], ['c', 'C (F)', '10u']],
+    run(x) { const f = 1.44 / ((x.r1 + 2 * x.r2) * x.c), th = 0.693 * (x.r1 + x.r2) * x.c, tl = 0.693 * x.r2 * x.c; return `Frequency: ${fmt(f, 'Hz')}\nHigh for ${fmt(th, 's')}, low for ${fmt(tl, 's')}\nDuty cycle: ${Math.round(th / (th + tl) * 100)}%`; } },
+  { id: 'power', t: 'Battery life', d: 'Rough estimate; real batteries give less at high currents.', f: [['cap', 'Capacity (mAh)', '2000', 'text'], ['i', 'Circuit current (A)', '20m']],
+    run(x) { const h = (num(x.cap) / 1000) / x.i; return isFinite(h) ? `About ${+h.toPrecision(3)} hours (${+(h / 24).toPrecision(3)} days)` : 'Enter values.'; } }
+];
+const COLORS = ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet', 'grey', 'white'];
+function pageCalc() {
+  title('Calculators'); setNav('calc');
+  let h = `<h1>Calculators</h1><p class="mut">You can type prefixes: 4.7k, 470, 10u (µ), 100n, 15m (milli), 1M. Results update as you type.</p>`;
+  for (const c of CALCS) {
+    h += `<section class="box" data-c="${c.id}"><h3>${esc(c.t)}</h3><p class="mut">${esc(c.d)}</p><div class="row">${c.f.map(f => `<label>${esc(f[1])}<input name="${f[0]}" value="${esc(f[2])}" inputmode="${f[3] ? 'text' : 'decimal'}" autocomplete="off"></label>`).join('')}</div><div class="out" aria-live="polite"></div></section>`;
+  }
+  const sel = (n, opts, v) => `<label>${n}<select>${opts.map(o => `<option${o === v ? ' selected' : ''}>${o}</option>`).join('')}</select></label>`;
+  h += `<section class="box" id="cc"><h3>Resistor colour code (4 bands)</h3><div class="row">${sel('Band 1', COLORS.slice(1), 'yellow')}${sel('Band 2', COLORS, 'violet')}${sel('Multiplier', [...COLORS.slice(0, 8), 'gold', 'silver'], 'red')}${sel('Tolerance', ['gold', 'silver', 'brown', 'red', 'none'], 'gold')}</div><div class="out" aria-live="polite"></div>
+  <div class="row"><label>Or type a value<input id="ccv" placeholder="4.7k" autocomplete="off"></label></div><div class="out" id="ccr" aria-live="polite"></div></section>`;
+  main.innerHTML = h;
+  for (const c of CALCS) {
+    const sec = main.querySelector(`[data-c="${c.id}"]`), out = sec.querySelector('.out');
+    const go = () => { const x = {}; c.f.forEach(f => { const v = sec.querySelector(`[name="${f[0]}"]`).value; x[f[0]] = f[3] ? v : (v.trim() === '' ? NaN : num(v)); }); try { out.textContent = c.run(x); } catch (e) { out.textContent = 'Check the values.'; } if (/NaN|—/.test(out.textContent) && c.id !== 'ohm') out.textContent = 'Check the values.'; };
+    sec.addEventListener('input', go); go();
+  }
+  const cc = $('#cc'), sels = cc.querySelectorAll('select'), out = cc.querySelector('.out');
+  const goCC = () => {
+    const [a, b, m, tl] = [...sels].map(s => s.value);
+    const mult = m === 'gold' ? 0.1 : m === 'silver' ? 0.01 : Math.pow(10, COLORS.indexOf(m));
+    const tol = { gold: '±5%', silver: '±10%', brown: '±1%', red: '±2%', none: '±20%' }[tl];
+    out.textContent = `${fmt((COLORS.indexOf(a) * 10 + COLORS.indexOf(b)) * mult, 'Ω')} ${tol}`;
+  };
+  cc.addEventListener('change', goCC); goCC();
+  $('#ccv').addEventListener('input', e => {
+    const v = num(e.target.value), r = $('#ccr');
+    if (!(v >= 1)) { r.textContent = e.target.value ? 'Enter a value of 1 Ω or more.' : ''; return; }
+    const e10 = Math.floor(Math.log10(v)) - 1, two = Math.round(v / Math.pow(10, e10));
+    const d1 = Math.floor(two / 10), d2 = two % 10;
+    r.textContent = `${COLORS[d1]}, ${COLORS[d2]}, ${COLORS[e10] || '?'}, gold  (= ${fmt(two * Math.pow(10, e10), 'Ω')})`;
+  });
+}
+
+/* ---------- circuit solver ---------- */
+const TYPES = {
+  V: { n: 'Battery / voltage source', u: 'V', def: '9', hint: '+ is node A' },
+  R: { n: 'Resistor', u: 'Ω', def: '1k' },
+  LAMP: { n: 'Lamp', u: 'Ω', def: '100', hint: 'its resistance' },
+  LED: { n: 'LED', u: 'V', def: '2', hint: 'forward voltage; anode is node A' },
+  D: { n: 'Diode', u: 'V', def: '0.7', hint: 'forward voltage; anode is node A' },
+  SW: { n: 'Switch', u: '', def: 'on', hint: 'on or off' },
+  I: { n: 'Current source', u: 'A', def: '10m', hint: 'flows from A to B inside' },
+  C: { n: 'Capacitor (open at DC)', u: 'F', def: '10u' }
+};
+const EXAMPLES = {
+  'LED with resistor': { parts: [['Battery', 'V', '9', '1', '0'], ['R1', 'R', '470', '1', '2'], ['Red LED', 'LED', '2', '2', '0']] },
+  'Voltage divider': { parts: [['Battery', 'V', '9', 'top', '0'], ['R1', 'R', '10k', 'top', 'mid'], ['R2', 'R', '4.7k', 'mid', '0']] },
+  'Two lamps in parallel': { parts: [['Battery', 'V', '6', '1', '0'], ['Switch', 'SW', 'on', '1', '2'], ['Lamp A', 'LAMP', '60', '2', '0'], ['Lamp B', 'LAMP', '60', '2', '0']] },
+  'LED without resistor (bad)': { parts: [['Battery', 'V', '9', '1', '0'], ['LED1', 'LED', '2', '1', '0']] }
+};
+function solve(parts) {
+  // nodes: '0' / 'gnd' is ground
+  const isG = n => /^(0|gnd|ground|-)$/i.test(n.trim());
+  const nodes = []; const idx = n => { n = n.trim(); if (isG(n)) return -1; let k = nodes.indexOf(n); if (k < 0) { nodes.push(n); k = nodes.length - 1; } return k; };
+  const P = parts.map(p => ({ ...p, a: idx(p.na), b: idx(p.nb), val: p.type === 'SW' ? (/^(off|0|open|no)$/i.test(p.v.trim()) ? 0 : 1) : num(p.v) }));
+  for (const p of P) if (p.type !== 'SW' && !isFinite(p.val)) throw new Error(`"${p.name}": the value "${p.v}" is not a number.`);
+  if (!nodes.length) throw new Error('Connect something to a node other than 0.');
+  if (!P.some(p => p.a === -1 || p.b === -1)) throw new Error('Nothing is connected to node 0 (ground). Use 0 for the battery minus.');
+  const on = P.map(p => (p.type === 'LED' || p.type === 'D') ? true : null);
+  let x, nv = P.filter(p => p.type === 'V').length;
+  for (let iter = 0; iter < 40; iter++) {
+    const N = nodes.length + nv, A = Array.from({ length: N }, () => new Float64Array(N)), z = new Float64Array(N);
+    const G = (a, b, g) => { if (a >= 0) A[a][a] += g; if (b >= 0) A[b][b] += g; if (a >= 0 && b >= 0) { A[a][b] -= g; A[b][a] -= g; } };
+    const Isrc = (a, b, i) => { if (a >= 0) z[a] -= i; if (b >= 0) z[b] += i; }; // current i flowing a→b through the element
+    for (let k = 0; k < nodes.length; k++) A[k][k] += 1e-12;
+    let vi = 0;
+    P.forEach((p, k) => {
+      if (p.type === 'R' || p.type === 'LAMP') G(p.a, p.b, 1 / Math.max(p.val, 1e-6));
+      else if (p.type === 'SW') G(p.a, p.b, p.val ? 1e4 : 1e-12);
+      else if (p.type === 'C') G(p.a, p.b, 1e-12);
+      else if (p.type === 'I') Isrc(p.a, p.b, p.val);
+      else if (p.type === 'LED' || p.type === 'D') {
+        if (on[k]) { const rs = p.type === 'LED' ? 10 : 0.5; G(p.a, p.b, 1 / rs); Isrc(p.a, p.b, -p.val / rs); } else G(p.a, p.b, 1e-12);
+      } else if (p.type === 'V') {
+        const r = nodes.length + vi++; p.row = r;
+        if (p.a >= 0) { A[p.a][r] += 1; A[r][p.a] += 1; } if (p.b >= 0) { A[p.b][r] -= 1; A[r][p.b] -= 1; }
+        z[r] = p.val;
+      }
+    });
+    x = gauss(A, z);
+    if (!x) throw new Error('This circuit cannot be solved. Two batteries directly in parallel, or a battery shorted by a closed switch or wire, are the usual causes.');
+    let changed = false;
+    P.forEach((p, k) => {
+      if (on[k] === null) return;
+      const vd = (p.a >= 0 ? x[p.a] : 0) - (p.b >= 0 ? x[p.b] : 0);
+      const id = on[k] ? (vd - p.val) / (p.type === 'LED' ? 10 : 0.5) : 0;
+      const now = on[k] ? id > 0 : vd > p.val;
+      if (now !== on[k]) { on[k] = now; changed = true; }
+    });
+    if (!changed) break;
+  }
+  const V = n => n >= 0 ? x[n] : 0;
+  const res = P.map((p, k) => {
+    const vd = V(p.a) - V(p.b); let i;
+    if (p.type === 'R' || p.type === 'LAMP') i = vd / p.val;
+    else if (p.type === 'SW') i = p.val ? vd * 1e4 : 0;
+    else if (p.type === 'C') i = 0;
+    else if (p.type === 'I') i = p.val;
+    else if (p.type === 'LED' || p.type === 'D') i = on[k] ? (vd - p.val) / (p.type === 'LED' ? 10 : 0.5) : 0;
+    else if (p.type === 'V') i = -x[p.row]; // current out of + terminal through the circuit
+    const pw = p.type === 'V' ? vd * i : vd * i;
+    return { name: p.name, type: p.type, vd, i, pw };
+  });
+  const warn = [];
+  res.forEach(r => {
+    if (r.type === 'LED' && r.i > 0.03) warn.push(`${r.name}: ${fmt(r.i, 'A')} is far too much for an LED. It would burn out. Add a series resistor.`);
+    if (r.type === 'V' && Math.abs(r.i) > 2) warn.push(`${r.name}: ${fmt(Math.abs(r.i), 'A')} from the battery. That is a short circuit.`);
+    if ((r.type === 'R') && Math.abs(r.pw) > 0.25) warn.push(`${r.name}: ${fmt(Math.abs(r.pw), 'W')}. More than a small ¼ W resistor can take.`);
+    if (r.type === 'LED' && r.i > 0.0005 && r.i <= 0.03) r.note = 'lit';
+    if (r.type === 'LAMP') r.note = Math.abs(r.i * r.vd) > 0.05 ? 'lit' : 'off';
+  });
+  return { nodes: nodes.map((n, k) => [n, x[k]]), res, warn };
+}
+function gauss(A, b) {
+  const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    if (Math.abs(M[p][c]) < 1e-18) return null;
+    [M[c], M[p]] = [M[p], M[c]];
+    for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c] / M[c][c]; if (f) for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; }
+  }
+  return M.map((r, i) => r[n] / r[i]);
+}
+
+function pageSolver() {
+  title('Circuit solver'); setNav('solver');
+  let projects = store.get('projects', []);
+  let cur = store.get('current', null);
+  let state = (projects.find(p => p.id === cur) || null);
+  if (!state) state = { id: 'c' + Date.now().toString(36), name: 'My circuit', parts: SLclone(EXAMPLES['LED with resistor'].parts) };
+  main.innerHTML = `<h1>Circuit solver</h1>
+  <p>Describe a circuit as a list of parts. Each part sits between two <b>nodes</b> (A and B). Parts that share a node name are connected. Node <code>0</code> is ground, the battery's minus. You can name nodes and parts anything you like.</p>
+  <div class="row"><label>Circuit name<input id="cname" maxlength="60" style="width:14em"></label>
+    <label>Saved circuits<select id="plist" style="width:14em"></select></label>
+    <button type="button" id="bnew">New</button><button type="button" id="bsave">Save</button><button type="button" id="bdel">Delete</button></div>
+  <div class="row"><label>Start from an example<select id="ex"><option value="">Choose…</option>${Object.keys(EXAMPLES).map(k => `<option>${esc(k)}</option>`).join('')}</select></label>
+    <label>Find a part<input id="find" placeholder="name or type" autocomplete="off" style="width:12em"></label></div>
+  <div class="scroll"><table id="tbl"><thead><tr><th>Name</th><th>Type</th><th>Value</th><th>Node A</th><th>Node B</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="row"><button type="button" id="badd">Add part</button><button type="button" id="bexp">Export</button><button type="button" id="bimp">Import</button><span class="mut" id="msg" aria-live="polite"></span></div>
+  <h2>Results</h2><div id="res"></div>
+  <details><summary>How values are written</summary><ul>
+  ${Object.entries(TYPES).map(([k, t]) => `<li><b>${esc(t.n)}</b>: value in ${esc(t.u || 'on/off')}${t.hint ? ' (' + esc(t.hint) + ')' : ''}.</li>`).join('')}
+  <li>Prefixes work: 4.7k, 10m (milli), 100u (micro), 1M.</li><li>LEDs and diodes conduct when node A is higher than node B by their forward voltage.</li></ul></details>`;
+  const tb = $('#tbl tbody');
+  const row = (p, i) => `<tr data-i="${i}"><td data-l="Name"><input data-k="0" value="${esc(p[0])}" maxlength="40" aria-label="Name"></td>
+    <td data-l="Type"><select data-k="1" aria-label="Type">${Object.entries(TYPES).map(([k, t]) => `<option value="${k}"${k === p[1] ? ' selected' : ''}>${esc(t.n)}</option>`).join('')}</select></td>
+    <td data-l="Value"><input data-k="2" value="${esc(p[2])}" maxlength="20" aria-label="Value" style="min-width:5em"></td>
+    <td data-l="Node A"><input data-k="3" value="${esc(p[3])}" maxlength="20" aria-label="Node A" style="min-width:4em"></td>
+    <td data-l="Node B"><input data-k="4" value="${esc(p[4])}" maxlength="20" aria-label="Node B" style="min-width:4em"></td>
+    <td><button type="button" data-del aria-label="Remove ${esc(p[0])}">×</button></td></tr>`;
+  const renderTable = () => { tb.innerHTML = state.parts.map(row).join(''); };
+  const renderList = () => { $('#plist').innerHTML = `<option value="">(not saved)</option>` + projects.map(p => `<option value="${esc(p.id)}"${p.id === state.id ? ' selected' : ''}>${esc(p.name)}</option>`).join(''); $('#cname').value = state.name; };
+  const msg = t => { $('#msg').textContent = t; clearTimeout(msg.t); msg.t = setTimeout(() => { $('#msg').textContent = ''; }, 2500); };
+  const run = () => {
+    const out = $('#res');
+    try {
+      const r = solve(state.parts.map(p => ({ name: p[0] || '?', type: p[1], v: String(p[2]), na: String(p[3]), nb: String(p[4]) })));
+      out.innerHTML = (r.warn.length ? `<div class="box warn">${r.warn.map(w => `<p>${esc(w)}</p>`).join('')}</div>` : '') +
+        `<div class="scroll"><table><tr><th>Part</th><th>Voltage across</th><th>Current</th><th>Power</th><th></th></tr>${r.res.map(x => `<tr><td>${esc(x.name)}</td><td>${fmt(x.vd, 'V')}</td><td>${fmt(x.i, 'A')}</td><td>${fmt(Math.abs(x.pw), 'W')}</td><td>${x.note ? esc(x.note) : ''}</td></tr>`).join('')}</table></div>
+        <h3>Node voltages (relative to 0)</h3><div class="scroll"><table><tr><th>Node</th><th>Voltage</th></tr><tr><td>0</td><td>0 V</td></tr>${r.nodes.map(([n, v]) => `<tr><td>${esc(n)}</td><td>${fmt(v, 'V')}</td></tr>`).join('')}</table></div>`;
+    } catch (e) { out.innerHTML = `<p class="warn">${esc(e.message)}</p>`; }
+  };
+  let saveT;
+  const autosave = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (projects.some(p => p.id === state.id)) save(true); }, 600); };
+  const save = quiet => {
+    state.name = $('#cname').value.trim() || 'My circuit';
+    projects = projects.filter(p => p.id !== state.id); projects.unshift(SLclone(state));
+    if (!store.set('projects', projects)) { msg('Could not save: browser storage is full or blocked.'); return; }
+    store.set('current', state.id); renderList(); if (!quiet) msg('Saved.');
+  };
+  tb.addEventListener('input', e => { const tr = e.target.closest('tr'), k = +e.target.dataset.k; if (!tr || isNaN(k)) return; const p = state.parts[+tr.dataset.i]; p[k] = e.target.value; if (k === 1) { p[2] = TYPES[p[1]].def; renderTable(); } run(); autosave(); });
+  tb.addEventListener('click', e => { if (!e.target.closest('[data-del]')) return; state.parts.splice(+e.target.closest('tr').dataset.i, 1); renderTable(); run(); autosave(); });
+  $('#badd').addEventListener('click', () => {
+    let n = 1; while (state.parts.some(p => p[0] === 'R' + n)) n++;
+    state.parts.push(['R' + n, 'R', '1k', '1', '0']); renderTable(); run(); autosave();
+    const ins = tb.querySelectorAll('tr:last-child input'); if (ins[0]) ins[0].focus();
+  });
+  $('#bsave').addEventListener('click', () => save());
+  $('#cname').addEventListener('input', autosave);
+  $('#bnew').addEventListener('click', () => { state = { id: 'c' + Date.now().toString(36), name: 'My circuit', parts: [['Battery', 'V', '9', '1', '0']] }; store.set('current', null); renderList(); renderTable(); run(); });
+  $('#bdel').addEventListener('click', () => {
+    if (!projects.some(p => p.id === state.id)) { msg('This circuit is not saved.'); return; }
+    if (!confirm(`Delete "${state.name}"?`)) return;
+    projects = projects.filter(p => p.id !== state.id); store.set('projects', projects); store.set('current', null);
+    state = { ...state, id: 'c' + Date.now().toString(36) }; renderList(); msg('Deleted.');
+  });
+  $('#plist').addEventListener('change', e => { const p = projects.find(q => q.id === e.target.value); if (!p) return; state = SLclone(p); store.set('current', p.id); renderList(); renderTable(); run(); });
+  $('#ex').addEventListener('change', e => { const ex = EXAMPLES[e.target.value]; if (!ex) return; state = { id: 'c' + Date.now().toString(36), name: e.target.value, parts: SLclone(ex.parts) }; e.target.value = ''; renderList(); renderTable(); run(); });
+  $('#find').addEventListener('input', e => {
+    const q = e.target.value.trim().toLowerCase(); let first = null;
+    tb.querySelectorAll('tr').forEach(tr => { const p = state.parts[+tr.dataset.i]; const hit = q && (p[0].toLowerCase().includes(q) || TYPES[p[1]].n.toLowerCase().includes(q)); tr.style.outline = hit ? '2px solid currentColor' : ''; if (hit && !first) first = tr; });
+    if (first) first.scrollIntoView({ block: 'nearest' });
+  });
+  $('#bexp').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ app: 'simple-circuits', name: state.name, parts: state.parts }, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (state.name.replace(/[^\w\- ]+/g, '').trim() || 'circuit') + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  $('#bimp').addEventListener('click', () => {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+    inp.onchange = () => { const f = inp.files[0]; if (!f || f.size > 200000) { msg('File too big.'); return; } f.text().then(t => {
+      try { const d = JSON.parse(t); if (!Array.isArray(d.parts)) throw 0;
+        const parts = d.parts.slice(0, 200).filter(p => Array.isArray(p) && TYPES[p[1]]).map(p => [String(p[0]).slice(0, 40), p[1], String(p[2]).slice(0, 20), String(p[3]).slice(0, 20), String(p[4]).slice(0, 20)]);
+        state = { id: 'c' + Date.now().toString(36), name: String(d.name || 'Imported').slice(0, 60), parts }; renderList(); renderTable(); run(); msg('Imported. Press Save to keep it.');
+      } catch (e) { msg('That is not a Simple Circuits file.'); } }); };
+    inp.click();
+  });
+  renderList(); renderTable(); run();
+}
+function SLclone(o) { return JSON.parse(JSON.stringify(o)); }
+
+/* ---------- router ---------- */
+function route() {
+  const h = location.hash.replace(/^#\/?/, '');
+  if (h === 'lessons') pageLessons();
+  else if (h.startsWith('lesson/')) pageLesson(decodeURIComponent(h.slice(7)));
+  else if (h === 'calc') pageCalc();
+  else if (h === 'solver') pageSolver();
+  else pageHome();
+  if (!h.startsWith('lesson/')) window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+route();
+})();
+</script>
+</body>
+</html>

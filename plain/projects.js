@@ -16,6 +16,58 @@
  */
 window.PLAIN_PROJECTS = [
   {
+    id: 'spark-lab', name: 'Spark Lab', entry: 'spark-lab/index.html', open: 'spark-lab/',
+    tags: ['science', 'learning'], lang: '', notes: [],
+    desc: {
+      en: "Learn electronics hands-on: 93 lessons with live circuits and self-checking tasks, an endless workshop with 77 searchable parts you can name and save, a guide to how every part works, real-look, symbol or 3D view, dark mode, 20 languages.",
+      de: "Elektronik zum Anfassen: 93 Lektionen mit echten Schaltungen und selbstprüfenden Aufgaben, eine endlose Werkstatt mit 77 durchsuchbaren Bauteilen, die du benennen und speichern kannst, ein Führer zu jedem Bauteil, echte Ansicht, Symbole oder 3D, Dunkelmodus, 20 Sprachen.",
+      tr: "Uygulamalı elektronik: canlı devreli ve kendini kontrol eden görevli 93 ders, ad verip kaydedebileceğin 77 aranabilir parçalı sonsuz atölye, her parçanın nasıl çalıştığına dair rehber, gerçek, sembol veya 3D görünüm, koyu mod, 20 dil.",
+      es: "Aprende electrónica practicando: 93 lecciones con circuitos reales y tareas que se corrigen solas, un taller infinito con 77 piezas que puedes buscar, nombrar y guardar, una guía de cómo funciona cada pieza, vista real, símbolos o 3D, modo oscuro, 20 idiomas.",
+      fr: "L’électronique en pratique : 93 leçons avec de vrais circuits et des tâches auto-corrigées, un atelier infini avec 77 composants à chercher, nommer et enregistrer, un guide du fonctionnement de chaque composant, vue réaliste, symboles ou 3D, mode sombre, 20 langues.",
+      it: "Impara l’elettronica con le mani: 93 lezioni con circuiti veri e compiti che si correggono da soli, un laboratorio infinito con 77 componenti da cercare, nominare e salvare, una guida a ogni componente, vista realistica, simboli o 3D, modalità scura, 20 lingue.",
+      pt: "Aprenda eletrónica na prática: 93 lições com circuitos reais e tarefas que se corrigem sozinhas, uma oficina infinita com 77 peças que pode pesquisar, nomear e guardar, um guia de cada peça, vista real, símbolos ou 3D, modo escuro, 20 línguas.",
+      nl: "Elektronica leren door te doen: 93 lessen met echte schakelingen en zelfcontrolerende opdrachten, een eindeloze werkplaats met 77 doorzoekbare onderdelen die je kunt benoemen en bewaren, een gids per onderdeel, echte weergave, symbolen of 3D, donkere modus, 20 talen.",
+      pl: "Elektronika w praktyce: 93 lekcje z prawdziwymi obwodami i samosprawdzającymi się zadaniami, nieskończony warsztat z 77 częściami, które można wyszukiwać, nazywać i zapisywać, przewodnik po każdej części, widok realny, symbole lub 3D, tryb ciemny, 20 języków.",
+      ru: "Электроника на практике: 93 урока с работающими схемами и заданиями с автопроверкой, бесконечная мастерская с 77 деталями, которые можно искать, называть и сохранять, справочник по каждой детали, реалистичный вид, символы или 3D, тёмная тема, 20 языков.",
+      uk: "Електроніка на практиці: 93 уроки з робочими схемами та завданнями з автоперевіркою, нескінченна майстерня з 77 деталями, які можна шукати, називати й зберігати, довідник з кожної деталі, реалістичний вигляд, символи або 3D, темна тема, 20 мов.",
+      ar: "تعلّم الإلكترونيات بالتجربة: 93 درسًا بدارات حقيقية ومهام تتحقق من نفسها، وورشة لا نهائية فيها 77 قطعة يمكنك البحث عنها وتسميتها وحفظها، ودليل لعمل كل قطعة، وعرض واقعي أو رموز أو ثلاثي الأبعاد، ووضع داكن، و20 لغة.",
+      fa: "الکترونیک را با ساختن یاد بگیرید: ۹۳ درس با مدارهای واقعی و کارهایی که خودشان بررسی می‌شوند، کارگاهی بی‌پایان با ۷۷ قطعهٔ قابل جست‌وجو، نام‌گذاری و ذخیره، راهنمای کار هر قطعه، نمای واقعی، نماد یا سه‌بعدی، حالت تیره، ۲۰ زبان.",
+      hi: "इलेक्ट्रॉनिक्स करके सीखें: असली सर्किट और ख़ुद जाँचे जाने वाले कामों के साथ 93 पाठ, 77 खोजने योग्य पुर्ज़ों वाली अनंत वर्कशॉप जिन्हें नाम देकर सहेज सकते हैं, हर पुर्ज़े की गाइड, असली, चिह्न या 3D दृश्य, डार्क मोड, 20 भाषाएँ।",
+      zh: "动手学电子：93 节带真实电路和自动检查任务的课程，无限大的工作台，77 种可搜索、可命名、可保存的元件，每个元件的原理指南，真实、符号或 3D 视图，深色模式，20 种语言。",
+      ja: "手を動かして電子工作を学ぶ：本当に動く回路と自動チェック課題つきの93レッスン、名前を付けて保存できる77種の検索可能な部品がある無限の工作室、全部品のしくみガイド、実物・記号・3D表示、ダークモード、20言語。",
+      ko: "직접 만들며 배우는 전자공학: 실제 회로와 자동 확인 과제가 있는 93개 수업, 검색하고 이름 붙여 저장할 수 있는 77개 부품의 무한 작업실, 부품별 작동 원리 안내서, 실물·기호·3D 보기, 다크 모드, 20개 언어.",
+      id: "Belajar elektronika dengan praktik: 93 pelajaran dengan rangkaian nyata dan tugas yang memeriksa sendiri, bengkel tanpa batas dengan 77 komponen yang bisa dicari, diberi nama dan disimpan, panduan cara kerja tiap komponen, tampilan asli, simbol atau 3D, mode gelap, 20 bahasa.",
+      vi: "Học điện tử bằng thực hành: 93 bài với mạch chạy thật và nhiệm vụ tự kiểm tra, xưởng vô tận với 77 linh kiện có thể tìm, đặt tên và lưu, sổ tay cách mỗi linh kiện hoạt động, chế độ thật, ký hiệu hoặc 3D, chế độ tối, 20 ngôn ngữ.",
+      sv: "Lär dig elektronik praktiskt: 93 lektioner med riktiga kretsar och självrättande uppgifter, en oändlig verkstad med 77 sökbara delar som du kan namnge och spara, en guide till hur varje del fungerar, verklig vy, symboler eller 3D, mörkt läge, 20 språk."
+    }
+  },
+  {
+    id: 'simple-circuits', name: 'Simple Circuits', entry: 'simple-circuits/index.html', open: 'simple-circuits/',
+    tags: ['science', 'learning'], lang: '', notes: [],
+    desc: {
+      en: "The plain version of Spark Lab: 24 short electronics lessons with black-and-white circuit diagrams and a question each, calculators (Ohm's law, LED resistor, divider, RC, 555, colour code) and a text circuit solver that saves your circuits.",
+      de: "Die schlichte Version von Spark Lab: 24 kurze Elektronik-Lektionen mit schwarz-weißen Schaltplänen und je einer Frage, Rechner (Ohmsches Gesetz, LED-Vorwiderstand, Spannungsteiler, RC, 555, Farbcode) und ein Text-Schaltungslöser, der deine Schaltungen speichert.",
+      tr: "Spark Lab’in sade sürümü: siyah-beyaz devre şemalı ve her biri bir soru içeren 24 kısa elektronik dersi, hesaplayıcılar (Ohm yasası, LED direnci, bölücü, RC, 555, renk kodu) ve devrelerini kaydeden metin tabanlı devre çözücü.",
+      es: "La versión sencilla de Spark Lab: 24 lecciones breves de electrónica con esquemas en blanco y negro y una pregunta cada una, calculadoras (ley de Ohm, resistencia de LED, divisor, RC, 555, código de colores) y un resolvedor de circuitos en texto que guarda tus circuitos.",
+      fr: "La version simple de Spark Lab : 24 courtes leçons d’électronique avec schémas en noir et blanc et une question chacune, calculatrices (loi d’Ohm, résistance de LED, diviseur, RC, 555, code couleur) et un solveur de circuits en texte qui enregistre vos circuits.",
+      it: "La versione semplice di Spark Lab: 24 brevi lezioni di elettronica con schemi in bianco e nero e una domanda ciascuna, calcolatori (legge di Ohm, resistenza per LED, partitore, RC, 555, codice colori) e un risolutore di circuiti testuale che salva i tuoi circuiti.",
+      pt: "A versão simples do Spark Lab: 24 lições curtas de eletrónica com esquemas a preto e branco e uma pergunta cada, calculadoras (lei de Ohm, resistência de LED, divisor, RC, 555, código de cores) e um resolvedor de circuitos em texto que guarda os seus circuitos.",
+      nl: "De eenvoudige versie van Spark Lab: 24 korte elektronicalessen met zwart-wit schema’s en telkens een vraag, rekenhulpen (wet van Ohm, ledweerstand, deler, RC, 555, kleurcode) en een tekstuele schakelingoplosser die je schakelingen bewaart.",
+      pl: "Prosta wersja Spark Lab: 24 krótkie lekcje elektroniki z czarno-białymi schematami i pytaniem w każdej, kalkulatory (prawo Ohma, rezystor do LED, dzielnik, RC, 555, kod paskowy) i tekstowy solwer obwodów, który zapisuje twoje obwody.",
+      ru: "Простая версия Spark Lab: 24 коротких урока электроники с чёрно-белыми схемами и вопросом в каждом, калькуляторы (закон Ома, резистор для светодиода, делитель, RC, 555, цветовая маркировка) и текстовый расчёт схем с сохранением.",
+      uk: "Проста версія Spark Lab: 24 короткі уроки електроніки з чорно-білими схемами й питанням у кожному, калькулятори (закон Ома, резистор для світлодіода, дільник, RC, 555, кольорове маркування) і текстовий розрахунок схем зі збереженням.",
+      ar: "النسخة البسيطة من Spark Lab: 24 درسًا قصيرًا في الإلكترونيات مع مخططات دارات بالأبيض والأسود وسؤال في كل درس، وحاسبات (قانون أوم، مقاومة الثنائي الضوئي، المقسم، RC، 555، رمز الألوان) وحلّال دارات نصي يحفظ داراتك.",
+      fa: "نسخهٔ ساده Spark Lab: ۲۴ درس کوتاه الکترونیک با نقشهٔ مدار سیاه‌وسفید و یک پرسش در هر درس، ماشین‌حساب‌ها (قانون اهم، مقاومت LED، تقسیم‌کننده، RC، ۵۵۵، کد رنگی) و حل‌کنندهٔ متنی مدار که مدارهایتان را ذخیره می‌کند.",
+      hi: "Spark Lab का सादा संस्करण: काले-सफ़ेद सर्किट चित्रों और हर पाठ में एक प्रश्न के साथ 24 छोटे इलेक्ट्रॉनिक्स पाठ, कैलकुलेटर (ओम का नियम, LED रेज़िस्टर, डिवाइडर, RC, 555, रंग कोड) और एक टेक्स्ट सर्किट सॉल्वर जो आपके सर्किट सहेजता है।",
+      zh: "Spark Lab 的简洁版：24 节简短的电子课，配黑白电路图，每节一道题；计算器（欧姆定律、LED 电阻、分压、RC、555、色环）以及可保存电路的文本电路求解器。",
+      ja: "Spark Lab のシンプル版：白黒の回路図と確認問題つきの短い電子工作レッスン24本、計算ツール（オームの法則、LED抵抗、分圧、RC、555、カラーコード）、回路を保存できるテキスト回路ソルバー。",
+      ko: "Spark Lab의 단순한 버전: 흑백 회로도와 문제가 하나씩 있는 짧은 전자공학 수업 24개, 계산기(옴의 법칙, LED 저항, 분압기, RC, 555, 색 코드), 회로를 저장하는 텍스트 회로 계산기.",
+      id: "Versi sederhana Spark Lab: 24 pelajaran elektronika singkat dengan diagram rangkaian hitam-putih dan satu soal di tiap pelajaran, kalkulator (hukum Ohm, resistor LED, pembagi, RC, 555, kode warna) dan pemecah rangkaian berbasis teks yang menyimpan rangkaianmu.",
+      vi: "Phiên bản đơn giản của Spark Lab: 24 bài điện tử ngắn với sơ đồ mạch trắng đen và một câu hỏi mỗi bài, máy tính (định luật Ôm, điện trở LED, phân áp, RC, 555, mã màu) và bộ giải mạch dạng chữ có lưu mạch.",
+      sv: "Den enkla versionen av Spark Lab: 24 korta elektroniklektioner med svartvita kretsscheman och en fråga var, räknare (Ohms lag, lysdiodsmotstånd, spänningsdelare, RC, 555, färgkod) och en textbaserad kretslösare som sparar dina kretsar."
+    }
+  },
+  {
     id: 'daily', name: 'Daily', entry: 'daily/index.html', open: 'daily/',
     tags: ['tools', 'health'], lang: '', notes: [],
     desc: {
