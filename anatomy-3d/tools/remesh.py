@@ -169,12 +169,73 @@ def contact_from_parts(P):
     return f
 
 
-def finish_skin(P, decimate, full=300000, lite=100000, log=print):
+
+def inflate_pits(V, F, P, iters=150, proxy=30000, log=print):
+    """Fill small pits left where the arms touch the trunk in the source scan: an outward-only smoothing, so
+    vertices can only move out, never in. It runs on a coarser copy (about 8 mm edges) and is scale-limited
+    (a few cm), so the armpits, the elbow crease and other real hollows keep their shape. Applied around the
+    arms, the trunk beside them and the nape; the movement is carried back to the full mesh."""
+    import scipy.sparse as sp
+    from scipy.spatial import cKDTree
+    import fast_simplification as fs
+    cv, cf = fs.simplify(V.astype(np.float32), F.astype(np.int32), target_reduction=1 - proxy / len(F))
+    cv = cv.astype(np.float64); cf = cf.astype(np.int64)
+    def kd(keys):
+        return cKDTree(np.vstack([p['v'][::3] for p in P if p['sys'] == 'bones' and any(k in p['name'].lower() for k in keys)]))
+    arm = kd(('humerus', 'radius', 'ulna')).query(cv, workers=-1)[0]
+    det = detail_from_parts(P)(cv)
+    spine = kd(('vertebra',)).query(cv, workers=-1)[0]
+    zc = np.vstack([p['v'] for p in P if p['sys'] == 'bones' and 'clavicle' in p['name'].lower()])[:, 2].mean()
+    w = np.clip((95 - arm) / 25, 0, 1)                                   # arms and the trunk beside them
+    w = np.maximum(w, np.clip((70 - spine) / 20, 0, 1) * ((cv[:, 2] - zc > -260) & (cv[:, 2] - zc < 100)))   # nape and upper back
+    w *= np.clip((det - 30) / 15, 0, 1)                                  # not the hands
+    n = len(cv); e = np.vstack([cf[:, [0, 1]], cf[:, [1, 2]], cf[:, [2, 0]]])
+    A = sp.csr_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), shape=(n, n))
+    A.data[:] = 1; deg = np.asarray(A.sum(1)).ravel()
+    X = cv.copy()
+    for i in range(iters):
+        if i % 5 == 0: nr = _vnormals(X, cf)
+        L = A @ X / deg[:, None] - X
+        s = np.einsum('ij,ij->i', L, nr)
+        X += nr * (np.maximum(s, 0) * w * 0.7)[:, None]
+    D = X - cv
+    dist, j = cKDTree(cv).query(V, k=6, workers=-1)
+    wt = 1 / (dist + 1.0); wt /= wt.sum(1, keepdims=True)
+    Dv = np.einsum('ik,ikj->ij', wt, D[j])
+    # where the surface was lifted, the crater's fine shape is dropped too: those vertices go onto the coarse
+    # (smooth) surface first, blended in by how far it moved
+    bl = np.clip((np.linalg.norm(Dv, axis=1) - 1.0) / 3.0, 0, 1)
+    m = bl > 0
+    if m.any():
+        cp = np.einsum('ik,ikj->ij', wt[m], cv[j[m]])       # the coarse surface near each vertex
+        V = V.copy(); V[m] += (cp - V[m]) * bl[m, None]
+    V = V + Dv
+    if m.any():                                    # the coarse surface has 8 mm facets: relax them
+        reg = m.copy(); n2 = len(V); e2 = np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
+        A2 = sp.csr_matrix((np.ones(len(e2) * 2), (np.r_[e2[:, 0], e2[:, 1]], np.r_[e2[:, 1], e2[:, 0]])), shape=(n2, n2))
+        for _ in range(4): reg = reg | (A2 @ reg.astype(np.float32) > 0)
+        Vt = taubin(V, F, 12); V[reg] = Vt[reg]
+    d = np.linalg.norm(D, axis=1); log('  pits filled: %d proxy vertices moved > 1 mm, max %.1f mm' % ((d > 1).sum(), d.max()))
+    return V
+
+def finish_skin(P, decimate, full=300000, lite=100000, VF=None, relax=16, body_relax=90, log=print):
     """Replace the patchwork skin in the part list P with the remeshed surface (full and phone versions) and
     drape the pubic hair layer again onto the new surface."""
     sk = [p for p in P if p['name'] == 'Skin'][0]
-    V, F = remesh_skin(sk['v'], sk['f'], detail=detail_from_parts(P), contact=contact_from_parts(P), log=log)
-    sk['v'], sk['f'] = decimate(V, F, full); sk['lite'] = decimate(V, F, lite); sk.pop('ao_tail', None)
+    if VF is None:      # VF: an already remeshed surface (it takes about 20 minutes)
+        V, F = remesh_skin(sk['v'], sk['f'], detail=detail_from_parts(P), contact=contact_from_parts(P), log=log)
+    else:
+        V, F = VF
+    for _ in range(2):  # a second pass fills what the first one lifted but left
+        V = inflate_pits(V, F, P, log=log)
+    # irons out faint terraces under grazing light: 1 mm voxel steps everywhere, and the slice steps of the
+    # source scan (about 1 cm apart) on the trunk and limbs; the hands, feet and face keep their detail
+    V = taubin(V, F, relax)
+    w = np.clip((detail_from_parts(P)(V) - 30.0) / 20.0, 0, 1)[:, None]
+    V = V + (taubin(V, F, body_relax) - V) * w
+    # simplifying leaves faint contour ridges on gently curved areas: a light relax afterwards removes them
+    v1, f1 = decimate(V, F, full); v2, f2 = decimate(V, F, lite)
+    sk['v'], sk['f'] = taubin(v1, f1, 8), f1; sk['lite'] = (taubin(v2, f2, 4), f2); sk.pop('ao_tail', None)
     import female
     for p in P:
         if p['name'] == 'Pubic hair' and p.get('tri') is not None:
