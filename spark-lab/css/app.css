@@ -323,3 +323,29 @@ dialog h2 { font-size: 20px; }
   .searchbar { max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- extras ---------- */
+.drag-ghost { position: fixed; z-index: 200; width: 90px; height: 56px; object-fit: contain; pointer-events: none; transform: translate(-50%, -50%); filter: drop-shadow(0 6px 14px rgba(0,0,0,.25)); opacity: .9; }
+.palette .list { touch-action: pan-y; }
+.pitem { touch-action: pan-y; color: var(--ink); }
+.controls[hidden] { display: none; }
+.ctl-fold { display: none; }
+.controls.folded > :not(.ctl-fold) { display: none; }
+.controls.folded { width: auto; padding: 0; overflow: visible; }
+.ctl-fold { width: 40px; height: 40px; border-radius: 12px; border: 0; background: none; cursor: pointer; color: var(--ink); align-items: center; justify-content: center; float: right; margin: -4px -4px 0 6px; }
+@media (max-width: 680px) { .ctl-fold { display: inline-flex; } }
+.tip-pop[hidden] { display: none; }
+.empty-hint[hidden] { display: none; }
+#saveBtn.on { color: var(--accent); }
+.projbar .ib { box-shadow: var(--shadow); }
+.ws .stage { container-type: inline-size; }
+.ws .fb-top { left: auto; right: 12px; transform: none; max-width: calc(100% - 24px); }
+.minimap[hidden] { display: none; }
+@container (max-width: 1130px) {
+  .ws .fb-top { top: 60px; left: 12px; right: auto; }
+  .ws .find { top: 112px; }
+}
+@media (max-width: 900px) { .pal-l { display: none; } }
+@media (max-width: 680px) { .ws .fb-top { top: 54px; left: 8px; max-width: calc(100% - 16px); } .ws .find { top: 104px; } }
+.lesson .controls { max-height: calc(100% - 130px); }
+@media (max-width: 680px) { .floatbar .seg button span { display: none; } .floatbar .seg button { padding: 0 9px; } }
