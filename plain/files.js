@@ -37,7 +37,7 @@ window.PLAIN_FILES = {
    "anatomy-3d/facts.js",
    "anatomy-3d/index.html",
    "anatomy-3d/names.js",
-   "anatomy-3d/tools/__pycache__/lib.cpython-313.pyc",
+   "anatomy-3d/tools/.gitignore",
    "anatomy-3d/tools/bonematch.json",
    "anatomy-3d/tools/build.py",
    "anatomy-3d/tools/extra_ids.txt",
@@ -47,7 +47,7 @@ window.PLAIN_FILES = {
    "anatomy-3d/vendor/three/addons/RoomEnvironment.js",
    "anatomy-3d/vendor/three/three.module.min.js"
   ],
-  "bytes": 14163472
+  "bytes": 14156976
  },
  "simple-mol-lab": {
   "files": [
