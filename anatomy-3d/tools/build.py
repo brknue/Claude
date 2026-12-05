@@ -578,7 +578,9 @@ for i, p in enumerate(PARTS):          # the female body starts again from the p
     if p['name'] in _patch: PARTS[i] = _patch[p['name']]
 # ---------------------------------------------------------------- female version
 import female
-PARTS[:] = female.make_female(PARTS, BONES, dict(tube=tube, mergem=mergem, decimate=decimate, components=components, submesh=submesh))
-remesh.finish_skin(PARTS, decimate)
+def female_skin(P):
+    V, F = remesh.clean_skin(P); remesh.set_skin(P, V, F, decimate)
+PARTS[:] = female.make_female(PARTS, BONES, dict(tube=tube, mergem=mergem, decimate=decimate, components=components, submesh=submesh, skin=female_skin))
+remesh.lift_hair(PARTS)
 write(OUT + 'body-f.bin.gz', False)
 write(OUT + 'body-f-lite.bin.gz', True)

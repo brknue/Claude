@@ -218,11 +218,10 @@ def inflate_pits(V, F, P, iters=150, proxy=30000, log=print):
     d = np.linalg.norm(D, axis=1); log('  pits filled: %d proxy vertices moved > 1 mm, max %.1f mm' % ((d > 1).sum(), d.max()))
     return V
 
-def finish_skin(P, decimate, full=300000, lite=100000, VF=None, relax=16, body_relax=90, log=print):
-    """Replace the patchwork skin in the part list P with the remeshed surface (full and phone versions) and
-    drape the pubic hair layer again onto the new surface."""
+def clean_skin(P, VF=None, relax=16, body_relax=90, log=print):
+    """The one-piece skin surface for the part list P, at full resolution (about 2.5M vertices)."""
     sk = [p for p in P if p['name'] == 'Skin'][0]
-    if VF is None:      # VF: an already remeshed surface (it takes about 20 minutes)
+    if VF is None:      # VF: an already remeshed surface (remeshing takes about 20 minutes)
         V, F = remesh_skin(sk['v'], sk['f'], detail=detail_from_parts(P), contact=contact_from_parts(P), log=log)
     else:
         V, F = VF
@@ -232,11 +231,42 @@ def finish_skin(P, decimate, full=300000, lite=100000, VF=None, relax=16, body_r
     # source scan (about 1 cm apart) on the trunk and limbs; the hands, feet and face keep their detail
     V = taubin(V, F, relax)
     w = np.clip((detail_from_parts(P)(V) - 30.0) / 20.0, 0, 1)[:, None]
-    V = V + (taubin(V, F, body_relax) - V) * w
+    return V + (taubin(V, F, body_relax) - V) * w, F
+
+
+def set_skin(P, V, F, decimate, full=300000, lite=100000):
+    """Make V, F the skin of P, simplified for computers (full) and phones (lite)."""
+    sk = [p for p in P if p['name'] == 'Skin'][0]
     # simplifying leaves faint contour ridges on gently curved areas: a light relax afterwards removes them
     v1, f1 = decimate(V, F, full); v2, f2 = decimate(V, F, lite)
     sk['v'], sk['f'] = taubin(v1, f1, 8), f1; sk['lite'] = (taubin(v2, f2, 4), f2); sk.pop('ao_tail', None)
+
+
+def lift_hair(P, log=print):
+    """The new skin lies a little outside the old patchwork in places, so head hair and eyebrows that sat on the
+    old skin can sink into it: push them out to a small clearance above the skin (full and phone versions)."""
+    from scipy.spatial import cKDTree
+    sk = [p for p in P if p['name'] == 'Skin'][0]
+    for which in ('v', 'lite'):
+        sv, sf = (sk['v'], sk['f']) if which == 'v' else sk['lite']
+        kd = cKDTree(sv); sn = _vnormals(sv, sf)
+        for p in P:
+            if p['name'] not in ('Hair', 'Eyebrows'): continue
+            gap = 2.0 if p['name'] == 'Hair' else 0.8
+            if which == 'v': hv = p['v']
+            elif p.get('lite') is not None: hv = p['lite'][0]
+            else: continue
+            d, j = kd.query(hv, workers=-1); s = np.einsum('ij,ij->i', hv - sv[j], sn[j])
+            push = np.clip(gap - s, 0, None) * (d < 25)
+            hv = hv + sn[j] * push[:, None]
+            if which == 'v': p['v'] = hv
+            else: p['lite'] = (hv, p['lite'][1])
+            log('  %s lifted: %d vertices (%s)' % (p['name'], int((push > 0.05).sum()), which))
+
+
+def redrape_pubic(P):
     import female
+    sk = [p for p in P if p['name'] == 'Skin'][0]
     for p in P:
         if p['name'] == 'Pubic hair' and p.get('tri') is not None:
             A2, B2, C2, zmin = p['tri']
@@ -244,58 +274,16 @@ def finish_skin(P, decimate, full=300000, lite=100000, VF=None, relax=16, body_r
             p['lite'] = female.pubic_layer(sk['lite'][0], sk['lite'][1], A2, B2, C2, 1.8, zmin)
 
 
+def finish_skin(P, decimate, full=300000, lite=100000, VF=None, log=print):
+    """Replace the patchwork skin in the part list P with the one-piece surface (full and phone versions), then
+    drape the pubic hair onto it again and keep the head hair above it."""
+    V, F = clean_skin(P, VF, log=log)
+    set_skin(P, V, F, decimate, full, lite)
+    redrape_pubic(P); lift_hair(P, log=log)
+
+
 def _vnormals(V, F):
     fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
     n = np.zeros_like(V)
     for k in range(3): np.add.at(n, F[:, k], fn)
     return n / (np.linalg.norm(n, axis=1)[:, None] + 1e-12)
-
-
-def fill_dents(V, F, P, iters=80, log=print):
-    """The source skin has a few craters (holes in its patchwork that reach the inner layer). Find dents that are
-    deeper than the surrounding surface after heavy smoothing, away from places where real hollows belong
-    (midline: navel, spine, gluteal cleft; armpits; groin; hands, feet and head), and fill them."""
-    from scipy.spatial import cKDTree
-    import fast_simplification as fs
-    cv, cf = fs.simplify(V.astype(np.float32), F.astype(np.int32), target_reduction=1 - 30000 / len(F))
-    cv = taubin(cv.astype(np.float64), cf.astype(np.int64), iters)
-    cn = _vnormals(cv, cf)
-    import trimesh as _t
-    cm = _t.Trimesh(cv, cf, process=False); pts, fi = _t.sample.sample_surface_even(cm, 400000)
-    j = cKDTree(pts).query(V, workers=-1)[1]
-    dev = np.einsum('ij,ij->i', V - pts[j], cm.face_normals[fi[j]])
-    Vs = V - cm.face_normals[fi[j]] * dev[:, None]          # the point on the smooth surface below each vertex
-    def bones(keys):
-        pts = [p['v'][::3] for p in P if p['sys'] == 'bones' and any(k in p['name'].lower() for k in keys)]
-        return cKDTree(np.vstack(pts)) if pts else None
-    kd_det = bones(DETAIL_BONES); kd_hum = bones(('humerus',)); kd_rib = bones(('rib', 'scapula', 'sternum', 'clavicle'))
-    cand = np.where(dev < -1.2)[0]
-    X = V[cand]
-    ok = kd_det.query(X, workers=-1)[0] > 45
-    ok &= ~((np.abs(X[:, 0]) < 32) & (X[:, 2] > 560))                               # midline
-    ok &= ~((kd_hum.query(X, workers=-1)[0] < 65) & (kd_rib.query(X, workers=-1)[0] < 75))   # armpits
-    zs = np.sort(np.vstack([p['v'] for p in P if p['sys'] == 'bones' and 'femur' in p['name'].lower()])[:, 2])
-    zt = zs[-1] - 60                                                                    # about the hip joints
-    ok &= ~((X[:, 2] < zt + 40) & (X[:, 2] > zt - 220) & (np.abs(X[:, 0]) < 85))        # groin and crotch
-    sc = cand[ok][dev[cand[ok]] < -2.0]
-    # only dents that face another part of the body closely: imprints of the arms on the torso and hips
-    nv = _vnormals(V, F)
-    hm = _t.Trimesh(cv, cf, process=False) if False else _t.Trimesh(*fs.simplify(V.astype(np.float32), F.astype(np.int32), target_reduction=1 - 200000 / len(F)), process=False)
-    loc, ri, _ = hm.ray.intersects_location(V[sc] + nv[sc] * 1.5, nv[sc], multiple_hits=False)
-    close = np.zeros(len(sc), bool)
-    if len(ri): close[ri[np.linalg.norm(loc - V[sc][ri], axis=1) < 30]] = True
-    seed = np.zeros(len(V), bool); seed[sc[close]] = True
-    # flatten each dent together with its raised rim: a region around the seeds (about 12 mm), blended at the edge
-    import scipy.sparse as sp
-    n = len(V); e = np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); e = np.vstack([e, e[:, ::-1]])
-    A = sp.csr_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n))
-    reg = seed.astype(np.float32)
-    for _ in range(6): reg = np.maximum(reg, (A @ reg > 0).astype(np.float32))
-    w = reg.copy()
-    for _ in range(10): w = np.maximum(w, np.asarray(A @ w).ravel() / np.asarray(A.sum(1)).ravel() * 0.92)
-    log('  dents flattened:', int(seed.sum()), 'seed vertices,', int((w > 0.5).sum()), 'vertices moved')
-    V = V + (Vs - V) * w[:, None]
-    m = w > 0.05                                   # relax the blended region a little
-    Vt = taubin(V, F, 4); V[m] = Vt[m]
-    return V
-

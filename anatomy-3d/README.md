@@ -61,7 +61,7 @@ More keys: X x-ray, D dark mode, I isolate, F focus, E explore the selected part
 
 ## Look
 
-- **One seamless skin:** the BodyParts3D skin is a patchwork of separate pieces with gaps and overlaps. The build (`tools/remesh.py`) rebuilds it as one closed, smooth surface: the patches are voxelised at 1 mm, the outside is found by looking in from 26 directions, small gaps are closed (more strongly where arm meets trunk, less at the fingers, toes and face, so their detail stays), and a new mesh is made with marching cubes, smoothed and simplified.
+- **One seamless skin:** the BodyParts3D skin is a patchwork of separate pieces with gaps and overlaps. The build (`tools/remesh.py`) rebuilds it as one closed, smooth surface: the patches are voxelised at 1 mm, the outside is found by looking in from 26 directions, small gaps are closed (more strongly where arm meets trunk, less at the fingers, toes and face, so their detail stays), and a new mesh is made with marching cubes, smoothed and simplified. Small pits left where the arms pressed against the trunk in the original scan are filled, and the faint slice steps of the scan are ironed out. The female body is shaped on this clean surface.
 - **Realistic skin shading:** light scatters under the skin (soft, warm terminators and reddish shadow edges), with fine pores, faint mottling and freckles, warmer creases and slightly glossier lips. Hair has strand texture and the double highlight of real hair.
 - **Real-time soft shadows** from the main light (the arms on the torso, the chin on the neck). The shadow map is only redrawn when something changes, so turning the model costs nothing extra.
 - **Baked ambient occlusion:** soft shadowing in every crease, computed per vertex in the build with ray casting, so it costs nothing at runtime.
@@ -75,7 +75,7 @@ More keys: X x-ray, D dark mode, I isolate, F focus, E explore the selected part
 - Each layer is one merged mesh, about 8 draw calls in total. Hiding, highlighting and pulling apart run on the GPU through a per-part state texture.
 - Picking is done on the GPU too: part IDs are rendered and one pixel is read.
 - The page only redraws when something changes. When the skin is opaque, nothing under it is drawn.
-- Computers load 1.3M triangles (8.5 MB). Phones and tablets load a 0.6M-triangle version (4 MB); the "High detail" button switches between them.
+- Computers load about 1.5M triangles (about 10 MB). Phones and tablets load a 0.65M-triangle version (about 4.6 MB); the "High detail" button switches between them.
 
 ## Data and licences
 

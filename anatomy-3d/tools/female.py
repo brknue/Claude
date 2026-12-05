@@ -333,6 +333,9 @@ def make_female(PARTS, BONES, H):
     for p in P:
         p['v'] = W(p['v'])
         if p['lite'] is not None: p['lite'] = (W(p['lite'][0]), p['lite'][1])
+    # the skin becomes one closed surface before it is shaped (H['skin'], see remesh.py): on the source patchwork
+    # only some of the overlapping patches would move, leaving hollow breasts that the remesh then removes
+    if H.get('skin'): H['skin'](P)
     # 4. skin shape: breasts, nipples, hips, buttocks, waist, vulva contour
     skin = [p for p in P if p['name'] == 'Skin'][0]
     sv0 = skin['v']; m = (np.abs(sv0[:, 0]) > 60) & (np.abs(sv0[:, 0]) < 120) & (sv0[:, 2] > 1080) & (sv0[:, 2] < 1210)
