@@ -4,6 +4,8 @@ Things made with Claude.
 
 **See them all on [plain](https://brknue.github.io/Claude/)** — open each project in the browser, download it, or read its code. How to add a project: [`plain/README.md`](plain/README.md).
 
+- [`spark-lab/`](spark-lab/): Spark Lab — learn electronics hands-on: 93 lessons with live circuits and self-checking tasks, an endless workshop with 77 searchable, nameable parts and saved projects, a guide to how every part works, real-look / symbol / 3D views, dark mode, 20 languages; phone, tablet and computer.
+- [`simple-circuits/`](simple-circuits/): Simple Circuits — the plain black-and-white version: 24 short lessons with circuit diagrams and questions, electronics calculators, and a text circuit solver that saves your circuits.
 - [`daily/`](daily/): Daily — habit tracker (daily, chosen weekdays or N× a week, countable goals) with streaks and a 12-month heatmap, plus a Pomodoro focus timer with stats; backup/CSV, everything stays in the browser.
 - [`logic-lab/`](logic-lab/): Logic Lab — build digital circuits from gates, switches, clocks, lamps, a hex display and D flip-flops; truth tables, 10 auto-checked challenges (adders, multiplexer, decoder…), examples and share links.
 - [`pixel-studio/`](pixel-studio/): Pixel Studio — pixel-art and sprite-animation editor (tools, mirror, onion skin, frames, preview) with PNG, sprite-sheet and animated-GIF export; autosaves in the browser.
