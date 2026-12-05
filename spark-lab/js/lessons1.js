@@ -152,8 +152,8 @@
     maths: ['Same strip = same wire. Different strips = not connected unless something bridges them.'],
     tasks: [{ t: 'The LED is lit. Drag the LED one column to the right so its leg leaves the resistor’s strip.', c: q => q.done(-1) || (!q.lit('LED1') && q.t > 0.2), do: q => q.move('LED1', 1, 0) },
       { t: 'Move it back (or add a wire) so the LED lights again.', c: q => q.done(0) && q.lit('LED1'), do: q => q.move('LED1', -1, 0) }],
-    circuit: { parts: [['breadboard', 'BB1', 0, 0, 0], ['battery9', 'B1', -6, 4, 3], ['resistor', 'R1', 6, 2, 0, { r: 470 }], ['led', 'LED1', 12, 2, 0]],
-      wires: [['B1.+', '@2,-4', [[-6, -4]]], ['B1.−', '@2,-3', [[-6, 8], [-3, 8], [-3, -3]]], ['@3,-4', '@4,1', [[4, -4]], 'red'], ['@14,-3', '@14,0', null, 'black']] } });
+    circuit: { parts: [['breadboard', 'BB1', 0, 0, 0], ['battery9', 'B1', -6, 4, 3], ['resistor', 'R1', 6, 2, 0, { r: 470 }], ['led', 'LED1', 10, 3, 0]],
+      wires: [['B1.+', '@2,-4', [[-6, -4]]], ['B1.−', '@2,-3', [[-6, 8], [-3, 8], [-3, -3]]], ['@3,-4', '@4,1', [[4, -4]], 'red'], ['@12,-3', '@12,0', null, 'black']] } });
 
   les({ id: 'basics-kirchhoff', t: 'Kirchhoff’s two rules', s: 'Currents into a point equal currents out; voltages round a loop add to zero.',
     body: ['<b>Current rule:</b> what flows into a junction flows out. Current is never lost or made on the way, so the two branch currents add up to the total.',
@@ -228,7 +228,7 @@
     maths: ['Minimum resistance = 220 Ω: (9 − 2) ÷ 220 ≈ 32 mA. That is the brightest it can get.'],
     tasks: [{ t: 'Turn the knob to make the LED very dim.', c: q => q.lit('LED1') && q.brightness('LED1') < 0.25, do: set('VR1', 'pos', 85) },
       { t: 'Turn it the other way for full brightness.', c: q => q.brightness('LED1') > 0.9, do: set('VR1', 'pos', 2) }],
-    circuit: { parts: [['battery9', 'B1', -10, 0, 3], ['pot', 'VR1', -4, -6, 0, { r: 5000, pos: 50 }], ['resistor', 'R1', 4, -6, 0, { r: 220 }], ['led', 'LED1', 8, -2, 1, { color: 'blue' }]],
+    circuit: { parts: [['battery9', 'B1', -10, 0, 3], ['pot', 'VR1', -4, -6, 0, { r: 5000, pos: 10 }], ['resistor', 'R1', 4, -6, 0, { r: 220 }], ['led', 'LED1', 8, -2, 1, { color: 'blue' }]],
       wires: [['B1.+', 'VR1.1'], ['VR1.W', 'R1.1', [[-4, -9], [2, -9]]], ['R1.2', 'LED1.A', [[8, -6]]], ['LED1.K', 'B1.−', [[8, 4], [-10, 4]]]] } });
 
   les({ id: 'res-pullup', t: 'Pull-up and pull-down', s: 'A resistor gives an input a definite level when the button is open.',

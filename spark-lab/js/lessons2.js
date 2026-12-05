@@ -73,8 +73,8 @@
     maths: ['Each half lasts about 0.7 × R × C: 0.7 × 47 kΩ × 22 µF ≈ 0.7 s.'],
     tasks: [{ t: 'Watch both LEDs take turns.', c: q => q.ever('LED1') && q.ever('LED2') && q.t > 2, do: () => {}, wait: 3 },
       { t: 'Make it faster: change both capacitors to 10 µF.', c: q => q.prop('C1', 'c') <= 1.1e-5 && q.prop('C2', 'c') <= 1.1e-5, do: q => { q.set('C1', 'c', 10e-6); q.set('C2', 'c', 10e-6); } }],
-    circuit: { parts: [['battery9', 'B1', -16, 2, 3], ['led', 'LED1', -8, -10, 1], ['resistor', 'R1', -8, -4, 1, { r: 470 }], ['resistor', 'R2', -3, -8, 1, { r: 47000 }], ['resistor', 'R3', 3, -8, 1, { r: 47000 }], ['resistor', 'R4', 8, -4, 1, { r: 470 }], ['led', 'LED2', 8, -10, 1, { color: 'green' }], ['elcap', 'C1', -4, -1, 0, { c: 22e-6 }], ['elcap', 'C2', 4, -1, 2, { c: 22e-6 }], ['npn', 'Q1', -9, 4, 0, {}, true], ['npn', 'Q2', 9, 4, 0]],
-      wires: [['B1.+', '@-16,-14'], ['@-16,-14', '@8,-14'], ['LED1.A', '@-8,-14', 'v'], ['LED2.A', '@8,-14', 'v'], ['R2.1', '@-3,-14', 'v'], ['R3.1', '@3,-14', 'v'], ['LED1.K', 'R1.1'], ['LED2.K', 'R4.1'], ['R1.2', 'Q1.C'], ['R4.2', 'Q2.C'], ['C1.+', '@-8,-1'], ['C2.+', '@8,-1'], ['C1.−', 'R3.2', [[2, -1], [2, -4], [3, -4]]], ['C2.−', 'R2.2', [[-2, -1], [-2, -4], [-3, -4]]], ['R3.2', 'Q2.B', [[3, 4]]], ['R2.2', 'Q1.B', [[-3, 4]]], ['Q1.E', '@-10,10', 'v'], ['Q2.E', '@10,10', 'v'], ['@-10,10', '@10,10'], ['@-10,10', 'B1.−', [[-16, 10]]]] } });
+    circuit: { parts: [['battery9', 'B1', -16, 2, 3], ['led', 'LED1', -9, -10, 1], ['resistor', 'R1', -9, -4, 1, { r: 470 }], ['resistor', 'R2', -5, -8, 1, { r: 47000 }], ['resistor', 'R3', 5, -8, 1, { r: 47000 }], ['resistor', 'R4', 9, -4, 1, { r: 470 }], ['led', 'LED2', 9, -10, 1, { color: 'green' }], ['elcap', 'C1', 1, -1, 0, { c: 22e-6 }], ['elcap', 'C2', -1, 1, 2, { c: 22e-6 }], ['npn', 'Q1', -8, 4, 0, {}, true], ['npn', 'Q2', 8, 4, 0]],
+      wires: [['B1.+', '@-16,-14'], ['@-16,-14', '@9,-14'], ['B1.−', '@-16,10'], ['@-16,10', '@9,10'], ['LED1.A', '@-9,-14'], ['LED2.A', '@9,-14'], ['R2.1', '@-5,-14'], ['R3.1', '@5,-14'], ['LED1.K', 'R1.1'], ['LED2.K', 'R4.1'], ['R1.2', 'Q1.C'], ['R4.2', 'Q2.C'], ['R2.2', 'Q1.B', [[-5, 4]]], ['R3.2', 'Q2.B', [[5, 4]]], ['@-9,-1', 'C1.+'], ['C1.−', '@5,-1'], ['@9,1', 'C2.+'], ['C2.−', '@-5,1'], ['Q1.E', '@-9,10'], ['Q2.E', '@9,10']] } });
 
   /* ============================== 8. SENSORS ============================== */
   ch('sensors', 'Sensors', 'Light, heat, magnets and sunshine turned into signals.');
@@ -109,9 +109,9 @@
   les({ id: 'sen-heat', t: 'Heat alarm', s: 'Sensor moved to the top of the divider: hot → alarm.',
     body: ['Swap the positions: thermistor at the top, fixed resistor at the bottom. When it heats up, the thermistor’s resistance falls, the middle rises and the transistor sounds the buzzer.',
       'The same circuit with an LDR on top would detect light instead of darkness.'],
-    maths: ['At 25 °C: 9 × 2.4k ÷ (10k + 2.4k) ≈ 1.7 V… choose values so it only trips when hot.'],
+    maths: ['At 25 °C: 9 × 470 ÷ (10k + 470) ≈ 0.4 V — too little for the transistor. At 50 °C the thermistor is 3.6 kΩ: 9 × 470 ÷ 4070 ≈ 1 V, and the alarm sounds.'],
     tasks: [{ t: 'Heat the thermistor until the alarm sounds.', c: q => q.rt('BZ1').on, do: set('TH1', 'temp', 90) }],
-    circuit: (() => { const c = nightLight(['thermistor', 'TH1', -6, -8, 1, { temp: 25, r: 10000 }], ['resistor', 'R1', -6, 4, 1, { r: 1000 }]); c.parts[5] = ['resistor', 'RC', 3, -8, 1, { r: 10 }]; c.parts[6] = ['buzzer', 'LED1', 7, -12, 2]; c.parts.find(p => p[1] === 'LED1')[1] = 'BZ1'; c.wires = c.wires.map(w => w.map(x => typeof x === 'string' ? x.replace('LED1.K', 'BZ1.−').replace('LED1.A', 'BZ1.+') : x)); return c; })() });
+    circuit: (() => { const c = nightLight(['thermistor', 'TH1', -6, -8, 1, { temp: 25, r: 10000 }], ['resistor', 'R1', -6, 4, 1, { r: 470 }]); c.parts[5] = ['resistor', 'RC', 3, -8, 1, { r: 10 }]; c.parts[6] = ['buzzer', 'LED1', 7, -12, 2]; c.parts.find(p => p[1] === 'LED1')[1] = 'BZ1'; c.wires = c.wires.map(w => w.map(x => typeof x === 'string' ? x.replace('LED1.K', 'BZ1.−').replace('LED1.A', 'BZ1.+') : x)); return c; })() });
 
   les({ id: 'sen-trim', t: 'Adjustable night light', s: 'A trimmer sets exactly how dark it must get.',
     body: ['Real sensor circuits need adjusting: every LDR is a little different and every room has different light. Replacing the fixed top resistor with a <b>trimmer</b> lets you set the switching point.',

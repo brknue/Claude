@@ -328,7 +328,8 @@
       const ends = [];
       for (const w of wires) { const p = w.pts; ends.push(p[0], p[p.length - 1]); }
       const pins = [];
-      for (const part of circuit.parts) { const n = pinsOf(part).length; for (let i = 0; i < n; i++) pins.push(pinWorld(part, i)); }
+      // breadboard holes only connect at a wire's ends, like a real jumper
+      for (const part of circuit.parts) { const T = PARTS()[part.type]; if (T && T.under) continue; const n = pinsOf(part).length; for (let i = 0; i < n; i++) pins.push(pinWorld(part, i)); }
       const segs = new Map(); // key: 'h'+y or 'v'+x -> list of [a,b,wire]
       for (const w of wires) {
         const p = w.pts;
