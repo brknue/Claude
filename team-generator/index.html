@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Random Team Generator</title>
+<style>
+/* VOICE: brisk, friendly coach's clipboard
+   IDEA: a sports-hall team sheet with coloured bibs
+   PICTURE: the live team cards themselves, bib-coloured headers
+   COLOUR and TYPE: white ground, ink #15171c, bib colours as accents; Archivo 900/500
+   LAYOUT: setup column + results; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#111318);--card:light-dark(#fff,#1b1e25);--ink:light-dark(#15171c,#eef0f4);--mut:light-dark(#5b6170,#a2a8b6);--line:light-dark(#e2e5ea,#2c303a);--acc:#0a5cff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:700;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:24px max(4vw,16px) 8px;max-width:1280px;margin:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(30px,5vw,46px);font-weight:900}
+.top p{margin:6px 0 0;color:var(--mut)}
+.wrap{max-width:1280px;margin:auto;padding:16px max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:14px}
+label{font-weight:700;font-size:14px;display:grid;gap:6px}
+.hint{font-weight:500;color:var(--mut);font-size:13px}
+input[type=text],input[type=number],textarea,select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px}
+textarea{resize:vertical;line-height:1.4}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 0}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;border-radius:0;background:transparent;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500}
+.chk input{width:20px;height:20px}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+details[open]>summary{margin-bottom:12px}
+.tn{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;margin-bottom:8px}
+.tn input[type=color]{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--bg)}
+</style>
+<header class="top">
+  <div><h1>Random team generator</h1><p>Paste names, pick your rules, shuffle. Then save the teams as a PDF to share.</p></div>
+</header>
+<main class="wrap">
+<form class="panel" id="f" autocomplete="off">
+  <label for="title">Event title<input type="text" id="title" value="Friday football"></label>
+  <label for="names">Names <span class="hint">One per line or separated by commas · <b id="cnt">0</b> people</span>
+    <textarea id="names" rows="9"></textarea></label>
+  <div>
+    <div class="seg" role="group" aria-label="Split by">
+      <button type="button" id="mTeams" aria-pressed="true">Number of teams</button>
+      <button type="button" id="mSize" aria-pressed="false">People per team</button>
+    </div>
+  </div>
+  <label for="num"><span id="numL">How many teams</span><input type="number" id="num" min="1" max="50" value="2"></label>
+  <label for="left">Leftover people
+    <select id="left"><option value="spread">Spread across teams</option><option value="extra">Put in their own team</option><option value="bench">Leave on the bench</option></select></label>
+  <details>
+    <summary>Team names and colours</summary>
+    <div id="tnames"></div>
+    <label class="chk"><input type="checkbox" id="autoN" checked> Use fun names for new teams</label>
+  </details>
+  <details>
+    <summary>Advanced rules</summary>
+    <label for="spread">Spread these people out <span class="hint">Captains or strongest players: one per team, as far as possible</span>
+      <textarea id="spread" rows="3" placeholder="e.g. Mia, Jonas"></textarea></label>
+    <label for="apart">Keep apart <span class="hint">One pair per line, e.g. "Leo, Ben"</span>
+      <textarea id="apart" rows="2"></textarea></label>
+    <label for="together">Keep together <span class="hint">One group per line</span>
+      <textarea id="together" rows="2"></textarea></label>
+    <label class="chk"><input type="checkbox" id="dedupe" checked> Remove duplicate names</label>
+    <label class="chk"><input type="checkbox" id="sortIn"> Sort names A–Z inside each team</label>
+    <label class="chk"><input type="checkbox" id="numbered" checked> Number the players</label>
+  </details>
+  <button class="pri" type="submit">Shuffle teams</button>
+  <p class="hint" id="sample">Sample names are filled in to start. Replace them with yours.</p>
+</form>
+
+<style>
+.res{display:grid;gap:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar h2{font-size:24px;font-weight:900;flex:1 1 220px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.team{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;animation:pop .35s ease both}
+.team header{padding:12px 14px;color:#fff;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.team header input{background:transparent;border:0;color:inherit;font-weight:900;font-size:19px;flex:1 1 auto;width:0;padding:2px 0;border-bottom:1px dashed rgba(255,255,255,.5)}
+.team header span{flex:none;font-size:13px;white-space:nowrap;opacity:.9}
+.team ol{margin:0;padding:10px 14px 14px 40px}.team ol.nonum{list-style:none;padding-left:14px}
+.team li{padding:5px 0;border-bottom:1px solid var(--line)}.team li:last-child{border:0}
+.cap{font-size:12px;color:var(--mut);margin-left:6px}
+.bench{border-style:dashed}.bench header{background:#6b7280!important}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:40px 20px;text-align:center;color:var(--mut)}
+.msg{min-height:22px;color:var(--mut);font-size:14px}
+.warn{color:#c2410c}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+</style>
+<section class="res" aria-live="polite">
+  <div class="bar">
+    <h2 id="rt">Your teams</h2>
+    <button type="button" id="again">Shuffle again</button>
+    <button type="button" id="undo" disabled>Previous draw</button>
+    <button type="button" id="copy">Copy as text</button>
+    <button type="button" class="pri" id="pdf">Save PDF</button>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div class="grid" id="out"><div class="empty">Press “Shuffle teams” to make your teams.</div></div>
+  <p class="hint">Tip: click a team name to rename it before saving the PDF.</p>
+</section>
+</main>
+
+<script src="jspdf.umd.min.js?v=2.5.1"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const FUN=['Red Rockets','Blue Sharks','Green Geckos','Gold Eagles','Purple Owls','Orange Tigers','Teal Turtles','Pink Flamingos','Black Panthers','Silver Wolves','Lime Lizards','Navy Narwhals'];
+const COLS=['#e6261f','#0a5cff','#00a05a','#e0a100','#7b3fe4','#f26b0f','#0f9fa8','#e0438c','#2b2f38','#7d8794','#6aa50f','#1f3a8a'];
+const SAMPLE='Mia\nJonas\nLeo\nBen\nEmma\nNoah\nSofia\nPaul\nLina\nFinn\nHanna\nElias\nClara\nLuis';
+let mode='teams',teams=[],bench=[],prev=null,custom=[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const split=t=>t.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean);
+const lines=t=>t.split('\n').map(split).filter(a=>a.length>1);
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const key=s=>s.toLowerCase();
+
+function names(){let n=split($('names').value);if($('dedupe').checked){const s=new Set();n=n.filter(x=>!s.has(key(x))&&s.add(key(x)))}return n}
+function teamCount(n){const v=Math.max(1,parseInt($('num').value)||1);
+  if(mode==='teams')return{k:Math.min(v,Math.max(1,n)),size:null};
+  const k=Math.floor(n/v);return{k:Math.max(1,k),size:v}}
+function meta(i){const c=custom[i]||{};return{name:c.name||($('autoN').checked?FUN[i%FUN.length]+(i>=FUN.length?' '+(Math.floor(i/FUN.length)+1):''):'Team '+(i+1)),color:c.color||COLS[i%COLS.length]}}
+
+function renderNames(){const {k}=teamCount(names().length);const n=Math.min(k+(mode==='size'&&$('left').value==='extra'?1:0),24);
+  let h='';for(let i=0;i<n;i++){const m=meta(i);h+=`<div class="tn"><input type="color" data-i="${i}" value="${m.color}" aria-label="Colour for team ${i+1}"><input type="text" data-i="${i}" value="${esc(custom[i]?.name||'')}" placeholder="${esc(m.name)}" aria-label="Name for team ${i+1}"></div>`}
+  $('tnames').innerHTML=h;$('cnt').textContent=names().length}
+
+function generate(){
+  const all=names();const msg=[];
+  if(all.length<2){$('msg').innerHTML='<span class="warn">Add at least two names.</span>';return}
+  const {k,size}=teamCount(all.length);
+  // groups: keep-together units
+  const byKey=new Map(all.map(n=>[key(n),n]));
+  let units=[],used=new Set();
+  for(const g of lines($('together').value)){const u=g.map(key).filter(x=>byKey.has(x)&&!used.has(x));if(u.length>1){u.forEach(x=>used.add(x));units.push(u.map(x=>byKey.get(x)))}}
+  for(const n of all)if(!used.has(key(n)))units.push([n]);
+  const spread=new Set(split($('spread').value).map(key).filter(x=>byKey.has(x)));
+  const apart=lines($('apart').value).map(a=>a.map(key));
+  const conflicts=(team,unit)=>apart.some(p=>unit.some(u=>p.includes(key(u)))&&team.some(t=>p.includes(key(t))&&!unit.some(u=>key(u)===key(t))));
+  // capacity
+  let cap=Array(k).fill(Math.floor(all.length/k));
+  if(size){cap.fill(size)}else{for(let i=0;i<all.length%k;i++)cap[i]++}
+  shuf(cap);
+  const T=Array.from({length:k},()=>[]);let rest=[];
+  const placeOrder=[...shuf(units.filter(u=>u.some(x=>spread.has(key(x))))),...shuf(units.filter(u=>!u.some(x=>spread.has(key(x))))).sort((a,b)=>b.length-a.length)];
+  const caps=new Set(placeOrder.flat().filter(x=>spread.has(key(x))));
+  for(const u of placeOrder){
+    const isCap=u.some(x=>caps.has(x));
+    let opts=T.map((t,i)=>i).filter(i=>T[i].length+u.length<=cap[i]);
+    const ok=opts.filter(i=>!conflicts(T[i],u));if(ok.length)opts=ok;else if(opts.length&&apart.length)msg.push('Could not keep everyone apart.');
+    if(isCap&&opts.length){const capCount=i=>T[i].filter(x=>caps.has(x)).length;const m=Math.min(...opts.map(capCount));opts=opts.filter(i=>capCount(i)===m)}
+    if(opts.length){const m=Math.min(...opts.map(i=>T[i].length/cap[i]));const best=opts.filter(i=>T[i].length/cap[i]===m);T[best[rnd(best.length)]].push(...u)}
+    else rest.push(...u);
+  }
+  bench=[];
+  if(rest.length){const lv=$('left').value;
+    if(lv==='spread'){for(const n of rest){const m=Math.min(...T.map(t=>t.length));const c=T.map((t,i)=>i).filter(i=>T[i].length===m);T[c[rnd(c.length)]].push(n)}}
+    else if(lv==='extra'){T.push(rest)}else bench=rest}
+  if($('sortIn').checked)T.forEach(t=>t.sort((a,b)=>a.localeCompare(b)));
+  else T.forEach(t=>{const c=t.filter(x=>caps.has(x)),o=t.filter(x=>!caps.has(x));t.splice(0,t.length,...c,...o)});
+  if(teams.length)prev={teams:teams,bench:bench0};
+  teams=T.map((m,i)=>({...meta(i),members:m,caps:m.filter(x=>caps.has(x))}));bench0=bench;
+  $('undo').disabled=!prev;
+  $('msg').innerHTML=[...new Set(msg)].map(m=>`<span class="warn">${esc(m)}</span>`).join(' ')||`${all.length} people in ${teams.length} teams.`;
+  render();save();
+}
+let bench0=[];
+function render(){
+  $('rt').textContent=$('title').value.trim()||'Your teams';
+  const num=$('numbered').checked;
+  let h=teams.map((t,i)=>`<article class="team"><header style="background:${esc(t.color)}"><input data-t="${i}" value="${esc(t.name)}" aria-label="Team name"><span>${t.members.length} ${t.members.length===1?'player':'players'}</span></header><ol class="${num?'':'nonum'}">${t.members.map(m=>`<li>${esc(m)}${t.caps.includes(m)?'<span class="cap">spread</span>':''}</li>`).join('')}</ol></article>`).join('');
+  if(bench0.length)h+=`<article class="team bench"><header><input value="Bench" disabled aria-label="Bench"><span>${bench0.length}</span></header><ol class="nonum">${bench0.map(m=>`<li>${esc(m)}</li>`).join('')}</ol></article>`;
+  $('out').innerHTML=h||'<div class="empty">Press “Shuffle teams” to make your teams.</div>';
+}
+function asText(){return [($('title').value.trim()||'Teams'),...teams.map(t=>`\n${t.name} (${t.members.length})\n`+t.members.map((m,j)=>($('numbered').checked?(j+1)+'. ':'- ')+m).join('\n')),...(bench0.length?['\nBench\n'+bench0.join(', ')]:[])].join('\n')}
+
+function hexRGB(h){const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]}
+function makePDF(){
+  const {jsPDF}=window.jspdf;const d=new jsPDF({unit:'mm',format:'a4'});
+  const W=210,M=14,G=8,cols=teams.length>1?2:1,cw=(W-2*M-G*(cols-1))/cols;
+  d.setFont('helvetica','bold');d.setFontSize(22);d.text($('title').value.trim()||'Teams',M,22);
+  d.setFont('helvetica','normal');d.setFontSize(10);d.setTextColor(100);
+  d.text(new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' · '+teams.reduce((a,t)=>a+t.members.length,0)+' people · '+teams.length+' teams',M,29);
+  let y=[38,38];const num=$('numbered').checked;
+  const list=[...teams,...(bench0.length?[{name:'Bench',color:'#6b7280',members:bench0,caps:[]}]:[])];
+  list.forEach((t,i)=>{
+    const h=11+t.members.length*7+4;let c=y[0]<=y[1]||cols===1?0:1;
+    if(y[c]+h>285){if(y[1-c]+h<=285&&cols>1)c=1-c;else{d.addPage();y=[16,16];c=0}}
+    const x=M+c*(cw+G);
+    d.setFillColor(...hexRGB(t.color));d.roundedRect(x,y[c],cw,10,2,2,'F');
+    d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(12);d.text(d.splitTextToSize(t.name,cw-30)[0],x+4,y[c]+6.8);
+    d.setFont('helvetica','normal');d.setFontSize(9);d.text(t.members.length+'',x+cw-4,y[c]+6.8,{align:'right'});
+    d.setDrawColor(220);d.roundedRect(x,y[c],cw,h,2,2,'S');
+    d.setTextColor(25);d.setFontSize(11);
+    t.members.forEach((m,j)=>{const yy=y[c]+17+j*7;d.text(d.splitTextToSize((num&&t.name!=='Bench'?(j+1)+'.  ':'')+m+(t.caps.includes(m)?'  *':''),cw-8)[0],x+4,yy)});
+    y[c]+=h+G;
+  });
+  const pages=d.getNumberOfPages();for(let p=1;p<=pages;p++){d.setPage(p);d.setFontSize(8);d.setTextColor(150);d.text('Teams drawn at random'+(teams.some(t=>t.caps.length)?' · * spread across teams':''),M,292)}
+  return d.output('blob');
+}
+
+let dl=null;
+(async()=>{try{dl=window.claude?await window.claude.use('downloads'):null}catch(e){dl=null}})();
+$('pdf').addEventListener('click',async()=>{
+  if(!teams.length){$('msg').textContent='Shuffle teams first.';return}
+  if(!window.jspdf){$('msg').innerHTML='<span class="warn">PDF tool did not load. Check your connection and reload.</span>';return}
+  const blob=makePDF();const fn=(($('title').value.trim()||'Teams').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'Teams')+'.pdf';
+  try{
+    if(dl){await dl.save({filename:fn,data:blob});$('msg').textContent='PDF ready: '+fn}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;a.click();$('msg').textContent='PDF download started.'}
+  }catch(e){$('msg').innerHTML=e&&e.code==='declined'?'Save cancelled.':'<span class="warn">Could not save the PDF here'+(e&&e.code==='host_unavailable'?'. Open this page in a browser to save it.':'.')+' Use “Copy as text” instead.</span>'}
+});
+$('copy').addEventListener('click',async()=>{if(!teams.length)return;try{await navigator.clipboard.writeText(asText());$('msg').textContent='Copied. Paste it into any chat.'}catch(e){$('msg').innerHTML='<span class="warn">Copy was blocked by the browser.</span>'}});
+$('f').addEventListener('submit',e=>{e.preventDefault();generate()});
+$('again').addEventListener('click',generate);
+$('undo').addEventListener('click',()=>{if(!prev)return;teams=prev.teams;bench0=prev.bench;prev=null;$('undo').disabled=true;render();$('msg').textContent='Back to the previous draw.'});
+const setMode=m=>{mode=m;$('mTeams').setAttribute('aria-pressed',m==='teams');$('mSize').setAttribute('aria-pressed',m==='size');$('numL').textContent=m==='teams'?'How many teams':'People per team';renderNames();save()};
+$('mTeams').addEventListener('click',()=>setMode('teams'));$('mSize').addEventListener('click',()=>setMode('size'));
+$('tnames').addEventListener('input',e=>{const i=+e.target.dataset.i;custom[i]=custom[i]||{};if(e.target.type==='color')custom[i].color=e.target.value;else custom[i].name=e.target.value.trim();
+  if(teams[i]){Object.assign(teams[i],meta(i));render()}save()});
+$('out').addEventListener('input',e=>{const i=e.target.dataset.t;if(i==null)return;teams[i].name=e.target.value;custom[i]=custom[i]||{};custom[i].name=e.target.value.trim();save()});
+$('f').addEventListener('input',e=>{if(e.target.closest('#tnames'))return;if(e.target.id==='names')$('sample').hidden=true;if(e.target.id==='title')render();renderNames();save()});
+const F=['title','names','num','left','spread','apart','together'],C=['autoN','dedupe','sortIn','numbered'];
+function save(){try{localStorage.setItem('rtg',JSON.stringify({mode,custom,v:F.map(i=>$(i).value),c:C.map(i=>$(i).checked)}))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem('rtg'));if(s){F.forEach((i,j)=>$(i).value=s.v[j]??$(i).value);C.forEach((i,j)=>$(i).checked=!!s.c[j]);custom=s.custom||[];mode=s.mode||'teams';$('sample').hidden=$('names').value!==SAMPLE}}catch(e){}
+if(!$('names').value)$('names').value=SAMPLE;
+setMode(mode);
+}
+</script>
+</body>
+</html>
