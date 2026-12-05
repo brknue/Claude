@@ -570,9 +570,32 @@ Lower teeth|Dientes inferiores|Dents inférieures|Untere Zähne|下牙
 Teeth|Dientes|Dents|Zähne|牙齿
 Tendons|Tendones|Tendons|Sehnen|肌腱
 Tendons & ligaments|Tendones y ligamentos|Tendons et ligaments|Sehnen & Bänder|肌腱与韧带
-Upper teeth|Dientes superiores|Dents supérieures|Obere Zähne|上牙`;
+Upper teeth|Dientes superiores|Dents supérieures|Obere Zähne|上牙
+Uterus|Útero|Utérus|Gebärmutter|子宫
+Cervix of uterus|Cuello uterino|Col de l'utérus|Gebärmutterhals|子宫颈
+Vagina|Vagina|Vagin|Scheide|阴道
+Ovary|Ovario|Ovaire|Eierstock|卵巢
+Uterine tube|Trompa uterina|Trompe utérine|Eileiter|输卵管
+Fimbriae of uterine tube|Fimbrias de la trompa|Franges de la trompe|Fimbrien|输卵管伞
+Ovarian ligament|Ligamento ovárico|Ligament utéro-ovarien|Eierstockband|卵巢固有韧带
+Round ligament of uterus|Ligamento redondo del útero|Ligament rond de l'utérus|Rundes Mutterband|子宫圆韧带
+Mammary gland|Glándula mamaria|Glande mammaire|Brustdrüse|乳腺
+Lactiferous ducts|Conductos galactóforos|Canaux galactophores|Milchgänge|输乳管
+Nipple & areola|Pezón y areola|Mamelon et aréole|Brustwarze & Warzenhof|乳头与乳晕
+Labium majus|Labio mayor|Grande lèvre|Große Schamlippe|大阴唇
+Labium minus|Labio menor|Petite lèvre|Kleine Schamlippe|小阴唇
+Clitoris|Clítoris|Clitoris|Klitoris|阴蒂
+Crus of clitoris|Pilar del clítoris|Pilier du clitoris|Klitorisschenkel|阴蒂脚
+Vestibular bulb|Bulbo vestibular|Bulbe vestibulaire|Vorhofschwellkörper|前庭球
+Ovarian artery|Arteria ovárica|Artère ovarique|Eierstockarterie|卵巢动脉
+Ovarian vein|Vena ovárica|Veine ovarique|Eierstockvene|卵巢静脉
+Uterine artery|Arteria uterina|Artère utérine|Gebärmutterarterie|子宫动脉
+Breasts|Mamas|Seins|Brüste|乳房
+External genitalia|Genitales externos|Organes génitaux externes|Äußere Geschlechtsorgane|外生殖器
+`;
 /* Qualifiers inside individual part names. English phrase | es | fr | de | zh */
-window.ANAT_QUAL = `proximal phalanx|falange proximal|phalange proximale|Grundglied|近节
+window.ANAT_QUAL = `body and fundus|cuerpo y fondo|corps et fond|Körper und Fundus|体部和底部
+proximal phalanx|falange proximal|phalange proximale|Grundglied|近节
 middle phalanx|falange media|phalange moyenne|Mittelglied|中节
 distal phalanx|falange distal|phalange distale|Endglied|远节
 index finger|dedo índice|index|Zeigefinger|示指

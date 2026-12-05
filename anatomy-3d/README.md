@@ -19,6 +19,19 @@ A real 3D human body for learning biology, built from the BodyParts3D anatomical
 - **Organs:** heart (chambers, valves, papillary muscles), lungs by lobe, airways, liver by segment, stomach, intestines, pancreas, spleen, kidneys, bladder, reproductive organs, glands, eyes
 - **Tendons, ligaments & cartilage:** Achilles tendons, iliotibial tracts, retinacula, interosseous membranes, intervertebral discs, costal cartilage
 
+## Male and female
+
+The **Male / Female** switch at the top of the Layers panel loads the other body; the choice is remembered, and `?sex=f` opens the female body directly.
+
+There is no openly licensed, segmented 3D scan of a whole female body to build from, so the female body is **derived from the BodyParts3D male, then modelled** (`tools/female.py`):
+
+- The skeleton and everything attached to it are warped with a thin-plate spline: a wider, lower pelvis with the legs angled in from the wider hips, narrower shoulders and rib cage, a slightly smaller skull, and about 6 % less height.
+- The skin is reshaped (breasts, wider hips, rounder buttocks, a narrower waist, softer chest contours), with nipples and areolae, pubic hair and longer head hair added.
+- The male genitals are replaced by a sculpted vulva (mons pubis, labia majora).
+- New, modelled organs: uterus and cervix, vagina, ovaries, uterine tubes with fimbriae, ovarian and round ligaments, clitoris with crura, vestibular bulbs, labia minora, mammary glands with lactiferous ducts, and the ovarian and uterine vessels.
+
+These shapes follow textbook anatomy and proportions, but they are approximations, not scanned anatomy.
+
 ## Features
 
 - **Layers** with on/off and opacity, **peel** from the outside in, and **cross-sections** (sagittal, coronal, transverse).
@@ -68,7 +81,7 @@ More keys: X x-ray, D dark mode, I isolate, F focus, E explore the selected part
   - Version 3.0 meshes, from the [BodyParts3D GitHub mirror](https://github.com/Kevin-Mattheus-Moerman/BodyParts3D), are under **CC BY-SA 2.1 Japan**. These are the skin, hair, lungs, eyes, teeth, gums, face and abdominal muscles, trunk vessels, tendons, cartilage, discs and extra brain parts. They were warped onto the v4 skeleton with a thin-plate spline fitted to 606 bone landmarks (about 1 mm mean fit error).
   - Under ShareAlike, the model data in `data/` is shared under CC BY-SA 2.1 JP.
   - Cite: Mitsuhashi N. et al., *BodyParts3D: 3D structure database for anatomical concepts*, Nucleic Acids Res. 2009;37:D782–5.
-- **Drawn by this project:** peripheral nerves, the spinal cord, limb vessels, the abdominal aorta and vena cava, and the fat layer. They are routed along the real bones and skin, so they are close approximations rather than scanned anatomy.
+- **Drawn by this project:** peripheral nerves, the spinal cord, limb vessels, the abdominal aorta and vena cava, the fat layer, and all the female-specific shapes (see above). They are routed along the real bones and skin, so they are close approximations rather than scanned anatomy.
 - **three.js** r160, MIT licence (`vendor/three/LICENSE`).
 
 ## Files
@@ -76,6 +89,7 @@ More keys: X x-ray, D dark mode, I isolate, F focus, E explore the selected part
 - `index.html` — the viewer
 - `names.js` — names of all parts and groups in 5 languages, plus name qualifiers
 - `facts.js` — short facts in 5 languages
-- `data/body.bin.gz`, `data/body-lite.bin.gz` — the model (quantised meshes plus part list)
-- `tools/` — the Python build script that produced `data/` (needs `numpy scipy trimesh fast-simplification embreex networkx`, plus checkouts of the learning repo and the BodyParts3D mirror)
+- `data/body.bin.gz`, `data/body-lite.bin.gz` — the male model (quantised meshes plus part list)
+- `data/body-f.bin.gz`, `data/body-f-lite.bin.gz` — the female model
+- `tools/` — the Python build scripts that produced `data/` (`female.py` derives the female body) (needs `numpy scipy trimesh fast-simplification embreex networkx`, plus checkouts of the learning repo and the BodyParts3D mirror)
 - `vendor/three/` — three.js

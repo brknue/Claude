@@ -542,6 +542,15 @@ def write(path, lite):
         t0 = time.time(); res = bake_ao([MESH[i] for i in ids], R)
         for i, a in zip(ids, res): AO[i] = a
         print('  ao', sysn, len(ids), 'parts', round(time.time() - t0, 1), 's')
+    # pieces added to an existing mesh (the female vulva on the skin) take the occlusion of the skin around
+    # them, so they do not look brighter than the old surface they overlap
+    for i, p in enumerate(PARTS):
+        if p.get('ao_tail'):
+            k = p['ao_tail'][1 if lite else 0]; v, f = MESH[i]
+            ref = np.unique(f[(f < k).all(1)]); ref = ref[ref < k]
+            if k and len(ref) and len(v) > k:
+                _, j = cKDTree(v[ref]).query(v[k:], 16)
+                AO[i] = np.r_[AO[i][:k], AO[i][ref][j].mean(1)]
     meta = []; blobs = []
     for p, (v, f), ao in zip(PARTS, MESH, AO):
         q = np.round((to3(v) - lo) / sc).clip(0, 65535).astype('<u2')
@@ -556,5 +565,13 @@ def write(path, lite):
     data = b'ANT2' + struct.pack('<I', len(head)) + head + b''.join(blobs)
     with gzip.open(path, 'wb', compresslevel=9) as fh: fh.write(data)
     print(path, len(PARTS), 'parts', sum(m['nt'] for m in meta), 'tris', round(len(data) / 1e6, 2), 'MB raw', round(os.path.getsize(path) / 1e6, 2), 'MB gz')
-write(OUT + 'body.bin.gz', False)
-write(OUT + 'body-lite.bin.gz', True)
+if os.environ.get('DUMP'):
+    import pickle; pickle.dump(dict(PARTS=PARTS, BONES=BONES), open(os.environ['DUMP'], 'wb'))
+if not os.environ.get('SKIP_MALE'):
+    write(OUT + 'body.bin.gz', False)
+    write(OUT + 'body-lite.bin.gz', True)
+# ---------------------------------------------------------------- female version
+import female
+PARTS[:] = female.make_female(PARTS, BONES, dict(tube=tube, mergem=mergem, decimate=decimate, components=components, submesh=submesh))
+write(OUT + 'body-f.bin.gz', False)
+write(OUT + 'body-f-lite.bin.gz', True)
