@@ -54,7 +54,7 @@ window.PLAIN_FILES = {
    "anatomy-3d/vendor/three/addons/RoomEnvironment.js",
    "anatomy-3d/vendor/three/three.module.min.js"
   ],
-  "bytes": 30103048
+  "bytes": 31128678
  },
  "simple-mol-lab": {
   "files": [

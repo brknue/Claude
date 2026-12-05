@@ -296,7 +296,9 @@ def female_warp(BONES):
 
 # ---------------------------------------------------------------- 4. skin shaping (female frame)
 def bump(v, n, c, A, sig_up, sig_dn, power=2.4, dirf=None):
-    u = v - c; r = np.linalg.norm(u, axis=1); sig = np.where(u[:, 2] > 0, sig_up, sig_dn)
+    u = v - c; r = np.linalg.norm(u, axis=1)
+    # different reach above and below the centre, blended (a hard switch leaves a step on a fine mesh)
+    sig = sig_dn + (sig_up - sig_dn) * np.clip(u[:, 2] / (0.6 * min(sig_up, sig_dn)) + 0.5, 0, 1)
     w = np.exp(-(r / sig) ** power)
     d = n if dirf is None else dirf(n)
     return d * (A * w)[:, None]
@@ -348,24 +350,46 @@ def make_female(PARTS, BONES, H):
     bpts, blab = [], []
     for k, bv in BONES.items():
         wv = W(bv[::4]); bpts.append(wv); blab.append(np.full(len(wv), any(a in k.lower() for a in ARMK)))
-    BKD = cKDTree(np.vstack(bpts)); BLAB = np.concatenate(blab)
-    def armmask(v): return BLAB[BKD.query(v)[1]]
+    BP = np.vstack(bpts); BLAB = np.concatenate(blab); AKD = cKDTree(BP[BLAB]); TKD = cKDTree(BP[~BLAB])
+    def trunkw(v):
+        # 1 on the trunk and legs, 0 on the arms, with a soft 4 cm transition (an on/off switch leaves seams
+        # on the fine skin mesh, for example on the thighs around the hands)
+        return np.clip((AKD.query(v, workers=-1)[0] - TKD.query(v, workers=-1)[0]) / 40.0 + 0.5, 0, 1)
+    def soft_normals(v, f, iters=40):
+        # normals blurred over a few cm: displacing along the exact normals of the fine skin mesh would tear it
+        # at existing creases (the male pectoral edge, the sternum groove) into steps
+        import scipy.sparse as sp
+        n0 = vnormals(v, f); N = len(v); e = np.vstack([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
+        A = sp.csr_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), shape=(N, N))
+        A.data[:] = 1; A = sp.diags(1.0 / np.asarray(A.sum(1)).ravel()) @ A
+        n = n0
+        for _ in range(iters): n = 0.5 * n + 0.5 * (A @ n)
+        return n / (np.linalg.norm(n, axis=1)[:, None] + 1e-12)
     def shape(v, f):
-        trunk = (~armmask(v)).astype(float)[:, None]
-        n = vnormals(v, f); d = np.zeros_like(v)
+        trunk = trunkw(v)[:, None]
+        n = soft_normals(v, f); d = np.zeros_like(v)
         for c in nipples:
             sgn = np.sign(c[0])
             ax = np.array([s * 0.18 for s in [sgn]] + [-1.0, -0.12]); ax /= np.linalg.norm(ax)
             front = np.clip((-n[:, 1] + 0.25) / 0.55, 0, 1)[:, None]
             dirv = n * 0.55 + ax * 0.45; dirv /= np.linalg.norm(dirv, axis=1)[:, None]
-            u = v - c; r = np.linalg.norm(u, axis=1); sig = np.where(u[:, 2] > 0, 92.0, 70.0)
+            u = v - c; r = np.linalg.norm(u, axis=1); sig = 70.0 + 22.0 * np.clip(u[:, 2] / 60.0 + 0.5, 0, 1)   # fuller above the nipple, without a step
             d += dirv * (44.0 * np.exp(-(r / sig) ** 2.4))[:, None] * front * trunk
         v = v + d
         # soften the male chest contours (pectoral edges) inside the breasts
         sw = np.zeros(len(v))
-        for c in nipples: sw = np.maximum(sw, np.exp(-(np.linalg.norm(v - c, axis=1) / 105.0) ** 2))
-        v = wsmooth(v, f, sw * trunk[:, 0], 30)
-        n = vnormals(v, f); d = np.zeros_like(v)
+        for c in nipples: sw = np.maximum(sw, np.exp(-(np.linalg.norm((v - c) * [1.0, 1.0, 1.4], axis=1) / 135.0) ** 2))
+        v = wsmooth(v, f, sw * trunk[:, 0], 140)   # many passes: the clean skin mesh is fine (about 3 mm edges)
+        # the male pectoral's sharp lower edge runs across the whole chest: plain (shrinking) smoothing over that
+        # band removes it, which the feature-keeping smoothing above does not
+        import scipy.sparse as sp
+        mid = np.mean(nipples, 0); N = len(v); e = np.vstack([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
+        A = sp.csr_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), shape=(N, N))
+        A.data[:] = 1; A = sp.diags(1.0 / np.asarray(A.sum(1)).ravel()) @ A
+        q = (v - (mid + [0, 0, -45.0])) / [190.0, 400.0, 75.0]
+        bw = (np.exp(-(q ** 2).sum(1) ** 1.5) * trunk[:, 0] * (v[:, 1] < mid[1] + 60))[:, None] * 0.6
+        for _ in range(60): v = v + (A @ v - v) * bw
+        n = soft_normals(v, f, 15); d = np.zeros_like(v)
         tips = []
         for c in nipples:
             mm = (np.linalg.norm(v - c, axis=1) < 60) & (np.sign(v[:, 0]) == np.sign(c[0])); k = np.where(mm)[0][np.argmin(v[mm][:, 1])]; tip = v[k]; tips.append(tip)
