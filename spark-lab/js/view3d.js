@@ -37,7 +37,7 @@ export function create(host, ed) {
     const cv = tex ? tex.image : document.createElement('canvas');
     const W = Math.ceil(b[2] * PPU), H = Math.ceil(b[3] * PPU);
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
+    const c = cv.getContext('2d'); c.direction = 'ltr'; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
     c.scale(PPU, PPU); c.translate(-b[0], -b[1]);
     const L = { real: true, th: th(), t: ed.t, rot: p.rot || 0, flip: !!p.flip, z: PPU };
     try { T.draw.call(T, c, p, p.rt, L); } catch (e) {}

@@ -47,7 +47,7 @@
       this.canvas.setAttribute('tabindex', '0'); this.canvas.setAttribute('role', 'application');
       this.canvas.setAttribute('aria-label', 'Circuit board');
       host.appendChild(this.canvas);
-      this.ctx = this.canvas.getContext('2d');
+      this.ctx = this.canvas.getContext('2d'); this.ctx.direction = 'ltr';
       this.cam = { x: 0, y: 0, z: 1 };
       this.circuit = { parts: [], wires: [] };
       this.sel = new Set(); this.selWires = new Set();

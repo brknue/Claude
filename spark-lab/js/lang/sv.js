@@ -239,4 +239,16 @@ cat_meters=Mätare
 cat_ics=Chip
 cat_logic=Logik
 cat_misc=Kopplingsdäck och etiketter
+f_learn_h=Lektioner steg för steg
+f_learn=Varje lektion har en riktig krets, små uppgifter som rättar sig själva och uträkningen när du vill ha den.
+f_ws_h=En oändlig arbetsbänk
+f_ws=Bygg vad som helst på en oändlig platta. Hitta delar efter namn, namnge dem och spara dina projekt.
+f_parts_h=Hur varje del fungerar
+f_parts=En guide till alla delar: vad som händer inuti, var de används, med en demo att prova.
+f_sim_h=Riktig simulering
+f_sim=Volt och ampere räknas ut direkt. För mycket ström bränner en lysdiod, en kortslutning tömmer batteriet.
+f_3d_h=Riktiga delar, symboler eller 3D
+f_3d=Växla mellan verklighetstrogna delar, kretssymboler och en 3D-vy du kan snurra.
+f_any_h=Mobil, surfplatta, dator
+f_any=Fungerar med touch eller mus, ljust eller mörkt läge, på många språk. Inget att installera.
 `);

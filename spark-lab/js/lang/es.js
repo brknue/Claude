@@ -239,4 +239,16 @@ cat_meters=Medidores
 cat_ics=Chips
 cat_logic=Lógica
 cat_misc=Placa y etiquetas
+f_learn_h=Lecciones paso a paso
+f_learn=Cada lección tiene un circuito real, pequeñas tareas que se comprueban solas y los cálculos cuando los quieras.
+f_ws_h=Un banco de trabajo sin fin
+f_ws=Construye lo que quieras en una placa infinita. Busca piezas por nombre, ponles nombre y guarda tus proyectos.
+f_parts_h=Cómo funciona cada pieza
+f_parts=Una guía de todas las piezas: qué pasa dentro, dónde se usan y una demo para probar.
+f_sim_h=Simulación real
+f_sim=Voltios y amperios se calculan en vivo. Demasiada corriente quema un LED y un cortocircuito agota la pila.
+f_3d_h=Piezas reales, símbolos o 3D
+f_3d=Cambia entre piezas realistas, símbolos de circuito y una vista 3D que puedes girar.
+f_any_h=Móvil, tableta, ordenador
+f_any=Funciona con el dedo o el ratón, en modo claro u oscuro, en muchos idiomas. Nada que instalar.
 `);

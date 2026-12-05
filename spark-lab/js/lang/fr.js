@@ -239,4 +239,16 @@ cat_meters=Appareils de mesure
 cat_ics=Puces
 cat_logic=Logique
 cat_misc=Plaque et étiquettes
+f_learn_h=Des leçons pas à pas
+f_learn=Chaque leçon a un vrai circuit, de petites tâches qui se vérifient toutes seules et les calculs si tu les veux.
+f_ws_h=Un établi sans fin
+f_ws=Construis ce que tu veux sur une plaque infinie. Trouve les composants par leur nom, nomme-les et enregistre tes projets.
+f_parts_h=Comment marche chaque composant
+f_parts=Un guide de tous les composants : ce qui se passe dedans, où on les utilise, avec une démo à essayer.
+f_sim_h=Une vraie simulation
+f_sim=Volts et ampères sont calculés en direct. Trop de courant grille une LED, un court-circuit vide la pile.
+f_3d_h=Vrais composants, symboles ou 3D
+f_3d=Passe des composants réalistes aux symboles de circuit, ou à une vue 3D que tu peux faire tourner.
+f_any_h=Téléphone, tablette, ordinateur
+f_any=Au doigt ou à la souris, en clair ou en sombre, dans de nombreuses langues. Rien à installer.
 `);

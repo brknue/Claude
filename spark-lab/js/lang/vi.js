@@ -239,4 +239,16 @@ cat_meters=Đồng hồ đo
 cat_ics=Chip
 cat_logic=Logic
 cat_misc=Bo cắm và nhãn
+f_learn_h=Bài học từng bước
+f_learn=Mỗi bài có một mạch chạy thật, nhiệm vụ nhỏ tự kiểm tra và phần tính toán khi bạn cần.
+f_ws_h=Bàn làm việc vô tận
+f_ws=Lắp bất cứ thứ gì trên một bo mạch vô hạn. Tìm linh kiện theo tên, đặt tên cho chúng và lưu dự án.
+f_parts_h=Cách mỗi linh kiện hoạt động
+f_parts=Sổ tay mọi linh kiện: bên trong diễn ra gì, dùng ở đâu, kèm bản thử trực tiếp.
+f_sim_h=Mô phỏng thật
+f_sim=Vôn và ampe được tính trực tiếp. Dòng quá lớn làm cháy LED, chập mạch làm cạn pin.
+f_3d_h=Linh kiện thật, ký hiệu hoặc 3D
+f_3d=Chuyển giữa linh kiện thật, ký hiệu mạch và chế độ xem 3D có thể xoay.
+f_any_h=Điện thoại, máy tính bảng, máy tính
+f_any=Dùng cảm ứng hoặc chuột, chế độ sáng hoặc tối, nhiều ngôn ngữ. Không cần cài đặt.
 `);

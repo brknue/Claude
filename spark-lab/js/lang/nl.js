@@ -239,4 +239,16 @@ cat_meters=Meters
 cat_ics=Chips
 cat_logic=Logica
 cat_misc=Breadboard en labels
+f_learn_h=Lessen stap voor stap
+f_learn=Elke les heeft een echte schakeling, kleine opdrachten die zichzelf nakijken, en de berekening als je die wilt.
+f_ws_h=Een eindeloze werkbank
+f_ws=Bouw wat je wilt op een oneindig bord. Zoek onderdelen op naam, geef ze namen en bewaar je projecten.
+f_parts_h=Hoe elk onderdeel werkt
+f_parts=Een gids van alle onderdelen: wat er binnenin gebeurt, waar ze gebruikt worden, met een demo om te proberen.
+f_sim_h=Echte simulatie
+f_sim=Volt en ampère worden live berekend. Te veel stroom brandt een led door, kortsluiting trekt de batterij leeg.
+f_3d_h=Echte onderdelen, symbolen of 3D
+f_3d=Wissel tussen echte onderdelen, schemasymbolen en een 3D-weergave die je kunt draaien.
+f_any_h=Telefoon, tablet, computer
+f_any=Werkt met aanraken of muis, licht of donker, in veel talen. Niets te installeren.
 `);

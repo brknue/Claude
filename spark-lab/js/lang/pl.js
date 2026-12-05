@@ -239,4 +239,16 @@ cat_meters=Mierniki
 cat_ics=Układy scalone
 cat_logic=Logika
 cat_misc=Płytka stykowa i etykiety
+f_learn_h=Lekcje krok po kroku
+f_learn=Każda lekcja ma prawdziwy obwód, małe zadania, które same się sprawdzają, i obliczenia, kiedy chcesz.
+f_ws_h=Nieskończony warsztat
+f_ws=Buduj, co chcesz, na nieskończonej płytce. Szukaj części po nazwie, nadawaj im nazwy i zapisuj projekty.
+f_parts_h=Jak działa każda część
+f_parts=Przewodnik po wszystkich częściach: co dzieje się w środku, gdzie się ich używa, z demem do wypróbowania.
+f_sim_h=Prawdziwa symulacja
+f_sim=Wolty i ampery liczone są na żywo. Za duży prąd spali diodę LED, zwarcie rozładuje baterię.
+f_3d_h=Prawdziwe części, symbole lub 3D
+f_3d=Przełączaj między realistycznymi częściami, symbolami i widokiem 3D, który możesz obracać.
+f_any_h=Telefon, tablet, komputer
+f_any=Działa dotykiem lub myszą, w trybie jasnym lub ciemnym, w wielu językach. Nic do instalowania.
 `);

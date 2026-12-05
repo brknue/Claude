@@ -239,4 +239,16 @@ cat_meters=Messgeräte
 cat_ics=Chips
 cat_logic=Logik
 cat_misc=Steckbrett & Beschriftung
+f_learn_h=Schritt-für-Schritt-Lektionen
+f_learn=Jede Lektion hat eine echte Schaltung, kleine Aufgaben, die sich selbst prüfen, und die Rechnung, wenn du sie willst.
+f_ws_h=Eine endlose Werkbank
+f_ws=Baue alles auf einer unendlichen Platte. Finde Bauteile per Name, benenne sie und speichere deine Projekte.
+f_parts_h=Wie jedes Bauteil funktioniert
+f_parts=Ein Führer zu allen Bauteilen: was in ihnen passiert, wo sie stecken, mit einer Demo zum Ausprobieren.
+f_sim_h=Echte Simulation
+f_sim=Volt und Ampere werden live berechnet. Zu viel Strom brennt eine LED durch, ein Kurzschluss leert die Batterie.
+f_3d_h=Echte Bauteile, Symbole oder 3D
+f_3d=Wechsle zwischen echten Bauteilen, Schaltsymbolen und einer 3D-Ansicht zum Drehen.
+f_any_h=Handy, Tablet, Computer
+f_any=Mit Touch oder Maus, hell oder dunkel, in vielen Sprachen. Nichts zu installieren.
 `);

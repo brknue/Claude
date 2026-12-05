@@ -239,4 +239,16 @@ cat_meters=Ölçü aletleri
 cat_ics=Çipler
 cat_logic=Mantık
 cat_misc=Breadboard ve etiketler
+f_learn_h=Adım adım dersler
+f_learn=Her derste gerçek bir devre, kendini kontrol eden küçük görevler ve istediğinde hesaplar var.
+f_ws_h=Sonsuz bir tezgâh
+f_ws=Sonsuz bir kartta istediğini kur. Parçaları adıyla bul, onlara ad ver ve projelerini kaydet.
+f_parts_h=Her parça nasıl çalışır
+f_parts=Tüm parçaların rehberi: içinde ne olur, nerede kullanılır, denemek için bir demo ile.
+f_sim_h=Gerçek simülasyon
+f_sim=Volt ve amper canlı hesaplanır. Fazla akım LED'i yakar, kısa devre pili bitirir.
+f_3d_h=Gerçek parçalar, semboller veya 3D
+f_3d=Gerçekçi parçalar, devre sembolleri ve döndürebileceğin bir 3D görünüm arasında geçiş yap.
+f_any_h=Telefon, tablet, bilgisayar
+f_any=Dokunmatik veya fareyle, açık ya da koyu modda, birçok dilde çalışır. Kurulacak bir şey yok.
 `);

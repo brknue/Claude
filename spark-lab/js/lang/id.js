@@ -239,4 +239,16 @@ cat_meters=Alat ukur
 cat_ics=Chip
 cat_logic=Logika
 cat_misc=Breadboard & label
+f_learn_h=Pelajaran langkah demi langkah
+f_learn=Setiap pelajaran punya rangkaian nyata, tugas kecil yang memeriksa sendiri, dan hitungan kalau kamu mau.
+f_ws_h=Meja kerja tanpa batas
+f_ws=Buat apa saja di papan tanpa batas. Cari komponen dengan nama, beri nama, dan simpan proyekmu.
+f_parts_h=Cara kerja setiap komponen
+f_parts=Panduan semua komponen: apa yang terjadi di dalamnya, di mana dipakai, dengan demo untuk dicoba.
+f_sim_h=Simulasi sungguhan
+f_sim=Volt dan ampere dihitung langsung. Arus berlebih membakar LED, hubungan pendek menguras baterai.
+f_3d_h=Komponen asli, simbol, atau 3D
+f_3d=Beralih antara komponen realistis, simbol rangkaian, dan tampilan 3D yang bisa diputar.
+f_any_h=Ponsel, tablet, komputer
+f_any=Bisa dengan sentuhan atau tetikus, mode terang atau gelap, dalam banyak bahasa. Tanpa instalasi.
 `);

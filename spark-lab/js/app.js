@@ -118,7 +118,7 @@
     const T = SL.PARTS[type]; if (!T) return '';
     const cv = document.createElement('canvas'), k = 2;
     cv.width = W * k; cv.height = H * k;
-    const c = cv.getContext('2d'), p = SL.newPart(type, 0, 0, props);
+    const c = cv.getContext('2d'); c.direction = 'ltr'; const p = SL.newPart(type, 0, 0, props);
     const b = T.box || [-2, -1, 4, 2], pad = 0.5;
     const s = Math.min(W / (b[2] + pad * 2), H / (b[3] + pad * 2), 30) * k;
     c.translate(cv.width / 2, cv.height / 2); c.scale(s, s); c.translate(-(b[0] + b[2] / 2), -(b[1] + b[3] / 2));
@@ -739,7 +739,7 @@
     $('#pq').addEventListener('input', renderPal);
     $('#pq').addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('.pitem', plist); if (b) { addFromPal(+b.dataset.i); } } });
     $('#pchips').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = b.dataset.cat; $$('.chip', $('#pchips')).forEach(x => x.classList.toggle('on', x === b)); renderPal(); plist.scrollTop = 0; });
-    function addFromPal(i, x, y) {
+    function addFromPal(i, x, y) { $("#toast").classList.remove("show");
       const it = SL.PALETTE[i]; if (!it) return;
       const p = x === undefined ? ed.addPartAtCenter(it.t, it.p) : ed.addPart(it.t, Math.round(x), Math.round(y), it.p);
       if (isMid()) setPal(false);
@@ -874,7 +874,15 @@
       }
       insp.innerHTML = h;
       reads();
-      if (wasHidden) requestAnimationFrame(() => ed.resize());
+      if (wasHidden) requestAnimationFrame(() => { ed.resize(); if (isMid() && parts.length === 1) keepAboveSheet(parts[0]); });
+    }
+    // on phones the inspector is a bottom sheet: slide the board so the chosen part stays visible above it
+    function keepAboveSheet(p) {
+      const cr = ed.canvas.getBoundingClientRect(), top = insp.getBoundingClientRect().top - cr.top;
+      const b = SL.partBoxWorld(p), [, sy] = ed.toScreen((b[0] + b[2]) / 2, b[3]);
+      if (sy < top - 24) return;
+      const [, sy0] = ed.toScreen(0, (b[1] + b[3]) / 2);
+      ed.cam.y += (sy0 - Math.max(60, top * 0.55)) / (ed.cam.z * SL.G); ed.needDraw = true; ed.emit('view');
     }
     function propField(p, d) {
       const v = p.props[d.k], lab = esc(t('p_' + d.k, d.l)), id = 'pf_' + d.k;
@@ -891,7 +899,7 @@
       const r = p.rt, rows = [];
       if (r.broken) rows.push([t('state', 'State'), t('broken', 'broken')]);
       if (r.text !== undefined) rows.push([t('reading', 'Reading'), r.text]);
-      if (r.I !== undefined && isFinite(r.I)) rows.push([t('current', 'Current'), SL.fmt(Math.abs(r.I), 'A')]);
+      if (r.I !== undefined && isFinite(r.I)) rows.push([t('current', 'Current'), SL.fmt(Math.abs(r.I) < 1e-8 ? 0 : Math.abs(r.I), 'A')]);
       if (r.v && r.v.length === 2) rows.push([t('voltage', 'Voltage'), SL.fmt(Math.abs(r.v[1] - r.v[0]), 'V')]);
       if (r.P !== undefined && isFinite(r.P)) rows.push([t('power', 'Power'), SL.fmt(r.P, 'W')]);
       if (r.v && r.v.length > 2) SL.pinsOf(p).forEach((pin, i) => rows.push([pin.n, SL.fmt(r.v[i], 'V')]));

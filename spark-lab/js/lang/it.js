@@ -239,4 +239,16 @@ cat_meters=Strumenti di misura
 cat_ics=Chip
 cat_logic=Logica
 cat_misc=Breadboard ed etichette
+f_learn_h=Lezioni passo passo
+f_learn=Ogni lezione ha un circuito vero, piccoli compiti che si controllano da soli e i calcoli quando li vuoi.
+f_ws_h=Un banco di lavoro infinito
+f_ws=Costruisci qualsiasi cosa su una basetta infinita. Trova i componenti per nome, dai loro un nome e salva i tuoi progetti.
+f_parts_h=Come funziona ogni componente
+f_parts=Una guida a tutti i componenti: cosa succede dentro, dove si usano, con una demo da provare.
+f_sim_h=Simulazione vera
+f_sim=Volt e ampere sono calcolati dal vivo. Troppa corrente brucia un LED, un corto scarica la batteria.
+f_3d_h=Componenti veri, simboli o 3D
+f_3d=Passa da componenti realistici a simboli elettrici, o a una vista 3D da far girare.
+f_any_h=Telefono, tablet, computer
+f_any=Funziona con il tocco o il mouse, in chiaro o scuro, in tante lingue. Niente da installare.
 `);
