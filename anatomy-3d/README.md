@@ -46,6 +46,14 @@ A real 3D human body for learning biology, built from the BodyParts3D anatomical
 
 More keys: X x-ray, D dark mode, I isolate, F focus, E explore the selected part's organ, A show all, 1–8 layers, Esc.
 
+## Look
+
+- **Baked ambient occlusion:** soft shadowing in every crease, computed per vertex in the build with ray casting, so it costs nothing at runtime.
+- **Procedural surface detail** that fades in smoothly as you zoom: muscle fibres run along each muscle's own long axis, plus porous bone, fine skin texture and moist, glossy organs.
+- **An anatomical colour palette:** arteries red, veins blue (with pulmonary vessels the other way round), dark red heart muscle, brown-red liver and so on.
+- **A studio backdrop** with a soft contact shadow under the body.
+- **Selection:** a glowing rim and a floating name label with a leader line. On desktop, hovering also makes parts glow.
+
 ## Performance
 
 - Each layer is one merged mesh, about 8 draw calls in total. Hiding, highlighting and pulling apart run on the GPU through a per-part state texture.

@@ -27,7 +27,7 @@ window.PLAIN_FILES = {
    "crbpdf/icon.svg",
    "crbpdf/index.html"
   ],
-  "bytes": 5663327
+  "bytes": 5660422
  },
  "anatomy-3d": {
   "files": [
@@ -37,6 +37,7 @@ window.PLAIN_FILES = {
    "anatomy-3d/facts.js",
    "anatomy-3d/index.html",
    "anatomy-3d/names.js",
+   "anatomy-3d/tools/__pycache__/lib.cpython-313.pyc",
    "anatomy-3d/tools/bonematch.json",
    "anatomy-3d/tools/build.py",
    "anatomy-3d/tools/extra_ids.txt",
@@ -46,7 +47,7 @@ window.PLAIN_FILES = {
    "anatomy-3d/vendor/three/addons/RoomEnvironment.js",
    "anatomy-3d/vendor/three/three.module.min.js"
   ],
-  "bytes": 13440306
+  "bytes": 14163472
  },
  "simple-mol-lab": {
   "files": [
@@ -58,7 +59,7 @@ window.PLAIN_FILES = {
    "simple-mol-lab/reports.js",
    "simple-mol-lab/tools.js"
   ],
-  "bytes": 3396576
+  "bytes": 3393567
  },
  "physica": {
   "files": [
@@ -98,37 +99,37 @@ window.PLAIN_FILES = {
    "physica/js/pdf.js",
    "physica/manifest.webmanifest"
   ],
-  "bytes": 993029
+  "bytes": 983346
  },
  "rookstorm": {
   "files": [
    "rookstorm/CHANGELOG.md",
    "rookstorm/README.md",
    "rookstorm/apple-touch-icon.png",
-   "rookstorm/assets/_keys-D4S2dODn.js",
-   "rookstorm/assets/ar-BYmFrR5w.js",
-   "rookstorm/assets/de-BSW_orFw.js",
+   "rookstorm/assets/_keys-Buu5JRDv.js",
+   "rookstorm/assets/ar-Bkdxs2rg.js",
+   "rookstorm/assets/de-C3y_TT1I.js",
    "rookstorm/assets/dist-DwhOg3L3.js",
-   "rookstorm/assets/es-CE8uHumX.js",
-   "rookstorm/assets/fa-Bsysf1CA.js",
-   "rookstorm/assets/fr-g_XIwH1G.js",
-   "rookstorm/assets/hi-Bn1D3q72.js",
-   "rookstorm/assets/id-ayAMM2zF.js",
-   "rookstorm/assets/index-Bzj-LVFw.css",
-   "rookstorm/assets/index-CILy7DKk.js",
-   "rookstorm/assets/it-B4e2_dCv.js",
-   "rookstorm/assets/ja-DmyC11D7.js",
-   "rookstorm/assets/ko-DZXZr9Af.js",
-   "rookstorm/assets/nl-D_H-Mjwq.js",
-   "rookstorm/assets/pl-Rc0EygDT.js",
-   "rookstorm/assets/pt-DM6sxxxW.js",
-   "rookstorm/assets/ru-B7xpRkUz.js",
-   "rookstorm/assets/sv-BZM4-r9K.js",
-   "rookstorm/assets/tr-CjJlDHe_.js",
-   "rookstorm/assets/uk-CClgZ2Ep.js",
-   "rookstorm/assets/vi-COPgD2zl.js",
+   "rookstorm/assets/es-IraJC-0P.js",
+   "rookstorm/assets/fa-BlD9zQYw.js",
+   "rookstorm/assets/fr-DKLIbM85.js",
+   "rookstorm/assets/hi-DLxQzhLV.js",
+   "rookstorm/assets/id-Dy4Tb_9i.js",
+   "rookstorm/assets/index-BWDa4K9N.js",
+   "rookstorm/assets/index-DWJhX0Hv.css",
+   "rookstorm/assets/it-DQKHHQQO.js",
+   "rookstorm/assets/ja-BdcuBp_o.js",
+   "rookstorm/assets/ko-DbNSTxwo.js",
+   "rookstorm/assets/nl-VmtFnXZq.js",
+   "rookstorm/assets/pl-Dsyo5ppE.js",
+   "rookstorm/assets/pt-DvPkPJMJ.js",
+   "rookstorm/assets/ru-CRaTzR8a.js",
+   "rookstorm/assets/sv-Q1wxpvHn.js",
+   "rookstorm/assets/tr-DswBSjfd.js",
+   "rookstorm/assets/uk-gvJ2LYMz.js",
+   "rookstorm/assets/vi-B7Fbm6zV.js",
    "rookstorm/assets/vworker-PfNb6flF.js",
-   "rookstorm/assets/zh-D5p3I7B9.js",
+   "rookstorm/assets/zh-B3imz2gB.js",
    "rookstorm/data/openings.json",
    "rookstorm/data/puzzles/index.json",
    "rookstorm/data/puzzles/r1000.json",
@@ -270,7 +271,7 @@ window.PLAIN_FILES = {
    "rookstorm/version.json",
    "rookstorm/workbox-ebea30cf.js"
   ],
-  "bytes": 25307124
+  "bytes": 25298121
  },
  "simplechess": {
   "files": [
@@ -474,7 +475,7 @@ window.PLAIN_FILES = {
    "simplechess/version.json",
    "simplechess/workbox-ebea30cf.js"
   ],
-  "bytes": 46919735
+  "bytes": 46896068
  },
  "bio-genetik": {
   "files": [
@@ -495,7 +496,7 @@ window.PLAIN_FILES = {
    "bio-genetik/styles.css",
    "bio-genetik/tests.mjs"
   ],
-  "bytes": 557665
+  "bytes": 553890
  },
  "fuel-check": {
   "files": [
@@ -510,7 +511,7 @@ window.PLAIN_FILES = {
    "fuel-check/local-engine.js",
    "fuel-check/tools/build-stores.mjs"
   ],
-  "bytes": 713785
+  "bytes": 739390
  },
  "plain-wiki": {
   "files": [
@@ -519,7 +520,7 @@ window.PLAIN_FILES = {
    "plain-wiki/vendor/marked-LICENSE.md",
    "plain-wiki/vendor/marked.min.js"
   ],
-  "bytes": 143388
+  "bytes": 142824
  },
  "mathe-klar": {
   "files": [
@@ -533,7 +534,7 @@ window.PLAIN_FILES = {
    "mathe-klar/tests.mjs",
    "mathe-klar/visuals.js"
   ],
-  "bytes": 213701
+  "bytes": 209808
  },
  "lingua-local": {
   "files": [
@@ -547,7 +548,7 @@ window.PLAIN_FILES = {
    "lingua-local/sw.js",
    "lingua-local/upstream-swadesh.json"
   ],
-  "bytes": 263004
+  "bytes": 253042
  },
  "der-die-das": {
   "files": [
@@ -569,7 +570,7 @@ window.PLAIN_FILES = {
    "der-die-das/sw.js",
    "der-die-das/template.html"
   ],
-  "bytes": 293969
+  "bytes": 292987
  },
  "fluent-path": {
   "files": [
@@ -600,7 +601,7 @@ window.PLAIN_FILES = {
    "fluent-path/tests.mjs",
    "fluent-path/tools/build_tatoeba.py"
   ],
-  "bytes": 1195500
+  "bytes": 1188641
  },
  "youtube-to-pdf": {
   "files": [
@@ -623,14 +624,14 @@ window.PLAIN_FILES = {
    "youtube-to-pdf/server.mjs",
    "youtube-to-pdf/test/youtube.test.mjs"
   ],
-  "bytes": 52669
+  "bytes": 51722
  },
  "molecule-lab": {
   "files": [
    "molecule-lab/README.md",
    "molecule-lab/index.html"
   ],
-  "bytes": 3284690
+  "bytes": 3283098
  },
  "verity": {
   "files": [
@@ -649,7 +650,7 @@ window.PLAIN_FILES = {
    "verity/verity-local.js",
    "verity/worker.mjs"
   ],
-  "bytes": 112713
+  "bytes": 111909
  },
  "citypulse": {
   "files": [
@@ -658,6 +659,6 @@ window.PLAIN_FILES = {
    "citypulse/index.html",
    "citypulse/track.html"
   ],
-  "bytes": 22609
+  "bytes": 22437
  }
 };

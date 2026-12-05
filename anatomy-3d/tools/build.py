@@ -48,6 +48,7 @@ for p, v, f in bones:
 
 MUS_G = {'Head & neck': 'Head & neck muscles', 'Chest & back': 'Chest & back muscles', 'Shoulder & arm': 'Shoulder & arm muscles', 'Hand': 'Hand muscles', 'Abdomen & pelvis': 'Abdomen & pelvis muscles', 'Hip & thigh': 'Hip & thigh muscles', 'Lower leg': 'Lower leg muscles', 'Foot': 'Foot muscles'}
 for p, v, f in load_atlas('muscles'):
+    if p['name'] == 'External oblique': continue  # v4 mesh is full of holes; the v3 mesh replaces it
     if p['name'] == 'Posterior intercostal arteries':
         add(p['name'], 'vessels', 'Arteries', v, f, [0.78, 0.12, 0.12], side=p.get('side', ''), full=p['full']); continue
     sysm = 'muscles'
@@ -496,23 +497,63 @@ def label(full):
         if len(w) >= 3 and w[1] == reg and w[2] == 'vertebra' and w[0] in ORDN: return ch + str(ORDN[w[0]])
     if w and w[-1] == 'rib' and len(w) >= 2 and w[-2] in ORDN: return '#' + str(ORDN[w[-2]])
     return ''
+# ---------------------------------------------------------------- baked ambient occlusion
+def _hemi(n=14):
+    # cosine-weighted directions around +Z (golden spiral)
+    i = np.arange(n) + 0.5; r = np.sqrt(i / n); th = np.pi * (1 + 5 ** 0.5) * i
+    return np.c_[r * np.cos(th), r * np.sin(th), np.sqrt(1 - r * r)]
+HEMI = _hemi()
+def bake_ao(meshes, R):
+    """meshes: list of (v, f) in mm. Returns list of per-vertex AO in 0..1 (1 = open)."""
+    V, F = mergem(meshes); M = trimesh.Trimesh(V, F, process=False)
+    out = []
+    for v, f in meshes:
+        n = np.array(trimesh.Trimesh(v, f, process=False).vertex_normals, dtype=float)
+        n /= np.linalg.norm(n, axis=1)[:, None] + 1e-9
+        a = np.where(np.abs(n[:, 2:3]) < 0.9, [[0, 0, 1.0]], [[1.0, 0, 0]]); t = np.cross(n, a); t /= np.linalg.norm(t, axis=1)[:, None] + 1e-9; b = np.cross(n, t)
+        best = np.zeros(len(v))
+        for sgn in (1, -1):
+            nn = n * sgn; occ = np.zeros(len(v))
+            for d in HEMI:
+                dirs = t * d[0] + b * d[1] + nn * d[2]
+                org = v + nn * 0.35
+                loc, ri, _ = M.ray.intersects_location(org, dirs, multiple_hits=False)
+                if len(ri):
+                    dist = np.linalg.norm(loc - org[ri], axis=1); w = np.clip(1 - dist / R, 0, 1)
+                    np.add.at(occ, ri, w)
+            best = np.maximum(best, 1 - occ / len(HEMI))
+        out.append(best)
+    return out
+AO_R = {'skin': 70.0, 'muscles': 28.0, 'bones': 22.0, 'organs': 30.0, 'vessels': 18.0, 'nerves': 22.0, 'cartilage': 18.0}
+
 def write(path, lite):
     allv = np.vstack([to3(p['v']) for p in PARTS]); lo = allv.min(0) - 1e-4; hi = allv.max(0) + 1e-4; sc = (hi - lo) / 65535
-    meta = []; blobs = []
+    MESH = []
     for p in PARTS:
         v, f = p['v'], p['f']
         if lite:
             if p['lite'] is not None: v, f = p['lite']
             elif len(f) > 240: v, f = decimate(v, f, max(120, int(len(f) * 0.45)))
+        MESH.append((v, f))
+    AO = [None] * len(PARTS)
+    import time
+    for sysn, R in AO_R.items():
+        ids = [i for i, p in enumerate(PARTS) if p['sys'] == sysn]
+        t0 = time.time(); res = bake_ao([MESH[i] for i in ids], R)
+        for i, a in zip(ids, res): AO[i] = a
+        print('  ao', sysn, len(ids), 'parts', round(time.time() - t0, 1), 's')
+    meta = []; blobs = []
+    for p, (v, f), ao in zip(PARTS, MESH, AO):
         q = np.round((to3(v) - lo) / sc).clip(0, 65535).astype('<u2')
         big = len(v) > 65535
         idx = f.astype('<u4' if big else '<u2')
-        b1 = q.tobytes(); b1 += b'\0' * ((-len(b1)) % 4); b2 = idx.tobytes(); b2 += b'\0' * ((-len(b2)) % 4)
-        blobs += [b1, b2]
+        a8 = np.round(np.clip(ao, 0, 1) * 255).astype('u1')
+        b1 = q.tobytes(); b1 += b'\0' * ((-len(b1)) % 4); b2 = idx.tobytes(); b2 += b'\0' * ((-len(b2)) % 4); b3 = a8.tobytes(); b3 += b'\0' * ((-len(b3)) % 4)
+        blobs += [b1, b2, b3]
         meta.append(dict(n=p['name'], fu=p['full'], s=p['sys'], g=p['g'], u=p['sub'], d=p['side'], c=p['color'], nv=len(v), nt=len(f), b=int(big), lb=label(p['full'])))
-    head = json.dumps(dict(lo=lo.round(6).tolist(), hi=hi.round(6).tolist(), parts=meta), separators=(',', ':')).encode()
+    head = json.dumps(dict(v=2, lo=lo.round(6).tolist(), hi=hi.round(6).tolist(), parts=meta), separators=(',', ':')).encode()
     head += b' ' * ((-len(head)) % 4)
-    data = b'ANT1' + struct.pack('<I', len(head)) + head + b''.join(blobs)
+    data = b'ANT2' + struct.pack('<I', len(head)) + head + b''.join(blobs)
     with gzip.open(path, 'wb', compresslevel=9) as fh: fh.write(data)
     print(path, len(PARTS), 'parts', sum(m['nt'] for m in meta), 'tris', round(len(data) / 1e6, 2), 'MB raw', round(os.path.getsize(path) / 1e6, 2), 'MB gz')
 write(OUT + 'body.bin.gz', False)
