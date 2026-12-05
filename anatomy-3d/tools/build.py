@@ -567,11 +567,18 @@ def write(path, lite):
     print(path, len(PARTS), 'parts', sum(m['nt'] for m in meta), 'tris', round(len(data) / 1e6, 2), 'MB raw', round(os.path.getsize(path) / 1e6, 2), 'MB gz')
 if os.environ.get('DUMP'):
     import pickle; pickle.dump(dict(PARTS=PARTS, BONES=BONES), open(os.environ['DUMP'], 'wb'))
+# ---------------------------------------------------------------- one smooth, closed skin (see remesh.py)
+import remesh, female, copy
+_patch = {k: copy.deepcopy(p) for k, p in ((p['name'], p) for p in PARTS) if k in ('Skin', 'Pubic hair')}
 if not os.environ.get('SKIP_MALE'):
+    female.male_pubic(PARTS); remesh.finish_skin(PARTS, decimate)
     write(OUT + 'body.bin.gz', False)
     write(OUT + 'body-lite.bin.gz', True)
+for i, p in enumerate(PARTS):          # the female body starts again from the patchwork skin
+    if p['name'] in _patch: PARTS[i] = _patch[p['name']]
 # ---------------------------------------------------------------- female version
 import female
 PARTS[:] = female.make_female(PARTS, BONES, dict(tube=tube, mergem=mergem, decimate=decimate, components=components, submesh=submesh))
+remesh.finish_skin(PARTS, decimate)
 write(OUT + 'body-f.bin.gz', False)
 write(OUT + 'body-f-lite.bin.gz', True)

@@ -42,17 +42,19 @@ window.PLAIN_FILES = {
    "anatomy-3d/tools/.gitignore",
    "anatomy-3d/tools/__pycache__/female.cpython-313.pyc",
    "anatomy-3d/tools/__pycache__/lib.cpython-313.pyc",
+   "anatomy-3d/tools/__pycache__/remesh.cpython-313.pyc",
    "anatomy-3d/tools/bonematch.json",
    "anatomy-3d/tools/build.py",
    "anatomy-3d/tools/extra_ids.txt",
    "anatomy-3d/tools/female.py",
    "anatomy-3d/tools/lib.py",
+   "anatomy-3d/tools/remesh.py",
    "anatomy-3d/vendor/three/LICENSE",
    "anatomy-3d/vendor/three/addons/OrbitControls.js",
    "anatomy-3d/vendor/three/addons/RoomEnvironment.js",
    "anatomy-3d/vendor/three/three.module.min.js"
   ],
-  "bytes": 28528692
+  "bytes": 28578593
  },
  "simple-mol-lab": {
   "files": [

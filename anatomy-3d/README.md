@@ -61,6 +61,9 @@ More keys: X x-ray, D dark mode, I isolate, F focus, E explore the selected part
 
 ## Look
 
+- **One seamless skin:** the BodyParts3D skin is a patchwork of separate pieces with gaps and overlaps. The build (`tools/remesh.py`) rebuilds it as one closed, smooth surface: the patches are voxelised at 1 mm, the outside is found by looking in from 26 directions, small gaps are closed (more strongly where arm meets trunk, less at the fingers, toes and face, so their detail stays), and a new mesh is made with marching cubes, smoothed and simplified.
+- **Realistic skin shading:** light scatters under the skin (soft, warm terminators and reddish shadow edges), with fine pores, faint mottling and freckles, warmer creases and slightly glossier lips. Hair has strand texture and the double highlight of real hair.
+- **Real-time soft shadows** from the main light (the arms on the torso, the chin on the neck). The shadow map is only redrawn when something changes, so turning the model costs nothing extra.
 - **Baked ambient occlusion:** soft shadowing in every crease, computed per vertex in the build with ray casting, so it costs nothing at runtime.
 - **Procedural surface detail** that fades in smoothly as you zoom: muscle fibres run along each muscle's own long axis, plus porous bone, fine skin texture and moist, glossy organs.
 - **An anatomical colour palette:** arteries red, veins blue (with pulmonary vessels the other way round), dark red heart muscle, brown-red liver and so on.
@@ -91,5 +94,5 @@ More keys: X x-ray, D dark mode, I isolate, F focus, E explore the selected part
 - `facts.js` — short facts in 5 languages
 - `data/body.bin.gz`, `data/body-lite.bin.gz` — the male model (quantised meshes plus part list)
 - `data/body-f.bin.gz`, `data/body-f-lite.bin.gz` — the female model
-- `tools/` — the Python build scripts that produced `data/` (`female.py` derives the female body) (needs `numpy scipy trimesh fast-simplification embreex networkx`, plus checkouts of the learning repo and the BodyParts3D mirror)
+- `tools/` — the Python build scripts that produced `data/` (`female.py` derives the female body, `remesh.py` rebuilds the skin) (needs `numpy scipy scikit-image trimesh fast-simplification embreex networkx`, plus checkouts of the learning repo and the BodyParts3D mirror)
 - `vendor/three/` — three.js

@@ -217,6 +217,46 @@ def female_organs(H, rect_c):
     return out, F, C
 
 
+def pubic_layer(skv, skf, A2, B2, C2, st, zmin=-1e9):
+    """A thin, slightly uneven layer of pubic hair draped over the skin inside the triangle A2 B2 C2 ((x, z) in mm, seen from the front)."""
+    skm = trimesh.Trimesh(skv, skf, process=False)
+    xs_ = np.arange(min(A2[0], C2[0]) - st, max(B2[0], C2[0]) + st, st)
+    zs_ = np.arange(C2[1] - st, max(A2[1], B2[1]) + st, st)
+    GX, GZ = np.meshgrid(xs_, zs_)
+    g = np.c_[GX.ravel(), GZ.ravel()]
+    # inside the triangle (barycentric), with a ragged edge
+    T = np.array([B2 - A2, C2 - A2]).T; uvw = np.linalg.solve(T, (g - A2).T).T
+    rng = np.random.default_rng(7); jag = rng.uniform(-0.035, 0.035, len(g)) + 0.03 * np.sin(g[:, 0] * 0.9) * np.sin(g[:, 1] * 0.7)
+    ins = (uvw[:, 0] > -0.02 + jag) & (uvw[:, 1] > -0.02 + jag) & (uvw.sum(1) < 1.02 + jag) & (g[:, 1] > zmin + 3 * jag / 0.035)
+    org = np.c_[g[:, 0], np.full(len(g), -400.0), g[:, 1]]
+    loc, ir, tr = skm.ray.intersects_location(org, np.tile([0, 1.0, 0], (len(g), 1)), multiple_hits=True)
+    o_ = np.lexsort((loc[:, 1], ir)); loc, ir, tr = loc[o_], ir[o_], tr[o_]
+    first = np.r_[True, ir[1:] != ir[:-1]]; loc, ir, tr = loc[first], ir[first], tr[first]   # frontmost hit per ray
+    hit = np.zeros(len(g), bool); hit[ir] = True
+    P3 = np.zeros((len(g), 3)); P3[ir] = loc; fn = np.zeros((len(g), 3)); fn[ir] = skm.face_normals[tr]
+    fn = np.where((fn[:, 1] > 0)[:, None], -fn, fn)
+    P3 = P3 + fn * (1.2 + rng.uniform(0, 1.2, len(g)))[:, None]
+    ok = (ins & hit).reshape(GX.shape); idx = np.arange(len(g)).reshape(GX.shape)
+    q = ok[:-1, :-1] & ok[1:, :-1] & ok[:-1, 1:] & ok[1:, 1:]
+    a0 = idx[:-1, :-1][q]; a1 = idx[:-1, 1:][q]; b0 = idx[1:, :-1][q]; b1 = idx[1:, 1:][q]
+    hf = np.r_[np.c_[a0, a1, b1], np.c_[a0, b1, b0]]
+    used = np.unique(hf); re = -np.ones(len(g), int); re[used] = np.arange(len(used))
+    hv_, hf_ = P3[used], re[hf]
+    mm = trimesh.Trimesh(hv_, hf_, process=False)
+    if mm.face_normals[:, 1].mean() > 0: hf_ = hf_[:, ::-1]
+    return hv_, hf_
+
+
+def male_pubic(P):
+    """Replace the BodyParts3D pubic tuft (a few big spiky leaves) with a draped layer like the female one."""
+    skin = [p for p in P if p['name'] == 'Skin'][0]
+    A2, B2, C2 = np.array([-62.0, 848]), np.array([62.0, 848]), np.array([0.0, 760])
+    for p in P:
+        if p['name'] == 'Pubic hair':
+            p['v'], p['f'] = pubic_layer(skin['v'], skin['f'], A2, B2, C2, 1.0, 792); p['tri'] = (A2, B2, C2, 792)
+            p['lite'] = pubic_layer(skin['lite'][0], skin['lite'][1], A2, B2, C2, 1.8, 792) if skin['lite'] is not None else None
+
+
 # ---------------------------------------------------------------- 3. female proportions (thin-plate spline from bone landmarks)
 def female_warp(BONES):
     S, D = [], []
@@ -343,37 +383,10 @@ def make_female(PARTS, BONES, H):
     # pubic hair: a thin, slightly uneven layer over a triangle on the mons (the male tuft does not fit the new shape)
     tri3 = W(np.array([[-48.0, -160, 832], [48.0, -160, 832], [0.0, -140, 770]]))
     A2, B2, C2 = tri3[:, [0, 2]]
-    def pubic(skv, skf, st):
-        skm = trimesh.Trimesh(skv, skf, process=False)
-        xs_ = np.arange(min(A2[0], C2[0]) - st, max(B2[0], C2[0]) + st, st)
-        zs_ = np.arange(C2[1] - st, max(A2[1], B2[1]) + st, st)
-        GX, GZ = np.meshgrid(xs_, zs_)
-        g = np.c_[GX.ravel(), GZ.ravel()]
-        # inside the triangle (barycentric), with a ragged edge
-        T = np.array([B2 - A2, C2 - A2]).T; uvw = np.linalg.solve(T, (g - A2).T).T
-        rng = np.random.default_rng(7); jag = rng.uniform(-0.035, 0.035, len(g)) + 0.03 * np.sin(g[:, 0] * 0.9) * np.sin(g[:, 1] * 0.7)
-        ins = (uvw[:, 0] > -0.02 + jag) & (uvw[:, 1] > -0.02 + jag) & (uvw.sum(1) < 1.02 + jag)
-        org = np.c_[g[:, 0], np.full(len(g), -400.0), g[:, 1]]
-        loc, ir, tr = skm.ray.intersects_location(org, np.tile([0, 1.0, 0], (len(g), 1)), multiple_hits=True)
-        o_ = np.lexsort((loc[:, 1], ir)); loc, ir, tr = loc[o_], ir[o_], tr[o_]
-        first = np.r_[True, ir[1:] != ir[:-1]]; loc, ir, tr = loc[first], ir[first], tr[first]   # frontmost hit per ray
-        hit = np.zeros(len(g), bool); hit[ir] = True
-        P3 = np.zeros((len(g), 3)); P3[ir] = loc; fn = np.zeros((len(g), 3)); fn[ir] = skm.face_normals[tr]
-        fn = np.where((fn[:, 1] > 0)[:, None], -fn, fn)
-        P3 = P3 + fn * (1.2 + rng.uniform(0, 1.2, len(g)))[:, None]
-        ok = (ins & hit).reshape(GX.shape); idx = np.arange(len(g)).reshape(GX.shape)
-        q = ok[:-1, :-1] & ok[1:, :-1] & ok[:-1, 1:] & ok[1:, 1:]
-        a0 = idx[:-1, :-1][q]; a1 = idx[:-1, 1:][q]; b0 = idx[1:, :-1][q]; b1 = idx[1:, 1:][q]
-        hf = np.r_[np.c_[a0, a1, b1], np.c_[a0, b1, b0]]
-        used = np.unique(hf); re = -np.ones(len(g), int); re[used] = np.arange(len(used))
-        hv_, hf_ = P3[used], re[hf]
-        mm = trimesh.Trimesh(hv_, hf_, process=False)
-        if mm.face_normals[:, 1].mean() > 0: hf_ = hf_[:, ::-1]
-        return hv_, hf_
     for p in P:
         if p['name'] == 'Pubic hair':
-            p['v'], p['f'] = pubic(skin['v'], skin['f'], 1.0)
-            p['lite'] = pubic(skin['lite'][0], skin['lite'][1], 1.8) if skin['lite'] is not None else None
+            p['v'], p['f'] = pubic_layer(skin['v'], skin['f'], A2, B2, C2, 1.0); p['tri'] = (A2, B2, C2, -1e9)
+            p['lite'] = pubic_layer(skin['lite'][0], skin['lite'][1], A2, B2, C2, 1.8) if skin['lite'] is not None else None
     # nipple & areola: a disc draped onto the skin (its own mesh, so it stays round on the coarse phone mesh too)
     def areola(sv_, sf_, tip, off):
         m = trimesh.Trimesh(sv_, sf_, process=False)
@@ -464,7 +477,7 @@ def make_female(PARTS, BONES, H):
     def hair(X, Y, Z):
         sh = X.shape; p = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1)
         dist = HKD.query(p)[0].reshape(sh)
-        cap_ = ell(X, Y, Z, hc + [0, 6, 14], [hr[0] + 9, hr[1] + 11, hr[2] * 0.62 + 12])
+        cap_ = ell(X, Y, Z, hc + [0, 9, 12], [hr[0] + 10, hr[1] + 15, hr[2] * 0.62 + 19])
         back = ell(X, Y, Z, hc + [0, hr[1] * 0.55, -hr[2] * 0.95], [hr[0] + 6, 24, hr[2] * 1.05])
         sides = np.minimum(ell(X, Y, Z, hc + [hr[0] + 2, 14, -hr[2] * 0.55], [13, hr[1] * 0.62, hr[2] * 0.85]),
                            ell(X, Y, Z, hc + [-hr[0] - 2, 14, -hr[2] * 0.55], [13, hr[1] * 0.62, hr[2] * 0.85]))

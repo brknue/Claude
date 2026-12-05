@@ -264,7 +264,7 @@ let SEX='m';try{const x=localStorage.getItem('anat-sex');if(x==='f')SEX='f'}catc
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:!COARSE||devicePixelRatio<2,powerPreference:'high-performance'})}catch(e){$('lstep').textContent=t('noGL');throw e}
 renderer.setPixelRatio(Math.min(devicePixelRatio,COARSE?1.75:2));
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.setClearColor(0,0);
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.9;renderer.setClearColor(0,0);
 const scene=new THREE.Scene();
 const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(renderer),0.04).texture;
 const camera=new THREE.PerspectiveCamera(32,1,0.005,30);
@@ -272,11 +272,17 @@ const HOME={t:new THREE.Vector3(0,0.8,0),p:new THREE.Vector3(0,0.95,3.6)};
 camera.position.copy(HOME.p);
 const controls=new OrbitControls(camera,canvas);controls.target.copy(HOME.t);controls.enableDamping=true;controls.dampingFactor=0.12;controls.minDistance=0.04;controls.maxDistance=8;controls.zoomToCursor=true;controls.autoRotateSpeed=1.6;
 controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
-const hemi=new THREE.HemisphereLight(0xeef3ff,0x3a2c24,0.6);scene.add(hemi);
-const key=new THREE.DirectionalLight(0xfff1e2,2.1);key.position.set(1.4,2.6,2.2);scene.add(key);
-const fill=new THREE.DirectionalLight(0xdde8ff,0.55);fill.position.set(-2.2,1.2,1.4);scene.add(fill);
+const hemi=new THREE.HemisphereLight(0xeef3ff,0x3a2c24,0.3);scene.add(hemi);
+const key=new THREE.DirectionalLight(0xfff1e2,3.1);key.position.set(1.4,3.45,2.2);key.target.position.set(0,0.85,0);scene.add(key,key.target);
+/* soft self-shadows from the key light (arms on the torso, chin on the neck, folds); the map is only redrawn when
+   what is visible changes, because the light is fixed to the body, not to the camera */
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+key.castShadow=true;key.shadow.mapSize.set(COARSE?1024:2048,COARSE?1024:2048);
+Object.assign(key.shadow.camera,{left:-0.62,right:0.62,top:1.0,bottom:-1.0,near:1.2,far:5.6});key.shadow.camera.updateProjectionMatrix();
+key.shadow.bias=-0.0006;key.shadow.normalBias=COARSE?0.006:0.004;key.shadow.radius=COARSE?3:4;let smDirty=true;
+const fill=new THREE.DirectionalLight(0xdde8ff,0.45);fill.position.set(-2.2,1.2,1.4);scene.add(fill);
 const rim=new THREE.DirectionalLight(0xe6efff,1.35);rim.position.set(-1.2,2.2,-2.6);scene.add(rim);
-const camLight=new THREE.DirectionalLight(0xffffff,0.35);camera.add(camLight);camLight.position.set(0,0,1);scene.add(camera);
+const camLight=new THREE.DirectionalLight(0xffffff,0.25);camera.add(camLight);camLight.position.set(0,0,1);scene.add(camera);
 const root=new THREE.Group();scene.add(root);
 /* soft contact shadow: rendered from below once per visibility change, then blurred */
 const SHW=1.4,SHD=1.0,SHR=COARSE?256:512;let FLOORY=-0.085;
@@ -305,20 +311,37 @@ float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);
 return mix(mix(mix(hsh(i),hsh(i+vec3(1,0,0)),f.x),mix(hsh(i+vec3(0,1,0)),hsh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hsh(i+vec3(0,0,1)),hsh(i+vec3(1,0,1)),f.x),mix(hsh(i+vec3(0,1,1)),hsh(i+vec3(1,1,1)),f.x),f.y),f.z);}
 vec3 bumpN(vec3 sp,vec3 n,float h){vec3 sx=dFdx(sp),sy=dFdy(sp);vec3 r1=cross(sy,n),r2=cross(n,sx);float det=dot(sx,r1);vec2 dh=vec2(dFdx(h),dFdy(h));vec3 g=sign(det)*(dh.x*r1+dh.y*r2);return normalize(abs(det)*n-g);}`;
 /* KIND: 0 smooth, 1 muscle fibres, 2 bone, 3 skin, 4 organ, 5 vessel/nerve, 6 cartilage */
+/* shadows darken the key light only partly: skin keeps some scattered light in its shadows, as real skin does */
+const LFB=THREE.ShaderChunk.lights_fragment_begin.replace('( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap','( directLight.visible && receiveShadow ) ? (1.0-SHK)+SHK*getShadow( directionalShadowMap');
+const LPF=THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',`
+#if KIND==3
+ float nlw=dot(geometryNormal,directLight.direction);
+ vec3 wr=gHair>0.5?vec3(0.25):vec3(0.52,0.24,0.15);
+ vec3 sc=clamp((vec3(nlw)+wr)/(1.0+wr),0.0,1.0);sc*=mix(vec3(1.0),vec3(1.0,0.93,0.9),1.0-sc);
+ reflectedLight.directDiffuse+=sc*directLight.color*BRDF_Lambert(material.diffuseColor);
+ if(gHair>0.5){vec3 Hh=normalize(directLight.direction+geometryViewDir);float t1=dot(gHT,Hh);float t2=dot(gHT,normalize(Hh-gHT*0.18));
+  float kk=sqrt(max(0.0,1.0-t1*t1)),k2=sqrt(max(0.0,1.0-t2*t2));
+  reflectedLight.directSpecular+=directLight.color*clamp(nlw*0.6+0.4,0.0,1.0)*(0.035*pow(kk,140.0)+pow(k2,32.0)*material.diffuseColor*0.9);}
+#else
+ reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );
+#endif`);
 function inject(m,kind,bump,vary){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.uniforms.uBump={value:bump};s.uniforms.uVar={value:vary};
- s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float pid;attribute float ao;\nuniform sampler2D stTex;uniform sampler2D ctTex;uniform sampler2D axTex;uniform vec3 uGC;uniform float uEx;varying float vHL;varying float vHV;varying float vAO;varying vec3 vWP;varying vec4 vAX;')
- .replace('#include <begin_vertex>','#include <begin_vertex>\nvec4 st=texelFetch(stTex,ivec2(int(pid+0.5),0),0);vHL=st.g;vHV=st.b;vAO=ao;vAX=texelFetch(axTex,ivec2(int(pid+0.5),0),0);if(st.a>0.5){vec3 pc=texelFetch(ctTex,ivec2(int(pid+0.5),0),0).xyz;transformed+=(pc-uGC)*uEx;}vWP=position;')
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float pid;attribute float ao;attribute float cv;\nuniform sampler2D stTex;uniform sampler2D ctTex;uniform sampler2D axTex;uniform vec3 uGC;uniform float uEx;varying float vHL;varying float vHV;varying float vAO;varying vec3 vWP;varying vec4 vAX;varying float vCV;varying vec3 vPC;')
+ .replace('#include <begin_vertex>','#include <begin_vertex>\nvec4 st=texelFetch(stTex,ivec2(int(pid+0.5),0),0);vHL=st.g;vHV=st.b;vAO=ao;vAX=texelFetch(axTex,ivec2(int(pid+0.5),0),0);vCV=cv;vPC=texelFetch(ctTex,ivec2(int(pid+0.5),0),0).xyz;if(st.a>0.5){vec3 pc=texelFetch(ctTex,ivec2(int(pid+0.5),0),0).xyz;transformed+=(pc-uGC)*uEx;}vWP=position;')
  .replace('#include <project_vertex>','#include <project_vertex>\nif(st.r<0.5)gl_Position=vec4(2.0,2.0,2.0,1.0);');
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n#define KIND '+kind+'\nvarying float vHL;varying float vHV;varying float vAO;varying vec3 vWP;varying vec4 vAX;uniform float uTime;uniform float uBump;uniform float uVar;\n'+NOISE+`
+ s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_pars_fragment>',LPF).replace('#include <lights_fragment_begin>',LFB).replace('#include <common>','#include <common>\n#define KIND '+kind+'\n#define SHK '+(kind===3?'0.62':'0.75')+'\nvarying float vHL;varying float vHV;varying float vAO;varying vec3 vWP;varying vec4 vAX;varying float vCV;varying vec3 vPC;uniform float uTime;uniform float uBump;uniform float uVar;\nvec3 gHT=vec3(0.0);vec3 gHD=vec3(0.0,-1.0,0.0);float gHair=0.0;float gLip=0.0;\n'+NOISE+`
 float FW;
 float oct(vec3 q,float f){float k=clamp(1.6-f*FW*2.2,0.0,1.0);return k>0.0?(vn(q*f)-0.5)*k:0.0;}
-float detailH(vec3 p,vec4 ax4){vec3 ax=ax4.xyz;if(ax4.w>0.5)return oct(p,160.0)*0.7+oct(p,520.0)*0.5;
+float detailH(vec3 p,vec4 ax4){vec3 ax=ax4.xyz;if(ax4.w>0.5&&ax4.w<1.5)return oct(p,160.0)*0.7+oct(p,520.0)*0.5;
 #if KIND==1
  vec3 a=normalize(ax+1e-5);vec3 q=p-a*dot(p,a)*0.94;return oct(q,420.0)*0.6+oct(q,1300.0)*0.4+oct(p,120.0)*0.5;
 #elif KIND==2
  return oct(p,260.0)*0.5+oct(p,900.0)*0.35+oct(p,2400.0)*0.25;
 #elif KIND==3
- return oct(p,700.0)*0.5+oct(p,2200.0)*0.5;
+ if(gHair>0.5){vec3 q=p-gHD*dot(p,gHD);return oct(q,1800.0)*0.9+oct(q,5200.0)*0.8+oct(p,260.0)*0.4;}
+ if(gLip>0.5)return oct(vec3(p.x*2400.0,p.y*90.0,p.z*90.0),1.0)*0.8+oct(p,900.0)*0.3;
+ float k=clamp(1.6-FW*2600.0*2.2,0.0,1.0);float pore=k>0.0?-smoothstep(0.62,0.9,vn(p*2600.0))*k:0.0;
+ return oct(p,700.0)*0.45+oct(p,2200.0)*0.4+pore*0.9+oct(vec3(p.x+p.y,p.y-p.z,p.z+p.x),4200.0)*0.25;
 #elif KIND==4
  return oct(p,180.0)*0.6+oct(p,650.0)*0.4;
 #elif KIND==5
@@ -330,9 +353,10 @@ float detailH(vec3 p,vec4 ax4){vec3 ax=ax4.xyz;if(ax4.w>0.5)return oct(p,160.0)*
 #endif
 }
 float lowV(vec3 p){return vn(p*55.0)*0.6+vn(p*170.0)*0.4;}`)
- .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=1.0+0.35*vHL;\nFW=length(fwidth(vWP));float hD=detailH(vWP,vAX);\ndiffuseColor.rgb*=1.0+uVar*(lowV(vWP)-0.5)*1.6+uVar*0.7*hD;\n')
- .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(uBump>0.0)normal=bumpN(-vViewPosition,normal,hD*uBump);')
- .replace('#include <aomap_fragment>','#include <aomap_fragment>\nfloat aoF=clamp(vAO,0.0,1.0);reflectedLight.indirectDiffuse*=mix(0.25,1.0,aoF);reflectedLight.indirectSpecular*=aoF;reflectedLight.directDiffuse*=mix(0.5,1.0,aoF);reflectedLight.directSpecular*=mix(0.55,1.0,aoF);')
+ .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=1.0+0.35*vHL;\nFW=length(fwidth(vWP));\n#if KIND==3\ngHair=(vAX.w>1.5&&vAX.w<2.5)?1.0:0.0;gLip=(vAX.w>2.5&&vAX.w<3.5)?1.0:0.0;\nif(gHair>0.5){gHD=normalize(vWP-(vPC+vec3(0.0,0.06,0.01)));}\n#endif\nfloat hD=detailH(vWP,vAX);\ndiffuseColor.rgb*=1.0+uVar*(lowV(vWP)-0.5)*1.6+uVar*0.7*hD;\n#if KIND==3\nif(gHair>0.5){vec3 q=vWP-gHD*dot(vWP,gHD);diffuseColor.rgb*=0.62+0.75*vn(q*2600.0)*(0.6+0.4*vn(vWP*90.0));}\nelse if(vAX.w<0.5){float mo=vn(vWP*16.0)*0.55+vn(vWP*48.0)*0.45;diffuseColor.rgb*=mix(vec3(0.975,1.0,1.01),vec3(1.05,0.955,0.94),mo);\n diffuseColor.rgb*=mix(vec3(1.0),vec3(1.07,0.86,0.83),clamp(vCV,0.0,1.0)*0.75);\n float fr=smoothstep(0.62,0.85,vn(vWP*620.0))*clamp(1.4-FW*620.0*2.0,0.0,1.0);diffuseColor.rgb*=1.0-fr*vec3(0.06,0.09,0.1);}\n#endif\n')
+ .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n#if KIND==3\nroughnessFactor=gHair>0.5?0.78:(gLip>0.5?roughnessFactor*0.62:roughnessFactor*(0.88+0.3*vn(vWP*900.0)));\n#endif\n')
+ .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(uBump>0.0)normal=bumpN(-vViewPosition,normal,hD*uBump*(gHair>0.5?6.0:1.0));\n#if KIND==3\nif(gHair>0.5){vec3 dv=normalize((viewMatrix*vec4(gHD,0.0)).xyz);gHT=normalize(dv-normal*dot(dv,normal)+1e-4);}\n#endif\n')
+ .replace('#include <aomap_fragment>','#include <aomap_fragment>\nfloat aoF=clamp(vAO,0.0,1.0);\n#if KIND==3\nreflectedLight.indirectDiffuse*=mix(vec3(0.25),vec3(1.0),pow(vec3(aoF),vec3(0.72,1.0,1.22)));reflectedLight.directDiffuse*=pow(vec3(aoF),vec3(0.18,0.3,0.36));\n#else\nreflectedLight.indirectDiffuse*=mix(0.25,1.0,aoF);\n#endif\nreflectedLight.indirectSpecular*=aoF;reflectedLight.directDiffuse*=mix(0.5,1.0,aoF);reflectedLight.directSpecular*=mix(0.55,1.0,aoF);')
  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat fres=pow(1.0-abs(dot(normalize(normal),normalize(vViewPosition))),2.2);float pul=0.75+0.25*sin(uTime*6.0);totalEmissiveRadiance+=vec3(0.15,0.55,1.0)*vHL*(2.2*smoothstep(0.45,1.0,fres)+0.05)*pul+vec3(0.9,0.95,1.0)*vHV*(0.05+0.55*fres);')};
  m.customProgramCacheKey=()=>'anat'+kind;return m}
 const VCOMMON=`attribute float pid;uniform sampler2D stTex;uniform sampler2D ctTex;uniform vec3 uGC;uniform float uEx;
@@ -374,6 +398,12 @@ ${VCOMMON}
 varying float vY;
 void main(){vec4 st=stF();vec3 transformed=exF(st,position);vY=transformed.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.0);if(st.r<0.5)gl_Position=vec4(2.0,2.0,2.0,1.0);}`,
  fragmentShader:'uniform float fy;varying float vY;void main(){float h=clamp((vY-fy)/0.5,0.0,1.0);gl_FragColor=vec4(0.0,0.0,0.0,pow(1.0-h,2.4));}'});
+const depthMat=new THREE.ShaderMaterial({uniforms:U,side:THREE.DoubleSide,
+ vertexShader:`#include <common>
+${VCOMMON}
+void main(){vec4 st=stF();vec3 transformed=exF(st,position);gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.0);if(st.r<0.5)gl_Position=vec4(2.0,2.0,2.0,1.0);}`,
+ fragmentShader:'#include <packing>\nvoid main(){gl_FragColor=packDepthToRGBA(gl_FragCoord.z);}'});
+function shadowed(m){m.castShadow=m.receiveShadow=true;m.customDepthMaterial=depthMat;return m}
 let shDirty=true;
 function renderShadow(){shDirty=false;const show=!xray&&!isolate&&started;floor.visible=show;if(!show)return;
  shCam.position.set(0,FLOORY,0);shCam.updateMatrixWorld();shadowMat.uniforms.fy.value=FLOORY;
@@ -386,7 +416,7 @@ function renderShadow(){shDirty=false;const show=!xray&&!isolate&&started;floor.
 const MATP={skin:{r:.52,sheen:.55,cc:.06,k:3,b:.00012,v:.05},fat:{r:.38,cc:.35,k:4,b:.0004,v:.08},muscles:{r:.46,cc:.3,k:1,b:.00045,v:.12},vessels:{r:.32,cc:.5,k:5,b:.00018,v:.05},nerves:{r:.42,cc:.25,k:5,b:.00025,v:.07},organs:{r:.4,cc:.45,k:4,b:.0003,v:.09},cartilage:{r:.28,cc:.55,k:6,b:.00015,v:.04},bones:{r:.62,cc:.08,k:2,b:.00035,v:.09}};
 const SYS={};
 for(const L of LAYERS){const p=MATP[L.id];
- const m=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:p.r,metalness:0,clearcoat:p.cc,clearcoatRoughness:.35,envMapIntensity:.7,side:THREE.DoubleSide,...(p.sheen?{sheen:p.sheen,sheenColor:new THREE.Color(0xff7d5e),sheenRoughness:.55}:{})});
+ const m=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:p.r,metalness:0,clearcoat:p.cc,clearcoatRoughness:.35,envMapIntensity:.38,side:THREE.DoubleSide,...(p.sheen?{sheen:p.sheen,sheenColor:new THREE.Color(0xff7d5e),sheenRoughness:.55}:{})});
  inject(m,COARSE&&p.k===2?6:p.k,p.b,p.v);
  const xm=new THREE.ShaderMaterial({vertexShader:XRV,fragmentShader:XRF,uniforms:{...U,lc:{value:new THREE.Color(L.x)},k:{value:L.xs}},vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,clipping:true});
  SYS[L.id]={L,mat:m,xmat:xm,parts:[],mesh:null}}
@@ -422,7 +452,14 @@ function axisOf(p,pos,vo){// principal axis of the part (for fibre direction)
  const n=p.nv,step=Math.max(1,n/400|0);let mx=0,my=0,mz=0,c=0;for(let k=0;k<n;k+=step){const a=(vo+k)*3;mx+=pos[a];my+=pos[a+1];mz+=pos[a+2];c++}mx/=c;my/=c;mz/=c;
  let xx=0,xy=0,xz=0,yy=0,yz=0,zz=0;for(let k=0;k<n;k+=step){const a=(vo+k)*3,x=pos[a]-mx,y=pos[a+1]-my,z=pos[a+2]-mz;xx+=x*x;xy+=x*y;xz+=x*z;yy+=y*y;yz+=y*z;zz+=z*z}
  let v=[1,1,1];for(let it=0;it<12;it++){const w=[xx*v[0]+xy*v[1]+xz*v[2],xy*v[0]+yy*v[1]+yz*v[2],xz*v[0]+yz*v[1]+zz*v[2]];const l=Math.hypot(...w)||1;v=w.map(x=>x/l)}
- axData[p.i*4]=v[0];axData[p.i*4+1]=v[1];axData[p.i*4+2]=v[2];axData[p.i*4+3]=p.g==='Brain'||p.s==='organs'?1:0}
+ axData[p.i*4]=v[0];axData[p.i*4+1]=v[1];axData[p.i*4+2]=v[2];axData[p.i*4+3]=p.g==='Brain'||p.s==='organs'?1:/^(Hair|Eyebrows|Pubic hair)$/.test(p.n)?2:p.n==='Lips'?3:p.n==='Nipple & areola'?4:0}
+function curvature(pos,nr,ind,nv){// per-vertex |dn/dx| (1/m), smoothed: convex and creased skin is redder (thinner, more blood)
+ let acc=new Float32Array(nv),cnt=new Float32Array(nv);
+ const ed=(a,b)=>{const ax=a*3,bx=b*3;const dn=Math.hypot(nr[ax]-nr[bx],nr[ax+1]-nr[bx+1],nr[ax+2]-nr[bx+2]),dp=Math.hypot(pos[ax]-pos[bx],pos[ax+1]-pos[bx+1],pos[ax+2]-pos[bx+2])+1e-6;const c=dn/dp;acc[a]+=c;cnt[a]++;acc[b]+=c;cnt[b]++};
+ for(let t=0;t<ind.length;t+=3){ed(ind[t],ind[t+1]);ed(ind[t+1],ind[t+2]);ed(ind[t+2],ind[t])}
+ let c=new Float32Array(nv);for(let i=0;i<nv;i++)c[i]=cnt[i]?acc[i]/cnt[i]:0;
+ for(let it=0;it<3;it++){acc.fill(0);cnt.fill(0);for(let t=0;t<ind.length;t+=3)for(let e=0;e<3;e++){const a=ind[t+e],b=ind[t+(e+1)%3];acc[a]+=c[b];cnt[a]++;acc[b]+=c[a];cnt[b]++}for(let i=0;i<nv;i++)c[i]=(c[i]+acc[i]/(cnt[i]||1))*0.5}
+ const out=new Uint8Array(nv);for(let i=0;i<nv;i++)out[i]=Math.max(0,Math.min(255,(c[i]-22)/90*255));return out}
 function build(buf){
  const dv=new DataView(buf);const hl=dv.getUint32(4,true);const hdr=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,hl)));
  let off=8+hl;const lo=hdr.lo,hi=hdr.hi,sc=[(hi[0]-lo[0])/65535,(hi[1]-lo[1])/65535,(hi[2]-lo[2])/65535];
@@ -441,14 +478,14 @@ function build(buf){
    for(let k=0;k<p.nt*3;k++)ind[to*3+k]=ix[k]+vo;
    p.box.setFromArray(pos.subarray(vo*3,(vo+p.nv)*3));p.box.getCenter(p.ctr);vo+=p.nv;to+=p.nt}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3,true));g.setAttribute('pid',new THREE.BufferAttribute(pid,1));g.setAttribute('ao',new THREE.BufferAttribute(aoA,1,true));g.setIndex(new THREE.BufferAttribute(ind,1));g.computeVertexNormals();
-  if(L.id==='skin'&&skinI>=0){const nr=g.attributes.normal.array;for(let k=0;k<pos.length;k++)pos[k]+=nr[k]*0.004;g.attributes.position.needsUpdate=true}// whole layer, so hair and nipples stay in front of the skin
-  const mesh=new THREE.Mesh(g,SYS[L.id].mat);mesh.matrixAutoUpdate=false;mesh.frustumCulled=false;root.add(mesh);SYS[L.id].mesh=mesh;SYS[L.id].parts=ids;
+  if(L.id==='skin'&&skinI>=0){const nr=g.attributes.normal.array;for(let k=0;k<pos.length;k++)pos[k]+=nr[k]*0.004;g.attributes.position.needsUpdate=true;g.setAttribute('cv',new THREE.BufferAttribute(curvature(pos,nr,ind,nv),1,true))}// whole layer, so hair and nipples stay in front of the skin
+  const mesh=shadowed(new THREE.Mesh(g,SYS[L.id].mat));mesh.matrixAutoUpdate=false;mesh.frustumCulled=false;root.add(mesh);SYS[L.id].mesh=mesh;SYS[L.id].parts=ids;
   if(L.id==='skin'&&skinI>=0){const sp=P[skinI],nrm=g.attributes.normal.array,fi=P.length;
    const fpos=new Float32Array(sp.nv*3),fcol=new Uint8Array(sp.nv*3),fpid=new Float32Array(sp.nv).fill(fi),find=new Uint32Array(sp.nt*3);const fc=hexLin('#f0c86a');
    for(let k=0;k<sp.nv;k++){const a=(sp.v0+k)*3;for(let c=0;c<3;c++)fpos[k*3+c]=pos[a+c]-nrm[a+c]*0.0055;fcol[k*3]=fc[0]*255;fcol[k*3+1]=fc[1]*255;fcol[k*3+2]=fc[2]*255}
    for(let k=0;k<sp.nt*3;k++)find[k]=ind[sp.t0*3+k]-sp.v0;
    const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(fpos,3));fg.setAttribute('color',new THREE.BufferAttribute(fcol,3,true));fg.setAttribute('pid',new THREE.BufferAttribute(fpid,1));fg.setAttribute('ao',new THREE.BufferAttribute(aoA.slice(sp.v0,sp.v0+sp.nv),1,true));fg.setIndex(new THREE.BufferAttribute(find,1));fg.computeVertexNormals();
-   const fm=new THREE.Mesh(fg,SYS.fat.mat);fm.matrixAutoUpdate=false;fm.frustumCulled=false;root.add(fm);SYS.fat.mesh=fm;
+   const fm=shadowed(new THREE.Mesh(fg,SYS.fat.mat));fm.matrixAutoUpdate=false;fm.frustumCulled=false;root.add(fm);SYS.fat.mesh=fm;
    P.push({i:fi,n:'Subcutaneous fat',fu:'Subcutaneous fat',s:'fat',g:'Skin',u:'',d:'',c:fc,lb:'',nv:sp.nv,nt:sp.nt,hidden:false,box:sp.box.clone(),ctr:sp.ctr.clone(),v0:0,t0:0});SYS.fat.parts=[fi]}}
  {const sk=P.find(p=>p.n==='Skin');if(sk)FLOORY=sk.box.min.y-0.002;floor.position.y=FLOORY+0.0005}
  for(const p of P){ctData[p.i*4]=p.ctr.x;ctData[p.i*4+1]=p.ctr.y;ctData[p.i*4+2]=p.ctr.z}ctTex.needsUpdate=true;axTex.needsUpdate=true}
@@ -465,8 +502,8 @@ function updVis(){const occ=occluder();const keep=occ==='skin'?['skin']:occ==='f
   stData[p.i*4]=v?255:0;stData[p.i*4+1]=p.i===sel?255:0;stData[p.i*4+3]=(group&&isolate&&isolate.has(p.i))?255:0}
  stTex.needsUpdate=true;
  for(const L of LAYERS){const s=SYS[L.id];if(s.mesh)s.mesh.visible=!!vis[L.id]}
- shDirty=true;needs=true}
-function applyMats(){for(const L of LAYERS){const s=SYS[L.id];if(!s.mesh)continue;const op=isolate?1:L.op;s.mat.opacity=op;s.mat.transparent=op<0.999;s.mat.depthWrite=op>=0.999;s.mat.needsUpdate=true;s.xmat.uniforms.k.value=L.xs*(isolate?1:L.op);s.mesh.material=xray?s.xmat:s.mat}needs=true}
+ shDirty=true;smDirty=true;needs=true}
+function applyMats(){for(const L of LAYERS){const s=SYS[L.id];if(!s.mesh)continue;const op=isolate?1:L.op;s.mat.opacity=op;s.mat.transparent=op<0.999;s.mat.depthWrite=op>=0.999;s.mat.needsUpdate=true;s.xmat.uniforms.k.value=L.xs*(isolate?1:L.op);s.mesh.material=xray?s.xmat:s.mat;s.mesh.castShadow=!xray}smDirty=true;needs=true}
 
 /* ============ picking (GPU) ============ */
 const rt=new THREE.WebGLRenderTarget(1,1);const px=new Uint8Array(4);const pcam=new THREE.PerspectiveCamera();let viewOff=0,viewOffY=0;
@@ -629,7 +666,7 @@ function loop(now){requestAnimationFrame(loop);
  const ch=controls.update();if(sel>=0&&now-selT<2200){U.uTime.value=(now-selT)/1000;needs=true}else if(U.uTime.value!==0.26){U.uTime.value=0.26;needs=true}
  if(shDirty)renderShadow();
  if(ch||needs||controls.autoRotate){const nr=clamp(camera.position.distanceTo(controls.target)*0.05,0.004,0.08);if(Math.abs(nr-camera.near)>nr*0.02){camera.near=nr;camera.updateProjectionMatrix()}// keeps depth precision high, so close layers do not flicker
-  renderer.render(scene,camera);needs=false;updLabel()}}
+  if(smDirty){renderer.shadowMap.needsUpdate=true;smDirty=false}renderer.render(scene,camera);needs=false;updLabel()}}
 
 /* ============ boot ============ */
 async function boot(){applyLang();applyTheme();$('hint').textContent=t('hint');
@@ -638,7 +675,7 @@ async function boot(){applyLang();applyTheme();$('hint').textContent=t('hint');
  $('lstep').textContent=t('building')+'…';$('lbar').style.width='94%';await new Promise(r=>setTimeout(r,30));
  build(buf);renderExplore();applyMats();updVis();
  renderer.compile(scene,camera);$('lbar').style.width='100%';$('load').style.opacity=0;setTimeout(()=>$('load').remove(),450);started=true;requestAnimationFrame(loop);
- window.__anat={P,SYS,tris:P.reduce((a,p)=>a+p.nt,0),pick,openGroup,select,displayName,setLang:l=>{lang=l;applyLang()}}}
+ window.__anat={P,SYS,camera,controls,renderer,key,scene,go:()=>{needs=true},tris:P.reduce((a,p)=>a+p.nt,0),pick,openGroup,select,displayName,setLang:l=>{lang=l;applyLang()}}}
 boot();
 }
 </script>
