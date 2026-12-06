@@ -16,6 +16,58 @@
  */
 window.PLAIN_PROJECTS = [
   {
+    id: 'diylab', name: 'DIYLab', entry: 'diylab/index.html', open: 'diylab/',
+    tags: ['science', 'learning'], lang: '', notes: [],
+    desc: {
+      en: 'Learn electronics by building: 77 hands-on lessons with live circuits, an endless workshop (search parts, name them, save projects), 56 components with how-they-work guides and live demos, and a programmable microcontroller; dark mode, 20 languages.',
+      de: 'Elektronik lernen durch Bauen: 77 Lektionen mit Live-Schaltungen, eine endlose Werkstatt (Bauteile suchen, benennen, Projekte speichern), 56 Bauteile mit Erklärungen und Live-Demos und ein programmierbarer Mikrocontroller; Dunkelmodus, 20 Sprachen.',
+      tr: 'Yaparak elektronik öğren: canlı devreli 77 uygulamalı ders, sonsuz bir atölye (parça ara, adlandır, projeleri kaydet), nasıl çalıştığını anlatan ve canlı demolu 56 bileşen, programlanabilir bir mikrodenetleyici; karanlık mod, 20 dil.',
+      es: 'Aprende electrónica construyendo: 77 lecciones prácticas con circuitos en vivo, un taller infinito (busca piezas, ponles nombre, guarda proyectos), 56 componentes con explicaciones y demos en vivo, y un microcontrolador programable; modo oscuro, 20 idiomas.',
+      fr: 'Apprendre l’électronique en construisant : 77 leçons pratiques avec circuits en direct, un atelier infini (chercher les pièces, les nommer, enregistrer ses projets), 56 composants expliqués avec démos en direct et un microcontrôleur programmable ; mode sombre, 20 langues.',
+      it: 'Impara l’elettronica costruendo: 77 lezioni pratiche con circuiti dal vivo, un laboratorio infinito (cerca componenti, dai loro un nome, salva i progetti), 56 componenti spiegati con demo dal vivo e un microcontrollore programmabile; modalità scura, 20 lingue.',
+      pt: 'Aprenda eletrónica construindo: 77 lições práticas com circuitos ao vivo, uma oficina sem fim (procure peças, dê-lhes nomes, guarde projetos), 56 componentes explicados com demos ao vivo e um microcontrolador programável; modo escuro, 20 idiomas.',
+      nl: 'Leer elektronica door te bouwen: 77 praktijklessen met live schakelingen, een eindeloze werkplaats (onderdelen zoeken, een naam geven, projecten opslaan), 56 onderdelen met uitleg en live demo’s en een programmeerbare microcontroller; donkere modus, 20 talen.',
+      pl: 'Ucz się elektroniki, budując: 77 praktycznych lekcji z działającymi obwodami, nieskończony warsztat (szukaj elementów, nazywaj je, zapisuj projekty), 56 elementów z objaśnieniami i demami na żywo oraz programowalny mikrokontroler; tryb ciemny, 20 języków.',
+      ru: 'Изучайте электронику, собирая схемы: 77 практических уроков с живыми схемами, бесконечная мастерская (поиск деталей, свои названия, сохранение проектов), 56 компонентов с объяснениями и живыми демо, программируемый микроконтроллер; тёмная тема, 20 языков.',
+      uk: 'Вивчайте електроніку, збираючи схеми: 77 практичних уроків із живими схемами, безмежна майстерня (пошук деталей, власні назви, збереження проєктів), 56 компонентів із поясненнями та живими демо, програмований мікроконтролер; темна тема, 20 мов.',
+      ar: 'تعلّم الإلكترونيات بالبناء: 77 درسًا عمليًا بدوائر حية، وورشة لا نهائية (ابحث عن القطع وسمّها واحفظ مشاريعك)، و56 مكوّنًا مع شرح لطريقة عملها وعروض حية، ومتحكم دقيق قابل للبرمجة؛ وضع داكن و20 لغة.',
+      fa: 'الکترونیک را با ساختن یاد بگیرید: ۷۷ درس عملی با مدارهای زنده، کارگاهی بی‌پایان (جستجوی قطعات، نام‌گذاری، ذخیرهٔ پروژه‌ها)، ۵۶ قطعه با توضیح طرز کار و نمایش زنده، و یک میکروکنترلر برنامه‌پذیر؛ حالت تیره، ۲۰ زبان.',
+      hi: 'बनाकर इलेक्ट्रॉनिक्स सीखें: लाइव सर्किट वाले 77 व्यावहारिक पाठ, एक अंतहीन वर्कशॉप (पुर्ज़े खोजें, नाम दें, प्रोजेक्ट सहेजें), काम करने का तरीका और लाइव डेमो के साथ 56 पुर्ज़े, और एक प्रोग्राम करने योग्य माइक्रोकंट्रोलर; डार्क मोड, 20 भाषाएँ।',
+      zh: '动手学电子：77 节带实时电路的实践课，无限大的工作台（按名称搜索元件、给元件命名、保存项目），56 种元件的原理讲解和实时演示，还有可编程的单片机；深色模式，20 种语言。',
+      ja: '作って学ぶ電子工作：動く回路つきの実践レッスン77本、無限に広い作業台（部品を名前で検索・名前を付ける・プロジェクト保存）、仕組みの解説とライブデモつきの部品56種、プログラムできるマイコン。ダークモード、20言語。',
+      ko: '만들면서 배우는 전자공학: 실시간 회로가 있는 실습 레슨 77개, 끝없는 작업실(부품 검색, 이름 붙이기, 프로젝트 저장), 작동 원리 설명과 실시간 데모가 있는 부품 56종, 프로그래밍 가능한 마이크로컨트롤러; 다크 모드, 20개 언어.',
+      id: 'Belajar elektronika dengan merakit: 77 pelajaran praktik dengan rangkaian langsung, bengkel tanpa batas (cari komponen, beri nama, simpan proyek), 56 komponen dengan penjelasan cara kerja dan demo langsung, serta mikrokontroler yang bisa diprogram; mode gelap, 20 bahasa.',
+      vi: 'Học điện tử bằng cách lắp ráp: 77 bài thực hành với mạch chạy trực tiếp, xưởng vô hạn (tìm linh kiện, đặt tên, lưu dự án), 56 linh kiện có giải thích cách hoạt động và demo trực tiếp, cùng vi điều khiển lập trình được; chế độ tối, 20 ngôn ngữ.',
+      sv: 'Lär dig elektronik genom att bygga: 77 praktiska lektioner med levande kretsar, en oändlig verkstad (sök komponenter, namnge dem, spara projekt), 56 komponenter med förklaringar och livedemor och en programmerbar mikrokontroller; mörkt läge, 20 språk.'
+    }
+  },
+  {
+    id: 'simple-diylab', name: 'Simple DIYLab', entry: 'simple-diylab/index.html', open: 'simple-diylab/',
+    tags: ['science', 'learning'], lang: '', notes: [],
+    desc: {
+      en: 'Plain black-and-white version of DIYLab: the same 77 electronics lessons with live schematics, a free workbench with saving, a parts guide and microcontroller code, without colours or pictures; English and German.',
+      de: 'Schlichte Schwarz-Weiß-Version von DIYLab: dieselben 77 Elektronik-Lektionen mit Live-Schaltplänen, eine freie Werkbank mit Speichern, ein Bauteile-Leitfaden und Mikrocontroller-Code, ohne Farben und Bilder; Englisch und Deutsch.',
+      tr: 'DIYLab’in sade siyah-beyaz sürümü: canlı şemalarla aynı 77 elektronik dersi, kaydedilebilen serbest çalışma tezgâhı, parça rehberi ve mikrodenetleyici kodu; renk ve resim yok; İngilizce ve Almanca.',
+      es: 'Versión sencilla en blanco y negro de DIYLab: las mismas 77 lecciones de electrónica con esquemas en vivo, un banco de trabajo libre con guardado, guía de piezas y código para microcontrolador, sin colores ni imágenes; inglés y alemán.',
+      fr: 'Version simple en noir et blanc de DIYLab : les mêmes 77 leçons d’électronique avec schémas en direct, un établi libre avec sauvegarde, un guide des composants et le code du microcontrôleur, sans couleurs ni images ; anglais et allemand.',
+      it: 'Versione semplice in bianco e nero di DIYLab: le stesse 77 lezioni di elettronica con schemi dal vivo, un banco di lavoro libero con salvataggio, una guida ai componenti e il codice del microcontrollore, senza colori né immagini; inglese e tedesco.',
+      pt: 'Versão simples a preto e branco do DIYLab: as mesmas 77 lições de eletrónica com esquemas ao vivo, uma bancada livre com gravação, guia de peças e código de microcontrolador, sem cores nem imagens; inglês e alemão.',
+      nl: 'Eenvoudige zwart-witversie van DIYLab: dezelfde 77 elektronicalessen met live schema’s, een vrije werkbank met opslaan, een onderdelengids en microcontrollercode, zonder kleuren of plaatjes; Engels en Duits.',
+      pl: 'Prosta czarno-biała wersja DIYLab: te same 77 lekcji elektroniki z działającymi schematami, swobodny stół roboczy z zapisem, przewodnik po elementach i kod mikrokontrolera, bez kolorów i obrazków; angielski i niemiecki.',
+      ru: 'Простая чёрно-белая версия DIYLab: те же 77 уроков электроники с живыми схемами, свободный верстак с сохранением, справочник деталей и код микроконтроллера, без цветов и картинок; английский и немецкий.',
+      uk: 'Проста чорно-біла версія DIYLab: ті самі 77 уроків електроніки з живими схемами, вільний верстак зі збереженням, довідник деталей і код мікроконтролера, без кольорів і картинок; англійська та німецька.',
+      ar: 'نسخة بسيطة بالأبيض والأسود من DIYLab: نفس 77 درسًا في الإلكترونيات بمخططات حية، ومنضدة عمل حرة مع الحفظ، ودليل للقطع وكود المتحكم الدقيق، دون ألوان أو صور؛ بالإنجليزية والألمانية.',
+      fa: 'نسخهٔ سادهٔ سیاه‌وسفید DIYLab: همان ۷۷ درس الکترونیک با نقشه‌های زنده، میز کار آزاد با ذخیره، راهنمای قطعات و کد میکروکنترلر، بدون رنگ و تصویر؛ انگلیسی و آلمانی.',
+      hi: 'DIYLab का सादा श्वेत-श्याम संस्करण: लाइव सर्किट आरेखों के साथ वही 77 इलेक्ट्रॉनिक्स पाठ, सहेजने वाली खुली वर्कबेंच, पुर्ज़ों की गाइड और माइक्रोकंट्रोलर कोड, बिना रंगों और चित्रों के; अंग्रेज़ी और जर्मन।',
+      zh: 'DIYLab 的简洁黑白版：同样的 77 节电子课和实时电路图，可保存的自由工作台，元件指南和单片机代码，没有颜色和图片；英语和德语。',
+      ja: 'DIYLabのシンプルな白黒版：同じ77本の電子工作レッスンと動く回路図、保存できる自由な作業台、部品ガイドとマイコンのコード。色や絵はなし。英語とドイツ語。',
+      ko: 'DIYLab의 단순한 흑백 버전: 실시간 회로도가 있는 같은 77개 전자공학 레슨, 저장되는 자유 작업대, 부품 안내와 마이크로컨트롤러 코드, 색과 그림 없음; 영어와 독일어.',
+      id: 'Versi hitam-putih sederhana dari DIYLab: 77 pelajaran elektronika yang sama dengan skema langsung, meja kerja bebas dengan penyimpanan, panduan komponen dan kode mikrokontroler, tanpa warna atau gambar; bahasa Inggris dan Jerman.',
+      vi: 'Phiên bản đen trắng đơn giản của DIYLab: cùng 77 bài điện tử với sơ đồ chạy trực tiếp, bàn làm việc tự do có lưu, hướng dẫn linh kiện và mã vi điều khiển, không màu sắc hay hình ảnh; tiếng Anh và tiếng Đức.',
+      sv: 'Enkel svartvit version av DIYLab: samma 77 elektroniklektioner med levande kretsscheman, en fri arbetsbänk som sparar, en komponentguide och mikrokontrollerkod, utan färger eller bilder; engelska och tyska.'
+    }
+  },
+  {
     id: 'spark-lab', name: 'Spark Lab', entry: 'spark-lab/index.html', open: 'spark-lab/',
     tags: ['science', 'learning'], lang: '', notes: [],
     desc: {

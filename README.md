@@ -4,6 +4,8 @@ Things made with Claude.
 
 **See them all on [plain](https://brknue.github.io/Claude/)** — open each project in the browser, download it, or read its code. How to add a project: [`plain/README.md`](plain/README.md).
 
+- [`diylab/`](diylab/): DIYLab — learn electronics by building: 77 hands-on lessons with live circuits, an endless workshop (search parts by name, name your parts, save and share projects), 56 components with a how-it-works guide and live demos, a programmable microcontroller; real or schematic look, dark mode, 20 languages; phone, tablet and computer.
+- [`simple-diylab/`](simple-diylab/): Simple DIYLab — plain black-and-white version of DIYLab: the same 77 lessons, free workbench with saving and parts guide, schematic symbols and plain text only; English and German.
 - [`spark-lab/`](spark-lab/): Spark Lab — learn electronics hands-on: 93 lessons with live circuits and self-checking tasks, an endless workshop with 77 searchable, nameable parts and saved projects, a guide to how every part works, real-look / symbol / 3D views, dark mode, 20 languages; phone, tablet and computer.
 - [`simple-circuits/`](simple-circuits/): Simple Circuits — the plain black-and-white version: 24 short lessons with circuit diagrams and questions, electronics calculators, and a text circuit solver that saves your circuits.
 - [`daily/`](daily/): Daily — habit tracker (daily, chosen weekdays or N× a week, countable goals) with streaks and a 12-month heatmap, plus a Pomodoro focus timer with stats; backup/CSV, everything stays in the browser.
