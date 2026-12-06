@@ -18,9 +18,11 @@ window.PLAIN_FILES = {
    "diylab/js/view3d.js",
    "diylab/vendor/three/LICENSE",
    "diylab/vendor/three/addons/OrbitControls.js",
+   "diylab/vendor/three/addons/RoomEnvironment.js",
+   "diylab/vendor/three/addons/RoundedBoxGeometry.js",
    "diylab/vendor/three/three.module.min.js"
   ],
-  "bytes": 1387987
+  "bytes": 1434829
  },
  "simple-diylab": {
   "files": [
