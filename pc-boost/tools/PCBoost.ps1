@@ -18,6 +18,7 @@ New-Item -ItemType Directory -Force -Path $DataDir | Out-Null
 
 $script:Report = New-Object System.Collections.Generic.List[string]
 $script:Todo   = New-Object System.Collections.Generic.List[string]
+$script:Changes = New-Object System.Collections.Generic.List[string]
 
 # ---------------------------------------------------------------- output helpers
 function Say([string]$text, [string]$color = 'Gray') {
@@ -26,7 +27,10 @@ function Say([string]$text, [string]$color = 'Gray') {
 }
 function Head([string]$text) { Say ''; Say ("== " + $text + " ") 'Cyan' }
 function Good([string]$text) { Say ("  [OK]   " + $text) 'Green' }
-function Done([string]$text) { Say ("  [DONE] " + $text) 'Green' }
+function Done([string]$text, [string]$short = '') {
+    Say ("  [DONE] " + $text) 'Green'
+    $script:Changes.Add($(if ($short) { $short } else { $text }))
+}
 function Warn([string]$text) { Say ("  [!]    " + $text) 'Yellow' }
 function Info([string]$text) { Say ("         " + $text) 'Gray' }
 function AddTodo([string]$text) { $script:Todo.Add($text) }
@@ -288,7 +292,7 @@ function New-RestorePoint {
         # Windows allows only one restore point per 24 h by default; allow it now.
         Set-Reg 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore' 'SystemRestorePointCreationFrequency' 0
         Checkpoint-Computer -Description 'Before PC Boost' -RestorePointType MODIFY_SETTINGS -ErrorAction Stop
-        Done 'Restore point "Before PC Boost" created.'
+        Done 'Restore point "Before PC Boost" created.' 'Safety restore point made'
         return $true
     } catch {
         Warn ('Could not create a restore point: ' + $_.Exception.Message)
@@ -316,7 +320,7 @@ function Boost-RefreshRate {
     if ($r -ne 0) { Warn ("Switch failed (code {0}) - nothing changed." -f $r); return }
     if (Confirm-Timed 15) {
         [void][PCBoostDisplay]::SetHz($best, 1)
-        Done ("Monitor now runs at {0} Hz." -f $best)
+        Done ("Monitor now runs at {0} Hz." -f $best) ("Monitor: {0} Hz -> {1} Hz" -f $cur[3], $best)
     } else {
         [void][PCBoostDisplay]::RevertToSaved()
         Info ("Switched back to {0} Hz. Nothing changed." -f $cur[3])
@@ -335,7 +339,7 @@ function Boost-Power {
         powercfg /duplicatescheme $high $high 2>$null | Out-Null
         powercfg /setactive $high 2>$null | Out-Null
     }
-    if ($LASTEXITCODE -eq 0) { Done '"High performance" power plan active: CPU reacts faster, no more lag spikes from power saving.' }
+    if ($LASTEXITCODE -eq 0) { Done '"High performance" power plan active: CPU reacts faster, no more lag spikes from power saving.' 'Power plan: High performance' }
     else { Warn 'Could not switch the power plan.' }
     # Never let the PCIe link (graphics card, NVMe) or USB go to sleep while the PC is on.
     powercfg /setacvalueindex $high SUB_PCIEXPRESS ASPM 0 2>$null | Out-Null
@@ -348,16 +352,16 @@ function Boost-Gaming {
     # Game Mode: Windows gives the game priority and pauses updates while you play.
     Set-Reg 'HKCU:\Software\Microsoft\GameBar' 'AutoGameModeEnabled' 1
     Set-Reg 'HKCU:\Software\Microsoft\GameBar' 'AllowAutoGameMode' 1
-    Done 'Game Mode on.'
+    Done 'Game Mode on.' 'Game Mode: on'
 
     # Hardware-accelerated GPU scheduling: supported by the RX 7600, lowers input lag a little.
     Set-Reg 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' 'HwSchMode' 2
-    Done 'Hardware-accelerated GPU scheduling on (active after restart).'
+    Done 'Hardware-accelerated GPU scheduling on (active after restart).' 'GPU scheduling: on'
 
     # Xbox background recording ("Record what happened") constantly records the screen in games.
     Set-Reg 'HKCU:\System\GameConfigStore' 'GameDVR_Enabled' 0
     Set-Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR' 'AppCaptureEnabled' 0
-    Done 'Xbox background recording off (the Xbox Game Bar itself still works: Win+G).'
+    Done 'Xbox background recording off (the Xbox Game Bar itself still works: Win+G).' 'Xbox background recording: off'
 
     # Windowed games get the same low-latency path as fullscreen games.
     $dx = 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences'
@@ -367,7 +371,7 @@ function Boost-Gaming {
         $new = (($cur -replace 'SwapEffectUpgradeEnable=\d;?', '') + 'SwapEffectUpgradeEnable=1;')
         Set-Reg $dx 'DirectXUserGlobalSettings' $new 'String'
     }
-    Done 'Optimizations for windowed games on.'
+    Done 'Optimizations for windowed games on.' 'Windowed-game optimizations: on'
 
     # Scheduler: give games more CPU time and priority, less to background tasks.
     $mm = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'
@@ -375,24 +379,24 @@ function Boost-Gaming {
     Set-Reg "$mm\Tasks\Games" 'GPU Priority' 8
     Set-Reg "$mm\Tasks\Games" 'Priority' 6
     Set-Reg "$mm\Tasks\Games" 'Scheduling Category' 'High' 'String'
-    Done 'Games get higher CPU and GPU priority.'
+    Done 'Games get higher CPU and GPU priority.' 'Games: higher priority'
 }
 
 function Boost-Quiet {
     Head 'Less background noise'
     # Delivery Optimization: stops your PC from uploading Windows updates to strangers on the internet.
     Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization' 'DODownloadMode' 0
-    Done 'Windows no longer uploads updates to other PCs (saves internet + disk use).'
+    Done 'Windows no longer uploads updates to other PCs (saves internet + disk use).' 'Update sharing with other PCs: off'
     # Ads, "suggestions" and auto-installed promo apps.
     $cdm = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
     foreach ($n in 'SilentInstalledAppsEnabled', 'SubscribedContent-338388Enabled', 'SubscribedContent-338389Enabled',
                    'SubscribedContent-353694Enabled', 'SubscribedContent-353696Enabled', 'SystemPaneSuggestionsEnabled') {
         Set-Reg $cdm $n 0
     }
-    Done 'No more auto-installed promo apps and tips/ads in Start and Settings.'
+    Done 'No more auto-installed promo apps and tips/ads in Start and Settings.' 'Ads and promo apps: off'
     # Faster shutdown/app response when an app hangs.
     Set-Reg 'HKCU:\Control Panel\Desktop' 'MenuShowDelay' '100' 'String'
-    Done 'Menus open faster (no visual change).'
+    Done 'Menus open faster (no visual change).' 'Menus: open faster'
 }
 
 function Boost-Clean {
@@ -403,10 +407,10 @@ function Boost-Clean {
             Where-Object { -not $_.PSIsContainer -and $_.LastWriteTime -lt (Get-Date).AddDays(-1) } |
             ForEach-Object { $before += $_.Length; Remove-Item $_.FullName -Force -ErrorAction SilentlyContinue }
     }
-    Done ("Temporary files removed ({0} MB)." -f [math]::Round($before / 1MB))
+    Done ("Temporary files removed ({0} MB)." -f [math]::Round($before / 1MB)) ("Temp files deleted: {0} MB" -f [math]::Round($before / 1MB))
     try {
         Optimize-Volume -DriveLetter C -ReTrim -ErrorAction Stop | Out-Null
-        Done 'SSD TRIM done (keeps the NVMe fast).'
+        Done 'SSD TRIM done (keeps the NVMe fast).' 'SSD: TRIM done'
     } catch { Info 'TRIM skipped (Windows does it weekly anyway).' }
 }
 
@@ -443,6 +447,13 @@ function Run-Undo {
 #  REPORT
 # =====================================================================================
 function Finish([bool]$changed) {
+    if ($script:Changes.Count -gt 0) {
+        Head 'What PC Boost changed'
+        foreach ($c in $script:Changes) { Say ("  + " + $c) 'Green' }
+    } elseif ($changed) {
+        Head 'What PC Boost changed'
+        Say '  Nothing - everything was already set up well.' 'Green'
+    }
     Head 'What YOU should still do'
     $always = @(
         'BIOS (DEL at startup): "Settings" -> "IO Ports" -> Above 4G Decoding = Enabled and Re-Size BAR Support = Auto. This turns on Smart Access Memory: +2-10% FPS with RX 7600 + Ryzen. (Only if the BIOS shows CSM Support = Disabled, which is normal for Windows 11.)',

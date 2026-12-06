@@ -13,7 +13,7 @@ Copy the **PC-Boost** folder (`START.bat`, `UNDO.bat`, `tools\PCBoost.ps1`) to t
 1. Plug the stick into the new PC and double-click **START.bat** → click **Yes** when Windows asks for admin rights.
    (If a blue "Windows protected your PC" box shows up: **More info → Run anyway**.)
 2. Pick **1 = Boost my PC**. It checks the PC, makes a Windows restore point, then optimizes.
-3. Read the list **"What YOU should still do"** at the end (BIOS settings and drivers a program can't change for you).
+3. At the end it shows a short list **"What PC Boost changed"**, then **"What YOU should still do"** (BIOS settings and drivers a program can't change for you).
 4. Restart the PC.
 
 **UNDO.bat** puts every change back. A report `PC-Boost-report_….txt` is saved on the stick.
