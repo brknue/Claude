@@ -7,7 +7,7 @@
 param([ValidateSet('menu', 'boost', 'check', 'undo')][string]$Mode = 'menu')
 
 $ErrorActionPreference = 'Continue'
-$Host.UI.RawUI.WindowTitle = 'PC Boost'
+$Host.UI.RawUI.WindowTitle = 'CRB optimization'
 
 # ---------------------------------------------------------------- paths
 $DataDir    = Join-Path $env:ProgramData 'PCBoost'          # survives unplugging the USB stick
@@ -480,11 +480,19 @@ function Finish([bool]$changed) {
 # =====================================================================================
 Clear-Host
 Write-Host ''
-Write-Host '   ____   ____   ____                 _   ' -ForegroundColor Cyan
-Write-Host '  |  _ \ / ___| | __ )  ___   ___  ___| |_ ' -ForegroundColor Cyan
-Write-Host '  | |_) | |     |  _ \ / _ \ / _ \/ __| __|' -ForegroundColor Cyan
-Write-Host '  |  __/| |___  | |_) | (_) | (_) \__ \ |_ ' -ForegroundColor Cyan
-Write-Host '  |_|    \____| |____/ \___/ \___/|___/\__|' -ForegroundColor Cyan
+# Big 'CRB' title. '#' is drawn as a solid block so this file stays plain ASCII.
+$block = [string][char]0x2588
+$logo = @(
+    ' ######  #######  ####### ',
+    '##       ##    ## ##    ##',
+    '##       #######  ####### ',
+    '##       ##   ##  ##    ##',
+    ' ######  ##    ## ####### '
+)
+$colors = 'Cyan', 'Cyan', 'Blue', 'Magenta', 'Magenta'
+for ($i = 0; $i -lt $logo.Count; $i++) { Write-Host ('      ' + $logo[$i].Replace('#', $block)) -ForegroundColor $colors[$i] }
+Write-Host ''
+Write-Host '       o p t i m i z a t i o n' -ForegroundColor White
 Write-Host ''
 Write-Host '  Safe tune-up for your gaming PC. Every change can be undone with UNDO.bat.' -ForegroundColor Gray
 Write-Host '  Windows keeps its look - no visual effects are turned off.' -ForegroundColor Gray
