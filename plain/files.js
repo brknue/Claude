@@ -14,9 +14,13 @@ window.PLAIN_FILES = {
    "diylab/js/mcu.js",
    "diylab/js/parts.js",
    "diylab/js/sim.js",
-   "diylab/js/view.js"
+   "diylab/js/view.js",
+   "diylab/js/view3d.js",
+   "diylab/vendor/three/LICENSE",
+   "diylab/vendor/three/addons/OrbitControls.js",
+   "diylab/vendor/three/three.module.min.js"
   ],
-  "bytes": 669178
+  "bytes": 1387987
  },
  "simple-diylab": {
   "files": [

@@ -353,3 +353,10 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; }
 canvas { direction: ltr; }
 html[dir="rtl"] .math .f, html[dir="rtl"] .f, html[dir="rtl"] code, html[dir="rtl"] .reads dd, html[dir="rtl"] .kv { direction: ltr; unicode-bidi: isolate; }
 html[dir="rtl"] .lp-panel p, html[dir="rtl"] .lp-panel h1, html[dir="rtl"] .tasks li span, html[dir="rtl"] .quiz button, html[dir="rtl"] .cdetail .info p, html[dir="rtl"] .cdetail .info h1, html[dir="rtl"] .pintab td, html[dir="rtl"] .ccard span, html[dir="rtl"] .ccard b, html[dir="rtl"] .lcard p, html[dir="rtl"] .lcard b, html[dir="rtl"] .track p, html[dir="rtl"] .track h3, html[dir="rtl"] .ltrack h3, html[dir="rtl"] .ltrack li a span, html[dir="rtl"] .crumb { unicode-bidi: plaintext; text-align: start; }
+/* 3D view */
+.v3d { position: absolute; inset: 0; z-index: 2; display: none; }
+.stage.is3d .v3d { display: block; }
+.stage.is3d canvas.cv { visibility: hidden; }
+.page.is3d .zoomc, .page.is3d .minimap { display: none; }
+.btn.b3d.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.b3d:disabled { opacity: .6; cursor: progress; }

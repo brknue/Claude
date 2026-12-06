@@ -44,6 +44,7 @@
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     var m = $('meta[name=theme-color]'); if (m) m.setAttribute('content', dark ? '#0b1017' : '#f3f5f9');
     views.forEach(function (v) { v.theme(); });
+    document.querySelectorAll('.stage').forEach(function (st) { if (st._v3d) st._v3d.theme(); });
     thumbCache = {};
     if (route) render(true);
     $('#themeBtn').innerHTML = icon(dark ? 'sun' : 'moon'); $('#themeBtn').title = t(dark ? 'light' : 'dark'); $('#themeBtn').setAttribute('aria-label', t(dark ? 'light' : 'dark'));
@@ -73,7 +74,7 @@
     link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
     file: '<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/>', edit: '<path d="M4 20h4L20 8l-4-4L4 16z"/>',
     left: '<path d="M15 18l-6-6 6-6"/>', right: '<path d="M9 18l6-6-6-6"/>', check: '<path d="M5 12l5 5L20 7"/>', bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
-    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', schem: '<path d="M2 12h5l2-4 3 8 3-8 2 4h5"/>', cube: '<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', schem: '<path d="M2 12h5l2-4 3 8 3-8 2 4h5"/>', orbit: '<ellipse cx="12" cy="12" rx="10" ry="4"/><path d="M12 6l5 3v6l-5 3-5-3V9z"/>', cube: '<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/>',
     reset: '<path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5"/>', math: '<path d="M4 6h7M7.5 2.5v7M14 5l5 5M19 5l-5 5M4 17h7M15 15h5M15 19h5"/>',
     quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 2-2.5 2-2.5 4M12 17v.5"/>', target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
     box: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 17h6M17 14v6"/>', grid: '<path d="M4 4h16v16H4zM4 12h16M12 4v16"/>'
@@ -360,6 +361,25 @@
   }
 
   /* ---------- shared stage toolbar ---------- */
+  /* ---------- 3D view (three.js, loaded only when asked for) ---------- */
+  function btn3d(stage, v, small) {
+    var b = h('button', { class: 'btn' + (small ? ' sm' : '') + ' b3d' + (stage._v3d ? ' on' : ''), title: t('view3d'), 'aria-label': t('view3d'), 'aria-pressed': stage._v3d ? 'true' : 'false', html: icon('orbit') + '<span>3D</span>' });
+    b.onclick = function () { toggle3d(stage, v, b); };
+    return b;
+  }
+  function toggle3d(stage, v, b) {
+    var pg = stage.closest('.page');
+    function mark(on) { stage.classList.toggle('is3d', on); if (pg) pg.classList.toggle('is3d', on); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    if (stage._v3d) { stage._v3d.destroy(); stage._v3d = null; mark(false); v.dirty = true; return; }
+    b.disabled = true;
+    import('./view3d.js?v=1').then(function (m) {
+      b.disabled = false;
+      var host = stage.querySelector('.v3d'); if (!host) { host = h('div', { class: 'v3d' }); stage.insertBefore(host, stage.firstChild.nextSibling); }
+      mark(true);
+      try { stage._v3d = m.create(host, v); } catch (e) { mark(false); throw e; }
+    }).catch(function (e) { b.disabled = false; if (window.console) console.warn(e); toast(t('no3d'), true); });
+  }
+  function fitAny(stage, v) { if (stage && stage._v3d) stage._v3d.refit(); else v.fit(); }
   function buildStageBar(bar, v, o) {
     bar.innerHTML = '';
     var pw = h('button', { class: 'btn sm power' + (v.running ? ' on' : ''), html: icon('power') + '<span>' + esc(v.running ? t('on') : t('off')) + '</span>', title: t('powerHint') });
@@ -372,9 +392,10 @@
     function setLook(x) { S.look = x; saveSettings(); setLookAll(); bReal.classList.toggle('on', x !== 'schem'); bSch.classList.toggle('on', x === 'schem'); bReal.setAttribute('aria-pressed', x !== 'schem'); bSch.setAttribute('aria-pressed', x === 'schem'); }
     bReal.onclick = function () { setLook('real'); }; bSch.onclick = function () { setLook('schem'); };
     look.appendChild(bReal); look.appendChild(bSch); bar.appendChild(look);
+    bar.appendChild(btn3d(bar.parentNode, v, true));
     if (o.lesson) {
       bar.appendChild(h('span', { style: 'flex:1' }));
-      bar.appendChild(h('button', { class: 'ibtn', title: t('fit'), 'aria-label': t('fit'), html: icon('fit'), onclick: function () { v.fit(); } }));
+      bar.appendChild(h('button', { class: 'ibtn', title: t('fit'), 'aria-label': t('fit'), html: icon('fit'), onclick: function () { fitAny(bar.parentNode, v); } }));
       bar.appendChild(h('button', { class: 'ibtn', title: t('resetCircuit'), 'aria-label': t('resetCircuit'), html: icon('reset'), onclick: function () { v.setCircuit(DL.mk(o.lesson.c)); v.setPower(true); requestAnimationFrame(function () { v.fit(true); }); } }));
       bar.appendChild(h('button', { class: 'btn sm', title: t('toWorkshop'), html: icon('bench') + '<span>' + esc(t('toWorkshop')) + '</span>', onclick: function () { openInWorkshop(v.getCircuit(), tc(o.lesson.t)); } }));
     }
@@ -588,6 +609,7 @@
     bR.onclick = function () { S.look = 'real'; saveSettings(); setLookAll(); bR.classList.add('on'); bS.classList.remove('on'); };
     bS.onclick = function () { S.look = 'schem'; saveSettings(); setLookAll(); bS.classList.add('on'); bR.classList.remove('on'); };
     look.appendChild(bR); look.appendChild(bS); bar.appendChild(look);
+    bar.appendChild(btn3d(stage, wView));
     bar.appendChild(h('span', { class: 'sp' }));
     // find
     var fb = h('div', { class: 'findbox', html: icon('search') }), fi = h('input', { type: 'search', placeholder: t('findPh'), 'aria-label': t('findPh') }), fr = h('div', { class: 'findres hidden', role: 'listbox' });
@@ -917,7 +939,7 @@
     cView.on('event', viewEvent);
     buildStageBar(stage.querySelector('.stagebar'), cView, {});
     stage.querySelector('.stagebar').appendChild(h('span', { style: 'flex:1' }));
-    stage.querySelector('.stagebar').appendChild(h('button', { class: 'ibtn', title: t('fit'), 'aria-label': t('fit'), html: icon('fit'), onclick: function () { cView.fit(); } }));
+    stage.querySelector('.stagebar').appendChild(h('button', { class: 'ibtn', title: t('fit'), 'aria-label': t('fit'), html: icon('fit'), onclick: function () { fitAny(stage, cView); } }));
     requestAnimationFrame(function () { cView.resize(); cView.fit(true); cView.start(); });
   }
 
