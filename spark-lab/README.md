@@ -16,7 +16,7 @@ Live: https://brknue.github.io/Claude/spark-lab/
 - **Projects** are saved automatically in this browser. You can export or import them as files, share them as a link, or save a picture (PNG).
 - **Parts guide**: how each of the 68 part types works, with a real-look picture, its circuit symbol, typical values, the lessons that use it, and a live demo.
 - **Simulation**: the circuit is really solved, using modified nodal analysis with Newton–Raphson for diodes and transistors. Too much current burns out an LED, fuses blow, and capacitors burst when put in backwards. One tap repairs them.
-- **Views**: realistic parts, circuit symbols, or a 3D view you can spin round. The 3D view uses three.js, which is in `vendor/`.
+- **Views**: realistic parts, circuit symbols, or a 3D view you can spin round. Every part has its own 3D model, built in code (lathed resistor bodies with real colour bands, glowing LEDs and bulbs, chips on breakout boards, meters with live displays), and wires are smooth rounded cables. The 3D view uses three.js, which is in `vendor/`.
 - **20 languages** with Arabic and Persian shown right to left, more through an optional Google Translate link, and light, dark and automatic themes.
 - Works on phones, tablets and computers, with touch, mouse or keyboard.
 
