@@ -80,9 +80,11 @@ window.PLAIN_FILES = {
    "spark-lab/manifest.webmanifest",
    "spark-lab/vendor/three/LICENSE",
    "spark-lab/vendor/three/addons/OrbitControls.js",
+   "spark-lab/vendor/three/addons/RoomEnvironment.js",
+   "spark-lab/vendor/three/addons/RoundedBoxGeometry.js",
    "spark-lab/vendor/three/three.module.min.js"
   ],
-  "bytes": 1404936
+  "bytes": 1477371
  },
  "simple-circuits": {
   "files": [
