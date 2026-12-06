@@ -29,3 +29,4 @@ Things made with Claude.
 - [`citypulse/`](citypulse/): small-towns explorer.
 - [`gamepulse/`](gamepulse/): small game finder (not listed on plain).
 - [`deep-dig/`](deep-dig/) and [`roblox-knowledge/`](roblox-knowledge/): Roblox game code and research notes (not web pages).
+- [pc-boost](pc-boost/) — PC Boost: safe, reversible Windows tune-up for a new gaming PC, runs from a USB stick
