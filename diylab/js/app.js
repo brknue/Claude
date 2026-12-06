@@ -372,7 +372,7 @@
     function mark(on) { stage.classList.toggle('is3d', on); if (pg) pg.classList.toggle('is3d', on); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
     if (stage._v3d) { stage._v3d.destroy(); stage._v3d = null; mark(false); v.dirty = true; return; }
     b.disabled = true;
-    import('./view3d.js?v=1').then(function (m) {
+    import('./view3d.js?v=2').then(function (m) {
       b.disabled = false;
       var host = stage.querySelector('.v3d'); if (!host) { host = h('div', { class: 'v3d' }); stage.insertBefore(host, stage.firstChild.nextSibling); }
       mark(true);
