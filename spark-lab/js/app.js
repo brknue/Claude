@@ -428,7 +428,7 @@
   function toggle3d(ed, stage, btn) {
     if (stage.classList.contains('is3d')) { stage.classList.remove('is3d'); btn.setAttribute('aria-pressed', 'false'); if (stage._v3d) { stage._v3d.destroy(); stage._v3d = null; } return; }
     btn.disabled = true;
-    import('./view3d.js?v=1').then(m => {
+    import('./view3d.js?v=3').then(m => {
       btn.disabled = false;
       if (!stage.isConnected) return;
       stage.classList.add('is3d'); btn.setAttribute('aria-pressed', 'true');
