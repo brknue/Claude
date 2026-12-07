@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Trailplan: plan a hike or camping trip in detail. Open maps and trails, routing with elevation, weather, trains to the trailhead, packing, itinerary, budget. Everything stays in your browser.">
+<title>Trailplan – hike &amp; camping planner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9B%B0%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<script>(function () { var t = null; try { t = localStorage.getItem('plain.theme'); } catch (e) {} if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', t); })();</script>
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--fg:#1b1f1a;--mut:#64706a;--line:#e2e4df;--soft:#f1f3ee;--hover:#e9ece5;--acc:#2f7d4f;--acc2:#e3f1e8;--accfg:#fff;--warn:#b45309;--bad:#b91c1c;--r:12px}
+[data-theme=dark]{--bg:#0e110f;--card:#151a17;--fg:#e8ede9;--mut:#93a097;--line:#28302b;--soft:#1a201c;--hover:#222a25;--acc:#4ade80;--acc2:#183324;--accfg:#06200f;--warn:#f59e0b;--bad:#f87171}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--acc)}
+header{position:sticky;top:0;z-index:1000;background:var(--bg);border-bottom:1px solid var(--line);padding:max(8px,env(safe-area-inset-top)) 12px 0}
+.bar{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:8px}
+h1{font-size:18px;margin:0;font-weight:800;white-space:nowrap}
+h1 b{color:var(--acc)}
+.tripsel{flex:1 1 120px;min-width:0;max-width:340px}
+@media (max-width:520px){h1 .wm{display:none}.bar .btn.sm{padding:0 8px}}
+nav.tabs{max-width:1280px;margin:8px auto 0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{border:0;background:none;padding:8px 12px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;color:var(--mut)}
+nav.tabs button[aria-selected=true]{color:var(--fg);border-color:var(--acc);font-weight:700}
+main{max-width:1280px;margin:0 auto;padding:14px 12px 80px}
+section.tab{display:none}section.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 10px}.card h3{font-size:14px;margin:12px 0 6px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>.grow{flex:1;min-width:120px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut);margin-bottom:8px}
+label.f>input,label.f>select,label.f>textarea{color:var(--fg)}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=search],input[type=tel],input[type=url],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:38px;width:100%}
+textarea{min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.btn{min-height:38px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--fg);white-space:nowrap}
+.btn:hover{background:var(--hover)}.btn.pri{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.btn.sm{min-height:30px;padding:0 9px;font-size:13px}.btn.ic{width:38px;padding:0}.btn.sm.ic{width:30px}
+.btn.on{background:var(--acc2);border-color:var(--acc)}
+.btn.danger{color:var(--bad)}
+.mut{color:var(--mut)}.small{font-size:13px}.warn{color:var(--warn)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.stat{background:var(--soft);border-radius:10px;padding:8px 10px}.stat b{display:block;font-size:18px}.stat span{font-size:12px;color:var(--mut)}
+.maplayout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px}
+#map{height:calc(100vh - 220px);min-height:380px;border-radius:var(--r);border:1px solid var(--line);z-index:1}
+.side{max-height:calc(100vh - 160px);overflow:auto}
+@media (max-width:900px){.maplayout{grid-template-columns:1fr}#map{height:60vh;min-height:320px}.side{max-height:none}}
+.list{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--card)}
+.item .grow{flex:1;min-width:0}
+.item input[type=text],.item input[type=number],.item select{min-height:32px;padding:4px 8px}
+.item.done .nm{text-decoration:line-through;color:var(--mut)}
+.chk{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.links a{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);text-decoration:none;color:var(--fg)}
+.links a:hover{border-color:var(--acc)}.links a small{display:block;color:var(--mut)}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.day{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);cursor:pointer;text-align:center}
+.day.trip{border-color:var(--acc);background:var(--acc2)}.day.sel{outline:2px solid var(--acc)}
+.day .em{font-size:28px;line-height:1.2}.day b{font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
+.scroll{overflow-x:auto}
+.sugg{position:relative}
+.sugg ul{position:absolute;z-index:2000;left:0;right:0;top:100%;margin:2px 0 0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:260px;overflow:auto}
+.sugg li{padding:7px 9px;border-radius:7px;cursor:pointer}.sugg li:hover,.sugg li.act{background:var(--hover)}
+.sugg li small{color:var(--mut)}
+canvas#prof{width:100%;height:150px;display:block;cursor:crosshair}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:5000;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.wpicon{background:var(--acc);color:#fff;border:2px solid #fff;border-radius:50%;width:24px!important;height:24px!important;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.emicon{font-size:22px;line-height:26px;text-align:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.leaflet-container{font:inherit}
+.modebar a{font-size:16px;text-decoration:none}.modebar a.on{background:#bbf7d0}
+.leaflet-popup-content{margin:10px 12px}
+.leaflet-popup-content .btn{margin-top:6px}
+details>summary{cursor:pointer;font-weight:600;padding:4px 0}
+.bar2{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.bar2 h2{margin:0}
+.progress{height:8px;background:var(--soft);border-radius:6px;overflow:hidden}.progress i{display:block;height:100%;background:var(--acc)}
+.hint{background:var(--acc2);border-radius:10px;padding:8px 10px;font-size:13px;margin:6px 0}
+.hint.w{background:rgba(245,158,11,.15)}
+.sheet{display:none}
+@media print{header,nav,.noprint,section.tab{display:none!important}.sheet{display:block!important}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>⛰️<span class="wm"> Trail<b>plan</b></span></h1>
+    <select id="tripSel" class="tripsel" aria-label="Trip"></select>
+    <button class="btn sm" id="newTrip" title="New trip">＋ New</button>
+    <button class="btn sm ic" id="themeBtn" title="Light / dark">◐</button>
+    <button class="btn sm ic" id="setBtn" title="Settings">⚙</button>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+</header>
+<main id="main"></main>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
