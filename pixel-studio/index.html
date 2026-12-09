@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Pixel Studio: draw pixel art and animations in your browser, alone or together in an online party, and export PNG, sprite sheets and animated GIFs.">
 <title>Pixel Studio</title>
@@ -11,11 +12,11 @@
 :root{--bg:#fff;--fg:#111;--mut:#666;--line:#e3e3e3;--soft:#f6f6f6;--hover:#eee;--btn:#111;--btnfg:#fff;--stage:#e4e4e4;--ok:#2e7d32;--warn:#c62828}
 [data-theme=dark]{--bg:#0b0b0b;--fg:#eee;--mut:#999;--line:#2b2b2b;--soft:#151515;--hover:#1f1f1f;--btn:#eee;--btnfg:#000;--stage:#191919;--ok:#66bb6a;--warn:#ef5350}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;-webkit-text-size-adjust:100%}
+html,body{margin:0;height:100%;touch-action:manipulation;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;-webkit-text-size-adjust:100%}
 button,input,select{font:inherit;color:inherit}
 button{touch-action:manipulation}
-input[type=text],input[type=number],select{font-size:16px}
+input[type=text],input[type=number],select{font-size:16px;-webkit-user-select:text;user-select:text}
 [hidden]{display:none!important}
 header{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));border-bottom:1px solid var(--line);flex-wrap:wrap}
 header h1{font-size:17px;margin:0 4px 0 0;font-weight:800;letter-spacing:.02em;white-space:nowrap}
@@ -109,6 +110,15 @@ label.chk input{width:18px;height:18px}
 .bigcode{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:34px;font-weight:800;letter-spacing:.2em;text-align:center;padding:10px;border:1px dashed var(--line);border-radius:12px;margin:8px 0}
 .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--btn);color:var(--btnfg);padding:8px 14px;border-radius:8px;z-index:60;max-width:90vw;text-align:center}
 /* tablets in portrait, small laptops: colour panel floats over the canvas */
+body.focus header,body.focus .partybar,body.focus .status{display:none!important}
+.focusx{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:5;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+body:not(.focus) .focusx{display:none}
+.playtag{position:absolute;left:10px;top:10px;z-index:5;background:var(--btn);color:var(--btnfg);border-radius:8px;padding:4px 10px;font-size:13px;pointer-events:none}
+@media (pointer:coarse){
+  .side{position:absolute;right:0;top:0;bottom:0;z-index:20;box-shadow:-6px 0 24px rgba(0,0,0,.18)}
+  .pal{gap:6px}
+  .pal button{min-height:30px}
+}
 @media (max-width:999px){
   #zoom,.timeline .lbl{display:none}
   .status{gap:8px}
@@ -156,7 +166,7 @@ label.chk input{width:18px;height:18px}
 <div class="app" id="app">
   <nav class="tools" id="tools" aria-label="Tools"></nav>
   <div class="center">
-    <div class="stage" id="stage"><canvas id="cv" aria-label="Drawing canvas"></canvas></div>
+    <div class="stage" id="stage"><canvas id="cv" aria-label="Drawing canvas"></canvas><span class="playtag" id="playTag" hidden></span><button class="btn focusx" id="focusX" type="button">Show bars</button></div>
     <div class="timeline">
       <div class="pvbox"><canvas id="pv" aria-label="Animation preview"></canvas><button class="btn icon" id="bPlay" type="button" aria-label="Play animation">▶</button><label class="small mut"><span class="lbl">Speed </span><input type="range" id="fps" min="1" max="24" value="8"> <span id="fpsv">8</span> fps</label></div>
       <div class="frames" id="frames"></div>
@@ -165,7 +175,7 @@ label.chk input{width:18px;height:18px}
     <div class="status">
       <span id="pos">–</span><span id="dim"></span>
       <span class="row"><button class="btn icon" id="zOut" type="button" aria-label="Zoom out">−</button><input type="range" id="zoom" min="0" max="1000" value="500" aria-label="Zoom"><button class="btn icon" id="zIn" type="button" aria-label="Zoom in">+</button><span id="zl">100%</span></span>
-      <button class="btn" id="bFit" type="button">Fit</button>
+      <button class="btn" id="bFit" type="button">Fit</button><button class="btn" id="bFocus" type="button" title="Hide the bars to make the canvas as big as possible (F)">⛶ Focus</button>
       <label class="chk"><input type="checkbox" id="grid" checked> Grid</label>
       <label class="chk"><input type="checkbox" id="onion"> Onion skin</label>
       <label class="chk"><input type="checkbox" id="mirror"> Mirror</label>
@@ -176,8 +186,8 @@ label.chk input{width:18px;height:18px}
     <section><div class="shead"><h3>Colour</h3><button class="btn icon" id="sideClose" type="button" aria-label="Close colour panel">✕</button></div><div class="pal" id="pal"></div>
       <div class="colorrow"><input type="color" id="pick" value="#000000" aria-label="Custom colour"><span id="hex" style="font-family:ui-monospace,monospace"></span></div>
       <h3 style="margin-top:10px">Recent</h3><div class="pal" id="recent"></div></section>
-    <p class="mut small" style="margin:0">Zoom: pinch with two fingers, Ctrl + mouse wheel, or the − / + buttons. Move around: drag with two fingers, the ✋ tool, the mouse wheel or Space + drag. Tap with two fingers to undo. With an Apple Pencil, one finger moves the canvas.</p>
-    <p class="mut small" style="margin:0">Keys: B pencil · E eraser · G fill · L line · R rectangle · O ellipse · I pick colour · H hand · M mirror · 0 fit · + / − zoom · Ctrl+Z / Ctrl+Y · , and . for frames.</p>
+    <p class="mut small" style="margin:0">Zoom: pinch with two fingers, Ctrl + mouse wheel, or the − / + buttons. Move around: drag with two fingers, the ✋ tool, the mouse wheel or Space + drag. Tap with two fingers to undo. ⛶ Focus hides the bars for the biggest canvas; ▶ plays the animation on the big canvas. With an Apple Pencil, one finger moves the canvas.</p>
+    <p class="mut small" style="margin:0">Keys: B pencil · E eraser · G fill · L line · R rectangle · O ellipse · I pick colour · H hand · M mirror · 0 fit · F focus · + / − zoom · Ctrl+Z / Ctrl+Y · , and . for frames.</p>
   </aside>
 </div>
 <main class="lobby" id="lobby" hidden>
@@ -310,6 +320,17 @@ function doUndo() { stepHistory('undo', 'redo', 0); }
 function doRedo() { stepHistory('redo', 'undo', 1); }
 function paintUndo() { $('bUndo').disabled = !D || !D.undo.length; $('bRedo').disabled = !D || !D.redo.length; }
 
+var COARSE = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
+function closeSideIfFloating() { var sd = $('side'); if (getComputedStyle(sd).position === 'absolute') toggleSide(false); }
+/* stop Safari from zooming or scrolling the whole page (double-tap, pinch outside the canvas) */
+document.addEventListener('touchmove', function (e) { if (e.touches.length > 1 || (e.target.closest && e.target.closest('#stage'))) e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
+function setFocus(on) {
+  document.body.classList.toggle('focus', on);
+  var de = document.documentElement, fs = document.fullscreenElement || document.webkitFullscreenElement;
+  try { if (on && !fs) { var r = de.requestFullscreen ? de.requestFullscreen() : de.webkitRequestFullscreen && de.webkitRequestFullscreen(); if (r && r.catch) r.catch(function () {}); } else if (!on && fs) { var x = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen && document.webkitExitFullscreen(); if (x && x.catch) x.catch(function () {}); } } catch (e) {}
+  setTimeout(function () { if (D) fit(); }, 60);
+}
 /* ---------- viewport (zoom & pan) ---------- */
 var cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage'), dpr = 1, SW = 1, SH = 1;
 var ZMIN = 0.25, ZMAX = 96;
@@ -322,8 +343,8 @@ function measure() {
 function clampS(s) { return Math.max(ZMIN, Math.min(ZMAX, s)); }
 function fit() {
   if (!D) return; measure();
-  var pad = SW < 500 ? 12 : 28, s = Math.min((SW - pad * 2) / D.w, (SH - pad * 2) / D.h);
-  if (s >= 1) s = Math.floor(s); s = clampS(s);
+  var pad = SW < 500 || COARSE ? 8 : 20, s = Math.min((SW - pad * 2) / D.w, (SH - pad * 2) / D.h);
+  if (s * dpr >= 8) s = Math.floor(s * dpr) / dpr; s = clampS(s);
   D.view = { s: s, ox: 0, oy: 0 }; setView(s, (SW - D.w * s) / 2, (SH - D.h * s) / 2);
 }
 function setView(s, ox, oy) {
@@ -338,6 +359,9 @@ function paintZoom() { if (!D || !D.view) return; var s = D.view.s; $('zoom').va
 $('zoom').addEventListener('input', function () { if (!D) return; zoomAt(SW / 2, SH / 2, ZMIN * Math.pow(ZMAX / ZMIN, +$('zoom').value / 1000)); });
 $('zIn').onclick = function () { zoomStep(1); }; $('zOut').onclick = function () { zoomStep(-1); };
 $('bFit').onclick = fit;
+$('bFocus').onclick = function () { setFocus(true); }; $('focusX').onclick = function () { setFocus(false); };
+function onFsChange() { if (!(document.fullscreenElement || document.webkitFullscreenElement) && document.body.classList.contains('focus')) { document.body.classList.remove('focus'); setTimeout(function () { if (D) fit(); }, 60); } }
+document.addEventListener('fullscreenchange', onFsChange); document.addEventListener('webkitfullscreenchange', onFsChange);
 
 /* ---------- rendering ---------- */
 var buf = document.createElement('canvas'), bctx = buf.getContext('2d'), idata = null;
@@ -360,9 +384,10 @@ function draw() {
   ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 2; ctx.fillStyle = '#fff'; ctx.fillRect(x0, y0, W, H); ctx.restore();
   ctx.save(); ctx.translate(x0, y0); ctx.fillStyle = checker; ctx.fillRect(0, 0, W, H); ctx.restore();
   ctx.imageSmoothingEnabled = false;
-  if ($('onion').checked && D.cur > 0) { blit(D.frames[D.cur - 1].px, D.w, D.h); ctx.globalAlpha = 0.3; ctx.drawImage(buf, x0, y0, W, H); ctx.globalAlpha = 1; }
-  var px = frame().px;
-  if (preview) { px = px.slice(); preview.forEach(function (c, i) { px[i] = c; }); }
+  var showing = playing ? D.frames[pi % D.frames.length] : frame();
+  if (!playing && $('onion').checked && D.cur > 0) { blit(D.frames[D.cur - 1].px, D.w, D.h); ctx.globalAlpha = 0.3; ctx.drawImage(buf, x0, y0, W, H); ctx.globalAlpha = 1; }
+  var px = showing.px;
+  if (preview && !playing) { px = px.slice(); preview.forEach(function (c, i) { px[i] = c; }); }
   blit(px, D.w, D.h); ctx.drawImage(buf, x0, y0, W, H);
   var ax = Math.max(0, Math.floor(-x0 / s)), bx = Math.min(D.w, Math.ceil((SW - x0) / s)), ay = Math.max(0, Math.floor(-y0 / s)), by = Math.min(D.h, Math.ceil((SH - y0) / s));
   var lw = 1 / dpr, snap = function (p) { return Math.round(p * dpr) / dpr + lw / 2; };
@@ -377,7 +402,7 @@ function draw() {
       ctx.stroke(); }
   }
   if ($('mirror').checked) { ctx.lineWidth = 1.5; ctx.strokeStyle = '#e53935'; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(x0 + W / 2, y0); ctx.lineTo(x0 + W / 2, y0 + H); ctx.stroke(); ctx.setLineDash([]); }
-  if (D.online && NET.members.length) drawCursors(x0, y0, s);
+  if (D.online && NET.members.length && !playing) drawCursors(x0, y0, s);
 }
 function drawCursors(x0, y0, s) {
   var now = Date.now(), fid = frame().id;
@@ -444,6 +469,7 @@ cv.addEventListener('pointerdown', function (e) {
   if (gestureLock || drag || pan) return;
   if (e.button === 1 || tool === 'hand' || spaceDown || (e.pointerType === 'touch' && penSeen)) { pan = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: D.view.ox, oy: D.view.oy }; stage.classList.add('panning'); return; }
   if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 2) return;
+  if (playing) { stopPlay(); return; }
   startStroke(e);
 });
 cv.addEventListener('pointermove', function (e) {
@@ -529,7 +555,7 @@ function setColor(c) {
 }
 function paintPalette() {
   var p = $('pal'); p.innerHTML = '';
-  PALETTE.forEach(function (h) { var b = el('button', { type: 'button', 'aria-label': h, title: h, class: cToHex(color) === h ? 'cur' : '' }); b.style.background = h; b.onclick = function () { setColor(hexToC(h)); }; p.appendChild(b); });
+  PALETTE.forEach(function (h) { var b = el('button', { type: 'button', 'aria-label': h, title: h, class: cToHex(color) === h ? 'cur' : '' }); b.style.background = h; b.onclick = function () { setColor(hexToC(h)); closeSideIfFloating(); }; p.appendChild(b); });
   var r = $('recent'); r.innerHTML = '';
   recent.forEach(function (h) { if (!/^#[0-9a-f]{6}$/i.test(h)) return; var b = el('button', { type: 'button', 'aria-label': h, title: h }); b.style.background = h; b.onclick = function () { setColor(hexToC(h)); }; r.appendChild(b); });
   if (!recent.length) r.innerHTML = '<span style="grid-column:1/-1;color:var(--mut);font-size:12px">Colours you use appear here.</span>';
@@ -599,8 +625,9 @@ function showPreview(i) { if (!D) return; var f = D.frames[((i % D.frames.length
 function setFps(v, send) { v = Math.max(1, Math.min(24, v | 0)); if (D) D.fps = v; $('fps').value = v; $('fpsv').textContent = v; if (playing) { stopPlay(); startPlay(); } if (send && D) { if (D.online) netSend({ t: 'fps', v: v }, true); else saveSoon(D); } }
 $('fps').addEventListener('input', function () { setFps(+$('fps').value, false); });
 $('fps').addEventListener('change', function () { setFps(+$('fps').value, true); });
-function startPlay() { if (!D) return; pi = D.cur; playing = setInterval(function () { if (!D) return stopPlay(); pi = (pi + 1) % D.frames.length; showPreview(pi); }, 1000 / (D.fps || 8)); $('bPlay').textContent = '■'; $('bPlay').setAttribute('aria-label', 'Stop animation'); }
-function stopPlay() { clearInterval(playing); playing = null; $('bPlay').textContent = '▶'; $('bPlay').setAttribute('aria-label', 'Play animation'); if (D) showPreview(D.cur); }
+function startPlay() { if (!D) return; pi = D.cur; playing = setInterval(function () { if (!D) return stopPlay(); pi = (pi + 1) % D.frames.length; showPreview(pi); paintPlayTag(); requestDraw(); }, 1000 / (D.fps || 8)); paintPlayTag(); requestDraw(); $('bPlay').textContent = '■'; $('bPlay').setAttribute('aria-label', 'Stop animation'); }
+function stopPlay() { clearInterval(playing); playing = null; $('bPlay').textContent = '▶'; $('bPlay').setAttribute('aria-label', 'Play animation'); $('playTag').hidden = true; if (D) { showPreview(D.cur); requestDraw(); } }
+function paintPlayTag() { var t = $('playTag'); t.hidden = false; t.textContent = '▶ Playing · frame ' + (pi % D.frames.length + 1) + '/' + D.frames.length + ' · tap the canvas to stop'; }
 $('bPlay').onclick = function () { if (playing) stopPlay(); else startPlay(); };
 
 /* ---------- saving: autosave (Studio), files, My animations ---------- */
@@ -1167,6 +1194,7 @@ document.addEventListener('keydown', function (e) {
   else if (k === '+' || k === '=') zoomStep(1);
   else if (k === '-') zoomStep(-1);
   else if (k === '0') fit();
+  else if (k === 'f') setFocus(!document.body.classList.contains('focus'));
 });
 document.addEventListener('keyup', function (e) { if (e.key === ' ') spaceDown = false; });
 window.addEventListener('blur', function () { spaceDown = false; });
@@ -1175,7 +1203,7 @@ window.PIXEL_TEST = { gif: gif, lzw: lzw, pack: pack, encFrame: encFrame, decFra
 
 /* ---------- start ---------- */
 paintTheme(); setColor(hexToC('#000000')); setTool('pencil');
-toggleSide(window.innerWidth >= 1000);
+toggleSide(window.innerWidth >= 1000 && !COARSE);
 $('myName').value = store.get('name', '') || '';
 var saved = store.get('doc', null);
 if (saved) { try { SOLO = docFromSerial(saved, MAX_SOLO); } catch (e) { SOLO = mkDoc(64, 64, false); } }

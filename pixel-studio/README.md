@@ -3,7 +3,7 @@
 A pixel-art and animation editor in one HTML file. Open `index.html` (or https://brknue.github.io/Claude/pixel-studio/) on an iPad, phone or computer.
 
 ## Studio tab
-- Big canvas that fills the screen: pinch to zoom, two fingers to move, ✋ hand tool, Ctrl + mouse wheel, − / + buttons, Fit. Tap with two fingers to undo. With an Apple Pencil, one finger moves the canvas.
+- Big canvas that fills the screen: pinch to zoom, two fingers to move, ✋ hand tool, Ctrl + mouse wheel, − / + buttons, Fit. **⛶ Focus** (key F) hides the bars for the biggest canvas. ▶ plays the animation on the big canvas (tap it to stop). Tap with two fingers to undo. With an Apple Pencil, one finger moves the canvas. The page itself never zooms on iPad (pinch and double-tap only act on the canvas).
 - Canvas dialog (**New**): format (square, 4:3, 16:9, 3:4, 9:16 or custom) and size from 32 up to 512 px; default is 64 × 64. "Resize this drawing" keeps your pixels, centred.
 - Pencil, eraser, fill, colour picker, line, rectangle and ellipse (outline or filled), brush sizes 1–8, mirror drawing, flip, clear.
 - Animation: add, duplicate, reorder and delete frames, onion skin, live preview at 1–24 fps.
