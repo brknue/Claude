@@ -131,7 +131,7 @@ window.PLAIN_FILES = {
    "pixel-studio/README.md",
    "pixel-studio/index.html"
   ],
-  "bytes": 36014
+  "bytes": 98303
  },
  "crbpdf": {
   "files": [
