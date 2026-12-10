@@ -275,6 +275,23 @@ async function makeResultPdf(){
    return {blob:pdf.output('blob'),filename};
  }finally{overlay.remove()}
 }
+function shareTapAgain(file){
+ return new Promise(resolve=>{
+  const de=selectedLanguage==='de';
+  const o=document.createElement('div');
+  o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:99999;padding:20px';
+  const box=document.createElement('div');
+  box.style.cssText='background:#fff;border-radius:16px;padding:22px;max-width:340px;width:100%;text-align:center;font:inherit';
+  const t=document.createElement('p');t.style.cssText='margin:0 0 16px;font-size:17px';t.textContent=de?'Das PDF ist fertig.':'PDF hazır.';
+  const go=document.createElement('button');go.type='button';go.textContent=de?'PDF teilen':'PDF Paylaş';
+  go.style.cssText='display:block;width:100%;padding:14px;border:0;border-radius:12px;background:#0f5575;color:#fff;font-size:17px;font-weight:700;margin-bottom:10px';
+  const no=document.createElement('button');no.type='button';no.textContent=de?'Herunterladen':'İndir';
+  no.style.cssText='display:block;width:100%;padding:12px;border:0;border-radius:12px;background:#e8edf3;color:#123;font-size:16px';
+  box.append(t,go,no);o.append(box);document.body.append(o);
+  go.addEventListener('click',async()=>{try{await navigator.share({files:[file],title:'Otizm Veli Gözlem Formu Sonuçları'})}catch(e){}o.remove();resolve(true)});
+  no.addEventListener('click',()=>{o.remove();resolve(false)});
+ });
+}
 async function pdfAction(share){
  const btn=$ (share?'sharePdf':'print');const original=btn.textContent;
  btn.disabled=true;btn.textContent=localizedText('PDF hazırlanıyor…');
@@ -284,7 +301,9 @@ async function pdfAction(share){
    const file=new File([blob],filename,{type:'application/pdf'});
    if(navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file],title:'Otizm Veli Gözlem Formu Sonuçları'});return}
-    catch(e){if(e.name==='AbortError')return}
+    catch(e){if(e.name==='AbortError')return;
+     // iPhone/Safari: PDF hazırlanırken dokunma "süresi" dolar; paylaşım için bir dokunuş daha istenir.
+     if(e.name==='NotAllowedError'&&await shareTapAgain(file))return}
    }
   }
   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -322,6 +341,9 @@ function whatsappBusinessOpen(message){
   const intent='intent://send?'+query+'#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url='+encodeURIComponent(fallback)+';end';
   window.location.href=intent;
  } else if(/iPhone|iPad|iPod/i.test(ua)){
+  // WhatsApp Business yüklü değilse normal WhatsApp bağlantısına geçilir.
+  const t=setTimeout(()=>{if(!document.hidden)window.location.href=fallback},1500);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(t)},{once:true});
   window.location.href='whatsapp-business://send?'+query;
  } else {
   window.open(fallback,'_blank','noopener,noreferrer');
