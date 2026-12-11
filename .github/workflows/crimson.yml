@@ -26,8 +26,8 @@ jobs:
       - name: Optimizer script runs on Windows (read-only tasks)
         shell: pwsh
         run: |
-          $f = 'optimizer/CRB-Optimizer.ps1'
-          $null = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$null, [ref]$errs)
+          $f = 'optimizer/CRB-Optimizer.ps1'; $tokens = $null; $errs = $null
+          $null = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f).Path, [ref]$tokens, [ref]$errs)
           if ($errs) { $errs; exit 1 }
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File $f -Task report
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File $f -Task dns
