@@ -1,0 +1,40 @@
+name: Crimson (Windows app)
+
+# Builds crimson/ into Crimson.exe on a real Windows machine, checks the optimizer
+# script there, and keeps the app as a downloadable artifact (Actions > this run > Artifacts).
+on:
+  push:
+    paths: ['crimson/**', '.github/workflows/crimson.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: crimson
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - name: Optimizer script runs on Windows (read-only tasks)
+        shell: pwsh
+        run: |
+          $f = 'optimizer/CRB-Optimizer.ps1'
+          $null = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$null, [ref]$errs)
+          if ($errs) { $errs; exit 1 }
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File $f -Task report
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File $f -Task dns
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File $f -Task temp
+      - run: npm run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Crimson-win32-x64
+          path: crimson/dist/Crimson-win32-x64
+          retention-days: 30
