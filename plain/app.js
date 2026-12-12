@@ -77,6 +77,12 @@
   }
   function metaLine(p) { return (p.tags || []).map(function (g) { return t('t_' + g); }).join(' · '); }
   function render() {
+    const hint=$('allHint');
+    if(hint){
+      hint.hidden=!$('q').value.trim();
+      hint.textContent=({de:'Alle Bereiche durchsuchen',tr:'Tüm bölümlerde ara',fr:'Rechercher partout',es:'Buscar en todo'})[lang]||'Search all sites';
+      hint.onclick=()=>document.dispatchEvent(new CustomEvent('crb:search',{detail:$('q').value}));
+    }
     var words = norm($('q').value).split(/\s+/).filter(Boolean);
     var list = P.filter(function (p) { if (p.section) return false; var h = haystack(p); return words.every(function (w) { return h.indexOf(w) >= 0; }); });
     $('items').innerHTML = list.map(function (p) {
@@ -168,5 +174,5 @@
   });
 
   fillLangSelect(); applyView(); applyLang();
-  if (location.hash.length > 1) openDialog(decodeURIComponent(location.hash.slice(1)), false);
+  if (location.hash.length > 1) {try {openDialog(decodeURIComponent(location.hash.slice(1)), false)} catch {closeDialog()}}
 })();

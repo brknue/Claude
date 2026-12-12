@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="/apps/intro/intro.js?v=3"></script>
+<script src="/apps/intro/intro.js?v=5"></script>
 <meta name="description" content="Creative tools and interactive simulations by CRB.">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="light dark">
@@ -70,7 +70,8 @@ footer button{background:none;border:0;padding:0;text-decoration:underline;curso
 @media (max-width:480px){header{gap:8px;flex-wrap:wrap}.right{gap:6px;flex-wrap:wrap;justify-content:flex-end}select{max-width:34vw}.navbtn{padding:0 10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="/apps/crb.css?v=3">
+<link rel="stylesheet" href="/apps/crb.css?v=5">
+<script defer src="/apps/directory.js?v=1"></script>
 </head>
 <body>
 <div class="wrap">
@@ -92,11 +93,12 @@ footer button{background:none;border:0;padding:0;text-decoration:underline;curso
     </div>
   </header>
   <main>
-    <h1 class="vh">plain</h1>
+    <h1 class="crb-heading">Projects</h1>
     <label class="vh" for="q" data-t="search">Search projects</label>
     <input class="search" id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search projects">
     <div class="bar">
       <span id="count" aria-live="polite"></span>
+      <button class="crb-extra" hidden type="button" id="allHint"></button>
       <span class="views" role="group" aria-label="View">
         <button type="button" id="vList" data-t="list" aria-pressed="true">List</button><button type="button" id="vGrid" data-t="grid" aria-pressed="false">Grid</button>
       </span>
@@ -105,7 +107,7 @@ footer button{background:none;border:0;padding:0;text-decoration:underline;curso
     <p class="empty" id="empty" hidden data-t="none">No project matches your search.</p>
   </main>
   <footer>
-    <span>plain</span>
+    <span>Projects</span>
     <span data-t="footer">Made by CRB with Claude.</span>
     <button type="button" id="privacyBtn" data-t="privacy">Privacy</button>
     <a href="https://github.com/brknue/claude" rel="noopener">GitHub</a>
@@ -135,6 +137,6 @@ footer button{background:none;border:0;padding:0;text-decoration:underline;curso
 <script src="plain/files.js?v=ef67e6073e"></script>
 <script src="plain/zip.js?v=ef67e6073e"></script>
 <script src="plain/sections.js?v=1"></script>
-<script src="plain/app.js?v=sections1"></script>
+<script src="plain/app.js?v=5"></script>
 </body>
 </html>
