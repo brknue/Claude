@@ -7,13 +7,13 @@
 <meta name="description" content="plain — every project by CRB in one simple list. Open, download or read each one.">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#ffffff" id="themeColor">
+<meta name="theme-color" content="#030303" id="themeColor">
 <title>plain — CRB</title>
 <link rel="icon" href="plain/icon.svg" type="image/svg+xml">
 <script>
 /* Set theme before first paint to avoid a flash. */
 (function () { var t = null; try { t = localStorage.getItem('plain.theme'); } catch (e) {}
-  if (t !== 'dark' && t !== 'light') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  if (t !== 'dark' && t !== 'light') t = 'dark';
   document.documentElement.setAttribute('data-theme', t); })();
 </script>
 <style>
@@ -70,7 +70,7 @@ footer button{background:none;border:0;padding:0;text-decoration:underline;curso
 @media (max-width:480px){header{gap:8px;flex-wrap:wrap}.right{gap:6px;flex-wrap:wrap;justify-content:flex-end}select{max-width:34vw}.navbtn{padding:0 10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="/apps/crb.css?v=1">
+<link rel="stylesheet" href="/apps/crb.css?v=2">
 </head>
 <body>
 <div class="wrap">
