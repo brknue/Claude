@@ -78,7 +78,7 @@
   function metaLine(p) { return (p.tags || []).map(function (g) { return t('t_' + g); }).join(' · '); }
   function render() {
     var words = norm($('q').value).split(/\s+/).filter(Boolean);
-    var list = P.filter(function (p) { var h = haystack(p); return words.every(function (w) { return h.indexOf(w) >= 0; }); });
+    var list = P.filter(function (p) { if (p.section) return false; var h = haystack(p); return words.every(function (w) { return h.indexOf(w) >= 0; }); });
     $('items').innerHTML = list.map(function (p) {
       return '<li class="item"><button type="button" data-id="' + esc(p.id) + '"><span class="name">' + esc(p.name) + '</span><span class="desc">' + esc(desc(p)) + '</span><span class="meta">' + esc(metaLine(p)) + '</span></button></li>';
     }).join('');
