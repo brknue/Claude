@@ -90,16 +90,21 @@
     document.querySelector('label[for="q"]').textContent = searchLabel;
     $('empty').textContent = filesMode ? 'No file matches your search.' : t('none');
     if (filesMode) {
-      var title = 'Seltene Erden – Sprechtext zum Referat';
-      var keywords = norm(title + ' CRB-Sprechtext.pdf Deutsch German PDF');
-      var matches = words.every(function (word) { return keywords.includes(word); });
-      $('items').innerHTML = matches
-        ? '<li class="item"><a href="files/CRB-Sprechtext.pdf" target="_blank" rel="noopener">' +
-          '<span class="name" lang="de">' + esc(title) + '</span>' +
-          '<span class="meta">PDF · Deutsch · 11 Seiten ↗</span></a></li>'
-        : '';
-      $('count').textContent = matches ? '1 file' : '0 files';
-      $('empty').hidden = matches;
+      var documents = [
+        {title: 'Seltene Erden – Sprechtext zum Referat', path: 'CRB-Sprechtext.pdf'},
+        {title: 'Seltene Erden – Hintergrundwissen für Vortragende', path: 'Vorbereitung.pdf'}
+      ];
+      var matches = documents.filter(function (file) {
+        var keywords = norm(file.title + ' ' + file.path + ' Deutsch German PDF');
+        return words.every(function (word) { return keywords.includes(word); });
+      });
+      $('items').innerHTML = matches.map(function (file) {
+        return '<li class="item"><a href="files/' + file.path + '?v=17" target="_blank" rel="noopener">' +
+          '<span class="name" lang="de">' + esc(file.title) + '</span>' +
+          '<span class="meta">PDF · Deutsch · 17 Seiten ↗</span></a></li>';
+      }).join('');
+      $('count').textContent = matches.length === 1 ? '1 file' : matches.length + ' files';
+      $('empty').hidden = !matches.length;
       return;
     }
     var list = P.filter(function (p) { if (p.section) return false; var h = haystack(p); return words.every(function (w) { return h.indexOf(w) >= 0; }); });
