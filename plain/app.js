@@ -84,6 +84,24 @@
       hint.onclick=()=>document.dispatchEvent(new CustomEvent('crb:search',{detail:$('q').value}));
     }
     var words = norm($('q').value).split(/\s+/).filter(Boolean);
+    var filesMode = $('filesMode') && $('filesMode').checked;
+    var searchLabel = filesMode ? 'Search files' : t('search');
+    $('q').placeholder = searchLabel;
+    document.querySelector('label[for="q"]').textContent = searchLabel;
+    $('empty').textContent = filesMode ? 'No file matches your search.' : t('none');
+    if (filesMode) {
+      var title = 'Seltene Erden – Sprechtext zum Referat';
+      var keywords = norm(title + ' CRB-Sprechtext.pdf Deutsch German PDF');
+      var matches = words.every(function (word) { return keywords.includes(word); });
+      $('items').innerHTML = matches
+        ? '<li class="item"><a href="files/CRB-Sprechtext.pdf" target="_blank" rel="noopener">' +
+          '<span class="name" lang="de">' + esc(title) + '</span>' +
+          '<span class="meta">PDF · Deutsch · 11 Seiten ↗</span></a></li>'
+        : '';
+      $('count').textContent = matches ? '1 file' : '0 files';
+      $('empty').hidden = matches;
+      return;
+    }
     var list = P.filter(function (p) { if (p.section) return false; var h = haystack(p); return words.every(function (w) { return h.indexOf(w) >= 0; }); });
     $('items').innerHTML = list.map(function (p) {
       return '<li class="item"><button type="button" data-id="' + esc(p.id) + '"><span class="name">' + esc(p.name) + '</span><span class="desc">' + esc(desc(p)) + '</span><span class="meta">' + esc(metaLine(p)) + '</span></button></li>';
@@ -155,6 +173,12 @@
 
   /* ---------- events ---------- */
   $('items').addEventListener('click', function (e) { var b = e.target.closest('button[data-id]'); if (b) openDialog(b.getAttribute('data-id'), true); });
+  if ($('filesMode')) {
+    $('filesMode').addEventListener('change', function () {
+      $('q').value = '';
+      render();
+    });
+  }
   $('q').addEventListener('input', render);
   $('q').addEventListener('keydown', function (e) { if (e.key === 'Escape') { this.value = ''; render(); } });
   $('vList').onclick = function () { view = 'list'; store.set('view', view); applyView(); };

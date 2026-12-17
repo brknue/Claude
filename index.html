@@ -41,14 +41,14 @@ select{max-width:46vw}
 #items{list-style:none;margin:0;padding:0}
 .item{border-top:1px solid var(--line)}
 .item:last-child{border-bottom:1px solid var(--line)}
-.item button{display:block;width:100%;text-align:start;background:none;border:0;padding:14px 4px;cursor:pointer;border-radius:0}
-.item button:hover{background:var(--hover)}
+.item :is(button, a){display:block;width:100%;text-align:start;background:none;border:0;padding:14px 4px;cursor:pointer;border-radius:0}
+.item :is(button, a):hover{background:var(--hover)}
 .name{font-weight:650;display:block}
 .desc{color:var(--mut);display:block;font-size:15px;margin-top:2px}
 .meta{color:var(--mut);display:block;font-size:12px;margin-top:4px;letter-spacing:.02em}
 .grid #items{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .grid .item{border:1px solid var(--line);border-radius:10px}
-.grid .item button{padding:16px;height:100%;border-radius:10px;display:flex;flex-direction:column;justify-content:flex-start}
+.grid .item :is(button, a){padding:16px;height:100%;border-radius:10px;display:flex;flex-direction:column;justify-content:flex-start}
 .empty{color:var(--mut);padding:24px 0}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
@@ -69,6 +69,16 @@ footer button{background:none;border:0;padding:0;text-decoration:underline;curso
 @media (max-width:420px){.desc{font-size:14px}}
 @media (max-width:480px){header{gap:8px;flex-wrap:wrap}.right{gap:6px;flex-wrap:wrap;justify-content:flex-end}select{max-width:34vw}.navbtn{padding:0 10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  .mode { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; color: var(--mut); font-size: 14px; }
+  .mode input { position: absolute; opacity: 0; pointer-events: none; }
+  .switch { width: 40px; height: 22px; border-radius: 11px; background: var(--line); position: relative; transition: background .15s; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); transition: transform .15s; }
+  .mode input:checked + .switch { background: var(--fg); }
+  .mode input:checked + .switch::after { transform: translateX(18px); }
+  .mode input:checked ~ span { color: var(--fg); }
+  .mode input:focus-visible + .switch { outline: 2px solid var(--fg); outline-offset: 2px; }
+.bar { flex-wrap: wrap; }
+.item a { color: inherit; text-decoration: none; }
 </style>
 <link rel="stylesheet" href="/apps/crb.css?v=5">
 <script defer src="/apps/directory.js?v=1"></script>
@@ -99,6 +109,11 @@ footer button{background:none;border:0;padding:0;text-decoration:underline;curso
     <div class="bar">
       <span id="count" aria-live="polite"></span>
       <button class="crb-extra" hidden type="button" id="allHint"></button>
+      <label class="mode">
+        <input type="checkbox" role="switch" id="filesMode" autocomplete="off" aria-controls="items">
+        <span class="switch" aria-hidden="true"></span>
+        <span>Files</span>
+      </label>
       <span class="views" role="group" aria-label="View">
         <button type="button" id="vList" data-t="list" aria-pressed="true">List</button><button type="button" id="vGrid" data-t="grid" aria-pressed="false">Grid</button>
       </span>
@@ -137,6 +152,6 @@ footer button{background:none;border:0;padding:0;text-decoration:underline;curso
 <script src="plain/files.js?v=ef67e6073e"></script>
 <script src="plain/zip.js?v=ef67e6073e"></script>
 <script src="plain/sections.js?v=1"></script>
-<script src="plain/app.js?v=5"></script>
+<script src="plain/app.js?v=6"></script>
 </body>
 </html>
