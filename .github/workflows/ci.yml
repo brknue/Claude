@@ -1,0 +1,25 @@
+name: CI
+
+# Runs on every pull request and push to main, so a PR shows green or red before it is merged.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: plain builds (project list, files, links)
+        run: node plain/build.mjs | tee build.txt && grep -q '^ok' build.txt
+      - run: node --test
+        working-directory: verity
+      - run: node --test
+        working-directory: youtube-to-pdf
