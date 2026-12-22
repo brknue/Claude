@@ -328,7 +328,7 @@ window.PLAIN_PROJECTS = [
     }
   },  {
     id: 'rookstorm', name: 'Rookstorm', entry: 'rookstorm/index.html', open: 'rookstorm/',
-    tags: ['learning', 'explore'], lang: '', notes: ['external'],
+    tags: ['learning', 'explore'], lang: '', notes: [],
     desc: {
       en: 'Chess in 20 languages: Stockfish at any Elo, every variant plus 4-player chess and kung fu chess at a table for up to 4 friends, accounts with ratings and friends, game review, puzzles; offline.',
       de: 'Schach in 20 Sprachen: Stockfish mit jeder Elo, alle Varianten plus 4-Spieler- und Kung-Fu-Schach am Tisch mit bis zu 4 Freunden, Konten mit Wertung und Freunden, Analyse, Puzzles; offline.',

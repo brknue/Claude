@@ -53,7 +53,7 @@ writeFileSync(join(root, 'plain/files.js'), out);
 {
   const { createHash } = await import('node:crypto');
   const h = createHash('sha1');
-  for (const f of ['i18n.js', 'projects.js', 'files.js', 'zip.js', 'app.js']) h.update(readFileSync(join(root, 'plain', f)));
+  for (const f of ['i18n.js', 'projects.js', 'files.js', 'zip.js', 'sections.js', 'app.js']) h.update(readFileSync(join(root, 'plain', f)));
   const v = h.digest('hex').slice(0, 10), idx = join(root, 'index.html');
   const html = readFileSync(idx, 'utf8').replace(/<script src="plain\/([a-z0-9-]+\.js)(\?v=[^"]*)?"><\/script>/g, (m, f) => `<script src="plain/${f}?v=${v}"></script>`);
   writeFileSync(idx, html);

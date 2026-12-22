@@ -67,6 +67,8 @@ footer button{background:none;border:0;padding:0;text-decoration:underline;curso
 .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;z-index:9}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:420px){.desc{font-size:14px}}
+/* Phones: two lines per project; the panel shows the full text. */
+@media (max-width:600px){.item .desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}}
 @media (max-width:480px){header{gap:8px;flex-wrap:wrap}.right{gap:6px;flex-wrap:wrap;justify-content:flex-end}select{max-width:34vw}.navbtn{padding:0 10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
   .mode { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; color: var(--mut); font-size: 14px; }
@@ -147,11 +149,11 @@ footer button{background:none;border:0;padding:0;text-decoration:underline;curso
 </dialog>
 
 <noscript><p style="padding:16px">plain needs JavaScript. All projects are also on <a href="https://github.com/brknue/claude">GitHub</a>.</p></noscript>
-<script src="plain/i18n.js?v=ef67e6073e"></script>
-<script src="plain/projects.js?v=ef67e6073e"></script>
-<script src="plain/files.js?v=ef67e6073e"></script>
-<script src="plain/zip.js?v=ef67e6073e"></script>
-<script src="plain/sections.js?v=1"></script>
-<script src="plain/app.js?v=7"></script>
+<script src="plain/i18n.js?v=3a4aea23c8"></script>
+<script src="plain/projects.js?v=3a4aea23c8"></script>
+<script src="plain/files.js?v=3a4aea23c8"></script>
+<script src="plain/zip.js?v=3a4aea23c8"></script>
+<script src="plain/sections.js?v=3a4aea23c8"></script>
+<script src="plain/app.js?v=3a4aea23c8"></script>
 </body>
 </html>

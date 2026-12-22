@@ -7,10 +7,11 @@
     games: ['rookstorm','simplechess'],
     websites: ['citypulse']
   };
+  const alsoInProjects = ['rookstorm'];
   const catalog = window.CRB_CATALOG = {};
   for (const [section, ids] of Object.entries(groups)) {
     catalog[section] = (window.PLAIN_PROJECTS || []).filter(p => ids.includes(p.id)).map(p => {
-      p.section = section;
+      if (!alsoInProjects.includes(p.id)) p.section = section;
       return {...p, open:new URL(p.open, location.origin + '/Claude/').href, entry:'/Claude/' + p.entry};
     });
   }
